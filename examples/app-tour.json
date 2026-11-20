@@ -1,0 +1,34 @@
+{
+  "template": "AppShowcase",
+  "format": "9x16",
+  "name": "app-tour",
+  "props": {
+    "brand": {
+      "name": "Nail Art Studio",
+      "primary": "#E86A92",
+      "secondary": "#3B1F2B",
+      "accent": "#F7C59F",
+      "background": "#1A0F14",
+      "text": "#FFF7F2",
+      "logo": ""
+    },
+    "headline": "Book your nails in 30 seconds",
+    "screens": [
+      {
+        "image": "images/screen-1.png",
+        "caption": "Pick a design"
+      },
+      {
+        "image": "images/screen-2.png",
+        "caption": "Choose a time"
+      },
+      {
+        "image": "images/screen-3.png",
+        "caption": "Pay & relax"
+      }
+    ],
+    "cta": "Download the app",
+    "ctaDetail": "Free on iOS & Android",
+    "music": "audio/calm-lofi-30s.wav"
+  }
+}

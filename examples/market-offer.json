@@ -1,0 +1,14 @@
+{
+  "template": "Announcement",
+  "format": "1x1",
+  "name": "market-offer",
+  "props": {
+    "brand": {"name": "Fresh Market", "primary": "#16A34A", "secondary": "#0F2E1D", "accent": "#FACC15", "background": "#06140C", "text": "#F7FFF9", "logo": ""},
+    "label": "-20%",
+    "headline": "Fresh fruit every morning · ትኩስ ፍራፍሬ",
+    "details": "Delivered before 9 am anywhere in town.",
+    "date": "Every weekday",
+    "cta": "Order now",
+    "music": ""
+  }
+}

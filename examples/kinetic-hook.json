@@ -1,0 +1,11 @@
+{
+  "template": "KineticText",
+  "format": "9x16",
+  "name": "kinetic-hook",
+  "props": {
+    "brand": {"name": "Nail Art Studio", "primary": "#E86A92", "secondary": "#3B1F2B", "accent": "#F7C59F", "background": "#1A0F14", "text": "#FFF7F2", "logo": ""},
+    "lines": ["Tired of chipped nails?", "Meet gel art", "Lasts three weeks", "ቆንጆ ጥፍሮች", "Book today"],
+    "secondsPerLine": 2,
+    "music": "audio/calm-lofi-30s.wav"
+  }
+}

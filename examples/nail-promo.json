@@ -1,0 +1,16 @@
+{
+  "template": "ProductPromo",
+  "format": "9x16",
+  "name": "nail-promo",
+  "props": {
+    "brand": {"name": "Nail Art Studio", "primary": "#E86A92", "secondary": "#3B1F2B", "accent": "#F7C59F", "background": "#1A0F14", "text": "#FFF7F2", "logo": ""},
+    "hook": "Your nails deserve a glow up",
+    "productName": "Gel Art Set · ጄል ጥበብ",
+    "productImage": "images/product.png",
+    "price": "1,200 ETB",
+    "features": ["Lasts up to 3 weeks", "Salon finish at home", "ከ20 በላይ ቀለሞች"],
+    "cta": "Book now",
+    "ctaDetail": "DM us on Instagram",
+    "music": "audio/calm-lofi-30s.wav"
+  }
+}
