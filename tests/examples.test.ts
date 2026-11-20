@@ -5,6 +5,7 @@ import {test} from 'node:test';
 import {announcementSchema} from '../src/schemas/Announcement';
 import {appFlowPromoSchema} from '../src/schemas/AppFlowPromo';
 import {brandSizzleSchema} from '../src/schemas/BrandSizzle';
+import {voxStorySchema} from '../src/schemas/VoxStory';
 import {appShowcaseSchema} from '../src/schemas/AppShowcase';
 import {kineticTextSchema} from '../src/schemas/KineticText';
 import {logoRevealSchema} from '../src/schemas/LogoReveal';
@@ -21,6 +22,7 @@ const SCHEMAS = {
 	LowerThird: lowerThirdSchema,
 	AppFlowPromo: appFlowPromoSchema,
 	BrandSizzle: brandSizzleSchema,
+	VoxStory: voxStorySchema,
 } as const;
 
 const root = readFileSync('src/Root.tsx', 'utf8');

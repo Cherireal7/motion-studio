@@ -1,0 +1,68 @@
+{
+  "template": "AppFlowPromo",
+  "format": "9x16",
+  "name": "fida-order-flow-ai-full",
+  "props": {
+    "brand": {
+      "name": "Fida Delivery",
+      "primary": "#E31E24",
+      "secondary": "#8E0D12",
+      "accent": "#FF7A59",
+      "background": "#E31E24",
+      "text": "#FFFFFF",
+      "logo": "brands/fida/logo-white.png"
+    },
+    "hook": "Bishoftu, delivered.",
+    "hookSub": "Ordering just got faster in the new Fida app",
+    "opener": "videos/fida-opener-ai.mp4",
+    "screens": [
+      {
+        "image": "brands/fida/screens/1-store.png",
+        "caption": "Every menu, one tap away",
+        "tap": {
+          "x": 0.845,
+          "y": 0.49
+        }
+      },
+      {
+        "image": "brands/fida/screens/2-cart.png",
+        "caption": "Every fee upfront",
+        "tap": {
+          "x": 0.5,
+          "y": 0.945
+        }
+      },
+      {
+        "image": "brands/fida/screens/3-dropoff.png",
+        "caption": "Drop-off in one step",
+        "tap": {
+          "x": 0.5,
+          "y": 0.946
+        }
+      },
+      {
+        "image": "brands/fida/screens/4-pay.png",
+        "caption": "Pay with telebirr or M-Pesa",
+        "tap": {
+          "x": 0.66,
+          "y": 0.946
+        }
+      },
+      {
+        "image": "brands/fida/screens/5-tracking.png",
+        "caption": "Track it to your door",
+        "tap": null
+      }
+    ],
+    "endTitle": "Fida Delivery",
+    "endSubtitle": "Food, groceries & pharmacy",
+    "cta": "Get the app",
+    "music": "audio/bright-pop-30s.wav",
+    "sfx": true,
+    "openerSeconds": 3.2,
+    "hookDelay": 1.0,
+    "endVideo": "videos/fida-opener-ai.mp4",
+    "endVideoStart": 3.2,
+    "endSeconds": 1.84
+  }
+}

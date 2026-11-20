@@ -6,3 +6,4 @@ export {appShowcaseSchema} from './AppShowcase';
 export {lowerThirdSchema} from './LowerThird';
 export {appFlowPromoSchema} from './AppFlowPromo';
 export {brandSizzleSchema} from './BrandSizzle';
+export {voxStorySchema} from './VoxStory';

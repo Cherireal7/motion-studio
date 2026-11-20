@@ -59,6 +59,10 @@
     "cta": "Get the app",
     "music": "audio/bright-pop-30s.wav",
     "sfx": true,
-    "openerSeconds": 2.2
+    "openerSeconds": 2.2,
+    "hookDelay": 0,
+    "endVideo": "",
+    "endVideoStart": 0,
+    "endSeconds": 1.7
   }
 }

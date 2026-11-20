@@ -6,7 +6,11 @@ export const appFlowPromoSchema = z.object({
 	hook: z.string().min(1).max(40),
 	hookSub: z.string().max(60),
 	opener: z.string().max(200).describe('Optional video in public/ (e.g. an AI clip). Empty = animated logo opener'),
-	openerSeconds: z.number().min(1).max(4).describe('Opener length; ~1.5 for a logo, 2–3 for a video clip'),
+	openerSeconds: z.number().min(1).max(6).describe('Opener length; ~1.5 for a logo, 2–5 for a video clip'),
+	hookDelay: z.number().min(0).max(4).describe('Seconds before the hook text appears (let a clip breathe first)'),
+	endVideo: z.string().max(200).describe('Optional video behind the end card, e.g. the rest of the opener clip'),
+	endVideoStart: z.number().min(0).max(60).describe('Seconds into endVideo where the end card starts'),
+	endSeconds: z.number().min(1).max(5),
 	screens: z
 		.array(
 			z.object({
@@ -27,4 +31,4 @@ export const appFlowPromoSchema = z.object({
 export type AppFlowPromoProps = z.infer<typeof appFlowPromoSchema>;
 
 /** Timing in seconds (shared by the composition and calculateMetadata). */
-export const FLOW_TIMING = {perScreen: 1.2, end: 1.7, transition: 8 / 30};
+export const FLOW_TIMING = {perScreen: 1.2, transition: 8 / 30};

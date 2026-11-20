@@ -1,0 +1,1063 @@
+{
+  "template": "VoxStory",
+  "format": "9x16",
+  "name": "fida-origin-story",
+  "props": {
+    "brand": {
+      "name": "Fida Delivery",
+      "primary": "#E31E24",
+      "secondary": "#8E0D12",
+      "accent": "#FF7A59",
+      "background": "#F1EBDD",
+      "text": "#141414",
+      "logo": "brands/fida/logo-white.png"
+    },
+    "narration": "audio/fida-origin-narration.mp3",
+    "music": "audio/ambient-76s.wav",
+    "musicVolume": 0.22,
+    "duration": 75,
+    "scenes": [
+      {
+        "type": "map",
+        "start": 0,
+        "from": "Addis Ababa",
+        "to": "Bishoftu",
+        "distance": "47 km",
+        "distanceAt": 2.34,
+        "region": "ETHIOPIA · OROMIA",
+        "note": "Oromia's fastest-growing city",
+        "noteAt": 6.5
+      },
+      {
+        "type": "problem",
+        "start": 8.8,
+        "wants": [
+          {
+            "text": "Food",
+            "at": 9.66
+          },
+          {
+            "text": "Groceries",
+            "at": 10.3
+          },
+          {
+            "text": "Medicine",
+            "at": 11.44
+          }
+        ],
+        "items": [
+          {
+            "label": "A phone call",
+            "icon": "phone",
+            "at": 14.64
+          },
+          {
+            "label": "An informal courier",
+            "icon": "courier",
+            "at": 16.12
+          }
+        ],
+        "verdict": "Too often, they let you down.",
+        "verdictAt": 17.96
+      },
+      {
+        "type": "notebook",
+        "start": 21.04,
+        "title": "Before a single line of code…",
+        "lines": [
+          {
+            "text": "a local team went into the field",
+            "at": 24.04
+          },
+          {
+            "text": "for months",
+            "at": 25.12
+          }
+        ]
+      },
+      {
+        "type": "counter",
+        "start": 27.06,
+        "value": 200,
+        "suffix": "+",
+        "countAt": 28.7,
+        "label": "Bishoftu residents surveyed",
+        "tags": [
+          {
+            "text": "Neighbourhoods",
+            "at": 30.88
+          },
+          {
+            "text": "Income levels",
+            "at": 31.71
+          },
+          {
+            "text": "Ages",
+            "at": 33.12
+          }
+        ]
+      },
+      {
+        "type": "findings",
+        "start": 34.41,
+        "title": "The answers were clear.",
+        "items": [
+          {
+            "text": "Most had no reliable delivery",
+            "at": 36.8
+          },
+          {
+            "text": "Groceries & pharmacy, not just food",
+            "at": 40.19
+          },
+          {
+            "text": "Pay with telebirr & CBE Birr",
+            "at": 44.67
+          },
+          {
+            "text": "See the order, live",
+            "at": 48.66
+          }
+        ]
+      },
+      {
+        "type": "gap",
+        "start": 53.6,
+        "existing": "Phone calls & informal couriers",
+        "needed": "Reliable · many services · digital pay · live tracking",
+        "title": "THE GAP"
+      },
+      {
+        "type": "stamp",
+        "start": 57.67,
+        "title": "Fida",
+        "sub": "EST. 2026"
+      },
+      {
+        "type": "services",
+        "start": 58.7,
+        "title": "One app for",
+        "items": [
+          {
+            "text": "Food",
+            "at": 59.76
+          },
+          {
+            "text": "Groceries",
+            "at": 60.78
+          },
+          {
+            "text": "Pharmacy",
+            "at": 61.56
+          },
+          {
+            "text": "Parcels",
+            "at": 62.26
+          }
+        ]
+      },
+      {
+        "type": "screens",
+        "start": 63.48,
+        "items": [
+          {
+            "image": "brands/fida/screens/4-pay.png",
+            "label": "Pay your way",
+            "at": 63.63
+          },
+          {
+            "image": "brands/fida/screens/5-tracking.png",
+            "label": "Track your rider",
+            "at": 65.02
+          }
+        ]
+      },
+      {
+        "type": "photo",
+        "start": 68.57,
+        "image": "brands/fida/story/handover.png",
+        "caption": "Built in Bishoftu, for Bishoftu.",
+        "captionAt": 69.92
+      }
+    ],
+    "sfx": true,
+    "captions": [
+      {
+        "text": "This",
+        "start": 0.1,
+        "end": 0.46,
+        "cue": 0
+      },
+      {
+        "text": "is",
+        "start": 0.48,
+        "end": 0.64,
+        "cue": 0
+      },
+      {
+        "text": "Bishoftu.",
+        "start": 0.66,
+        "end": 1.512,
+        "cue": 0
+      },
+      {
+        "text": "Forty-seven",
+        "start": 2.337,
+        "end": 3.14,
+        "cue": 1
+      },
+      {
+        "text": "kilometres",
+        "start": 3.16,
+        "end": 3.38,
+        "cue": 1
+      },
+      {
+        "text": "from",
+        "start": 3.4,
+        "end": 3.6,
+        "cue": 2
+      },
+      {
+        "text": "Addis",
+        "start": 3.62,
+        "end": 3.92,
+        "cue": 2
+      },
+      {
+        "text": "Ababa,",
+        "start": 3.94,
+        "end": 4.421,
+        "cue": 2
+      },
+      {
+        "text": "and",
+        "start": 4.837,
+        "end": 4.9,
+        "cue": 3
+      },
+      {
+        "text": "one",
+        "start": 4.92,
+        "end": 5.02,
+        "cue": 3
+      },
+      {
+        "text": "of",
+        "start": 5.04,
+        "end": 5.3,
+        "cue": 3
+      },
+      {
+        "text": "Oromia's",
+        "start": 5.32,
+        "end": 6.022,
+        "cue": 3
+      },
+      {
+        "text": "fastest-growing",
+        "start": 6.5,
+        "end": 7.54,
+        "cue": 4
+      },
+      {
+        "text": "cities.",
+        "start": 7.56,
+        "end": 7.792,
+        "cue": 4
+      },
+      {
+        "text": "But",
+        "start": 8.898,
+        "end": 8.948,
+        "cue": 5
+      },
+      {
+        "text": "if",
+        "start": 8.9,
+        "end": 8.96,
+        "cue": 5
+      },
+      {
+        "text": "you",
+        "start": 8.98,
+        "end": 9.18,
+        "cue": 5
+      },
+      {
+        "text": "wanted",
+        "start": 9.2,
+        "end": 9.64,
+        "cue": 5
+      },
+      {
+        "text": "food,",
+        "start": 9.66,
+        "end": 10.012,
+        "cue": 5
+      },
+      {
+        "text": "groceries",
+        "start": 10.297,
+        "end": 10.96,
+        "cue": 6
+      },
+      {
+        "text": "or",
+        "start": 10.98,
+        "end": 11.42,
+        "cue": 6
+      },
+      {
+        "text": "medicine",
+        "start": 11.44,
+        "end": 12.02,
+        "cue": 6
+      },
+      {
+        "text": "delivered",
+        "start": 12.04,
+        "end": 12.4,
+        "cue": 6
+      },
+      {
+        "text": "here,",
+        "start": 12.42,
+        "end": 12.628,
+        "cue": 7
+      },
+      {
+        "text": "your",
+        "start": 13.377,
+        "end": 13.78,
+        "cue": 7
+      },
+      {
+        "text": "options",
+        "start": 13.8,
+        "end": 14.189,
+        "cue": 7
+      },
+      {
+        "text": "were",
+        "start": 14.333,
+        "end": 14.383,
+        "cue": 7
+      },
+      {
+        "text": "a",
+        "start": 14.36,
+        "end": 14.62,
+        "cue": 7
+      },
+      {
+        "text": "phone",
+        "start": 14.64,
+        "end": 14.9,
+        "cue": 7
+      },
+      {
+        "text": "call,",
+        "start": 14.92,
+        "end": 15.204,
+        "cue": 8
+      },
+      {
+        "text": "or",
+        "start": 15.67,
+        "end": 15.72,
+        "cue": 8
+      },
+      {
+        "text": "an",
+        "start": 15.68,
+        "end": 16.1,
+        "cue": 8
+      },
+      {
+        "text": "informal",
+        "start": 16.12,
+        "end": 16.42,
+        "cue": 8
+      },
+      {
+        "text": "courier.",
+        "start": 16.44,
+        "end": 16.956,
+        "cue": 8
+      },
+      {
+        "text": "And",
+        "start": 17.964,
+        "end": 18.1,
+        "cue": 9
+      },
+      {
+        "text": "too",
+        "start": 18.12,
+        "end": 18.42,
+        "cue": 9
+      },
+      {
+        "text": "often,",
+        "start": 18.44,
+        "end": 18.758,
+        "cue": 9
+      },
+      {
+        "text": "they",
+        "start": 19.099,
+        "end": 19.18,
+        "cue": 10
+      },
+      {
+        "text": "let",
+        "start": 19.2,
+        "end": 19.38,
+        "cue": 10
+      },
+      {
+        "text": "you",
+        "start": 19.4,
+        "end": 19.72,
+        "cue": 10
+      },
+      {
+        "text": "down.",
+        "start": 19.74,
+        "end": 20.03,
+        "cue": 10
+      },
+      {
+        "text": "So",
+        "start": 21.138,
+        "end": 21.34,
+        "cue": 11
+      },
+      {
+        "text": "before",
+        "start": 21.36,
+        "end": 21.74,
+        "cue": 11
+      },
+      {
+        "text": "writing",
+        "start": 21.76,
+        "end": 21.9,
+        "cue": 11
+      },
+      {
+        "text": "a",
+        "start": 21.92,
+        "end": 22.26,
+        "cue": 11
+      },
+      {
+        "text": "single",
+        "start": 22.28,
+        "end": 22.6,
+        "cue": 11
+      },
+      {
+        "text": "line",
+        "start": 22.62,
+        "end": 22.76,
+        "cue": 12
+      },
+      {
+        "text": "of",
+        "start": 22.78,
+        "end": 23.14,
+        "cue": 12
+      },
+      {
+        "text": "code,",
+        "start": 23.16,
+        "end": 23.428,
+        "cue": 12
+      },
+      {
+        "text": "a",
+        "start": 23.944,
+        "end": 24.02,
+        "cue": 12
+      },
+      {
+        "text": "local",
+        "start": 24.04,
+        "end": 24.38,
+        "cue": 12
+      },
+      {
+        "text": "team",
+        "start": 24.4,
+        "end": 24.78,
+        "cue": 12
+      },
+      {
+        "text": "spent",
+        "start": 24.8,
+        "end": 25.1,
+        "cue": 13
+      },
+      {
+        "text": "months",
+        "start": 25.12,
+        "end": 25.52,
+        "cue": 13
+      },
+      {
+        "text": "in",
+        "start": 25.54,
+        "end": 25.66,
+        "cue": 13
+      },
+      {
+        "text": "the",
+        "start": 25.68,
+        "end": 26.02,
+        "cue": 13
+      },
+      {
+        "text": "field.",
+        "start": 26.04,
+        "end": 26.329,
+        "cue": 13
+      },
+      {
+        "text": "They",
+        "start": 27.16,
+        "end": 27.28,
+        "cue": 14
+      },
+      {
+        "text": "surveyed",
+        "start": 27.3,
+        "end": 27.72,
+        "cue": 14
+      },
+      {
+        "text": "more",
+        "start": 27.74,
+        "end": 27.84,
+        "cue": 15
+      },
+      {
+        "text": "than",
+        "start": 27.86,
+        "end": 28.68,
+        "cue": 15
+      },
+      {
+        "text": "two",
+        "start": 28.7,
+        "end": 28.904,
+        "cue": 15
+      },
+      {
+        "text": "hundred",
+        "start": 28.904,
+        "end": 29.38,
+        "cue": 15
+      },
+      {
+        "text": "residents,",
+        "start": 29.4,
+        "end": 29.567,
+        "cue": 15
+      },
+      {
+        "text": "across",
+        "start": 29.906,
+        "end": 30.48,
+        "cue": 16
+      },
+      {
+        "text": "different",
+        "start": 30.5,
+        "end": 30.86,
+        "cue": 16
+      },
+      {
+        "text": "neighbourhoods,",
+        "start": 30.88,
+        "end": 31.366,
+        "cue": 16
+      },
+      {
+        "text": "income",
+        "start": 31.706,
+        "end": 32.22,
+        "cue": 17
+      },
+      {
+        "text": "levels",
+        "start": 32.24,
+        "end": 32.583,
+        "cue": 17
+      },
+      {
+        "text": "and",
+        "start": 32.762,
+        "end": 33.1,
+        "cue": 17
+      },
+      {
+        "text": "ages.",
+        "start": 33.12,
+        "end": 33.512,
+        "cue": 17
+      },
+      {
+        "text": "The",
+        "start": 34.507,
+        "end": 34.78,
+        "cue": 18
+      },
+      {
+        "text": "answers",
+        "start": 34.8,
+        "end": 35.26,
+        "cue": 18
+      },
+      {
+        "text": "were",
+        "start": 35.402,
+        "end": 35.62,
+        "cue": 18
+      },
+      {
+        "text": "clear.",
+        "start": 35.64,
+        "end": 35.941,
+        "cue": 18
+      },
+      {
+        "text": "Most",
+        "start": 36.803,
+        "end": 37.2,
+        "cue": 19
+      },
+      {
+        "text": "had",
+        "start": 37.22,
+        "end": 37.5,
+        "cue": 19
+      },
+      {
+        "text": "no",
+        "start": 37.52,
+        "end": 38.02,
+        "cue": 19
+      },
+      {
+        "text": "reliable",
+        "start": 38.04,
+        "end": 38.58,
+        "cue": 19
+      },
+      {
+        "text": "delivery",
+        "start": 38.6,
+        "end": 38.74,
+        "cue": 20
+      },
+      {
+        "text": "at",
+        "start": 38.76,
+        "end": 39.04,
+        "cue": 20
+      },
+      {
+        "text": "all.",
+        "start": 39.06,
+        "end": 39.3,
+        "cue": 20
+      },
+      {
+        "text": "They",
+        "start": 40.188,
+        "end": 40.32,
+        "cue": 21
+      },
+      {
+        "text": "wanted",
+        "start": 40.34,
+        "end": 40.86,
+        "cue": 21
+      },
+      {
+        "text": "groceries",
+        "start": 40.88,
+        "end": 41.3,
+        "cue": 21
+      },
+      {
+        "text": "and",
+        "start": 41.32,
+        "end": 41.9,
+        "cue": 22
+      },
+      {
+        "text": "pharmacy,",
+        "start": 41.92,
+        "end": 42.278,
+        "cue": 22
+      },
+      {
+        "text": "not",
+        "start": 42.674,
+        "end": 42.9,
+        "cue": 22
+      },
+      {
+        "text": "just",
+        "start": 42.92,
+        "end": 43.4,
+        "cue": 22
+      },
+      {
+        "text": "food.",
+        "start": 43.42,
+        "end": 43.646,
+        "cue": 22
+      },
+      {
+        "text": "They",
+        "start": 44.666,
+        "end": 44.74,
+        "cue": 23
+      },
+      {
+        "text": "wanted",
+        "start": 44.76,
+        "end": 44.92,
+        "cue": 23
+      },
+      {
+        "text": "to",
+        "start": 44.94,
+        "end": 45.14,
+        "cue": 23
+      },
+      {
+        "text": "pay",
+        "start": 45.16,
+        "end": 45.42,
+        "cue": 23
+      },
+      {
+        "text": "with",
+        "start": 45.44,
+        "end": 45.72,
+        "cue": 24
+      },
+      {
+        "text": "telebirr",
+        "start": 45.74,
+        "end": 46.341,
+        "cue": 24
+      },
+      {
+        "text": "and",
+        "start": 46.618,
+        "end": 46.78,
+        "cue": 24
+      },
+      {
+        "text": "CBE",
+        "start": 46.8,
+        "end": 47.54,
+        "cue": 24
+      },
+      {
+        "text": "Birr.",
+        "start": 47.56,
+        "end": 47.891,
+        "cue": 24
+      },
+      {
+        "text": "And",
+        "start": 48.66,
+        "end": 48.71,
+        "cue": 25
+      },
+      {
+        "text": "to",
+        "start": 48.68,
+        "end": 49.02,
+        "cue": 25
+      },
+      {
+        "text": "trust",
+        "start": 49.04,
+        "end": 49.22,
+        "cue": 25
+      },
+      {
+        "text": "it,",
+        "start": 49.24,
+        "end": 49.491,
+        "cue": 25
+      },
+      {
+        "text": "they",
+        "start": 50.092,
+        "end": 50.2,
+        "cue": 25
+      },
+      {
+        "text": "needed",
+        "start": 50.22,
+        "end": 50.4,
+        "cue": 25
+      },
+      {
+        "text": "to",
+        "start": 50.42,
+        "end": 50.6,
+        "cue": 26
+      },
+      {
+        "text": "see",
+        "start": 50.62,
+        "end": 50.82,
+        "cue": 26
+      },
+      {
+        "text": "their",
+        "start": 50.84,
+        "end": 51.2,
+        "cue": 26
+      },
+      {
+        "text": "order,",
+        "start": 51.22,
+        "end": 51.571,
+        "cue": 26
+      },
+      {
+        "text": "live.",
+        "start": 52.061,
+        "end": 52.619,
+        "cue": 26
+      },
+      {
+        "text": "No",
+        "start": 53.698,
+        "end": 53.96,
+        "cue": 27
+      },
+      {
+        "text": "one",
+        "start": 53.98,
+        "end": 54.296,
+        "cue": 27
+      },
+      {
+        "text": "was",
+        "start": 54.453,
+        "end": 54.72,
+        "cue": 27
+      },
+      {
+        "text": "building",
+        "start": 54.74,
+        "end": 54.94,
+        "cue": 27
+      },
+      {
+        "text": "for",
+        "start": 54.96,
+        "end": 55.1,
+        "cue": 28
+      },
+      {
+        "text": "that",
+        "start": 55.12,
+        "end": 55.38,
+        "cue": 28
+      },
+      {
+        "text": "gap.",
+        "start": 55.4,
+        "end": 55.703,
+        "cue": 28
+      },
+      {
+        "text": "So",
+        "start": 56.66,
+        "end": 56.71,
+        "cue": 29
+      },
+      {
+        "text": "they",
+        "start": 56.72,
+        "end": 57.06,
+        "cue": 29
+      },
+      {
+        "text": "built",
+        "start": 57.08,
+        "end": 57.75,
+        "cue": 29
+      },
+      {
+        "text": "Fida.",
+        "start": 57.77,
+        "end": 57.881,
+        "cue": 29
+      },
+      {
+        "text": "One",
+        "start": 58.804,
+        "end": 59.12,
+        "cue": 30
+      },
+      {
+        "text": "app",
+        "start": 59.14,
+        "end": 59.3,
+        "cue": 30
+      },
+      {
+        "text": "for",
+        "start": 59.32,
+        "end": 59.74,
+        "cue": 30
+      },
+      {
+        "text": "food,",
+        "start": 59.76,
+        "end": 59.985,
+        "cue": 30
+      },
+      {
+        "text": "groceries,",
+        "start": 60.78,
+        "end": 61.011,
+        "cue": 30
+      },
+      {
+        "text": "pharmacy",
+        "start": 61.56,
+        "end": 61.856,
+        "cue": 31
+      },
+      {
+        "text": "and",
+        "start": 62.012,
+        "end": 62.24,
+        "cue": 31
+      },
+      {
+        "text": "parcels.",
+        "start": 62.26,
+        "end": 62.771,
+        "cue": 31
+      },
+      {
+        "text": "Pay",
+        "start": 63.626,
+        "end": 63.74,
+        "cue": 32
+      },
+      {
+        "text": "your",
+        "start": 63.76,
+        "end": 63.92,
+        "cue": 32
+      },
+      {
+        "text": "way.",
+        "start": 63.94,
+        "end": 64.281,
+        "cue": 32
+      },
+      {
+        "text": "Track",
+        "start": 65.019,
+        "end": 65.22,
+        "cue": 33
+      },
+      {
+        "text": "your",
+        "start": 65.24,
+        "end": 65.58,
+        "cue": 33
+      },
+      {
+        "text": "rider,",
+        "start": 65.6,
+        "end": 65.947,
+        "cue": 33
+      },
+      {
+        "text": "from",
+        "start": 66.36,
+        "end": 66.52,
+        "cue": 34
+      },
+      {
+        "text": "pickup",
+        "start": 66.54,
+        "end": 66.82,
+        "cue": 34
+      },
+      {
+        "text": "to",
+        "start": 66.84,
+        "end": 66.96,
+        "cue": 34
+      },
+      {
+        "text": "your",
+        "start": 66.98,
+        "end": 67.3,
+        "cue": 34
+      },
+      {
+        "text": "door.",
+        "start": 67.32,
+        "end": 67.595,
+        "cue": 34
+      },
+      {
+        "text": "Fida.",
+        "start": 68.718,
+        "end": 69.011,
+        "cue": 35
+      },
+      {
+        "text": "Built",
+        "start": 69.922,
+        "end": 70.04,
+        "cue": 36
+      },
+      {
+        "text": "in",
+        "start": 70.06,
+        "end": 70.12,
+        "cue": 36
+      },
+      {
+        "text": "Bishoftu,",
+        "start": 70.14,
+        "end": 70.938,
+        "cue": 36
+      },
+      {
+        "text": "for",
+        "start": 71.486,
+        "end": 71.923,
+        "cue": 36
+      },
+      {
+        "text": "Bishoftu.",
+        "start": 72.173,
+        "end": 72.5,
+        "cue": 36
+      }
+    ]
+  }
+}

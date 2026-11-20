@@ -1,9 +1,17 @@
 {
   "template": "LogoReveal",
-  "format": "16x9",
+  "format": "9x16",
   "name": "brand-intro",
   "props": {
-    "brand": {"name": "Motion Studio", "primary": "#7C5CFF", "secondary": "#1E1B2E", "accent": "#FFB547", "background": "#0E0C16", "text": "#FFFFFF", "logo": ""},
+    "brand": {
+      "name": "Motion Studio",
+      "primary": "#7C5CFF",
+      "secondary": "#1E1B2E",
+      "accent": "#FFB547",
+      "background": "#0E0C16",
+      "text": "#FFFFFF",
+      "logo": ""
+    },
     "tagline": "Stories in motion",
     "music": ""
   }

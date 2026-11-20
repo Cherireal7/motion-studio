@@ -1,7 +1,13 @@
 {
   "template": "LowerThird",
-  "format": "16x9",
+  "format": "9x16",
   "name": "name-lower-third",
   "alpha": true,
-  "props": {"title": "Your Name", "subtitle": "Nail artist · የጥፍር ጥበብ ባለሙያ", "accent": "#F7C59F", "panel": "#1A0F14", "text": "#FFF7F2"}
+  "props": {
+    "title": "Your Name",
+    "subtitle": "Nail artist · የጥፍር ጥበብ ባለሙያ",
+    "accent": "#F7C59F",
+    "panel": "#1A0F14",
+    "text": "#FFF7F2"
+  }
 }

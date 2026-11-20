@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Render a video from a config file:  npm run make -- examples/nail-promo.json [--format 1x1] [--to-resolve]
-// A config = {template, format, name, props, alpha?}. Props are validated by the composition schema.
-import {execFileSync} from 'node:child_process';
-import {copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
+// A config = {template, format, name, props, alpha?, crf? (H.264 quality, default 20; lower = bigger/better),
+//   loudness? (target LUFS for the final mix, default -14 = TikTok/Reels/Shorts; null = leave as rendered)}. Props are validated by the composition schema.
+import {execFileSync, spawnSync} from 'node:child_process';
+import {copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync} from 'node:fs';
 import {homedir, tmpdir} from 'node:os';
 import {basename, join, resolve} from 'node:path';
 
@@ -15,6 +16,7 @@ const TEMPLATES = {
 	LowerThird: ['16x9', '9x16'],
 	AppFlowPromo: ['9x16'],
 	BrandSizzle: ['9x16'],
+	VoxStory: ['9x16'],
 };
 
 const args = process.argv.slice(2);
@@ -43,10 +45,40 @@ writeFileSync(propsFile, JSON.stringify(cfg.props ?? {}));
 
 const flags = ['remotion', 'render', id, out, `--props=${propsFile}`];
 if (alpha) flags.push('--codec=prores', '--prores-profile=4444', '--pixel-format=yuva444p10le', '--image-format=png');
-else flags.push('--codec=h264', '--audio-codec=aac');
+else flags.push('--codec=h264', '--audio-codec=aac', `--crf=${cfg.crf ?? 20}`);
 
 console.log(`Rendering ${id} → ${out}`);
 execFileSync('npx', flags, {stdio: 'inherit'});
+
+/**
+ * Bring the whole mix to the platform loudness (two-pass EBU R128, linear gain, so the
+ * music/SFX/voice balance set in the template is kept). Video is copied untouched.
+ */
+const normalizeLoudness = (file, target) => {
+	const ff = (a) => execFileSync('ffmpeg', ['-hide_banner', '-nostats', ...a], {encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe']});
+	const hasAudio = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=index', '-of', 'csv=p=0', file], {encoding: 'utf8'}).trim();
+	if (!hasAudio) return;
+	const spec = `I=${target}:TP=-1.5:LRA=11`;
+	// Pass 1: measure (ffmpeg prints the JSON on stderr).
+	const log = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', file, '-af', `loudnorm=${spec}:print_format=json`, '-f', 'null', '-'], {encoding: 'utf8'}).stderr ?? '';
+	const m = JSON.parse(log.slice(log.lastIndexOf('{'), log.lastIndexOf('}') + 1));
+	const tmp = file.replace(/(\.\w+)$/, '.loudnorm$1');
+	// Pass 2: apply one linear gain with the measured values.
+	ff(['-y', '-i', file, '-c:v', 'copy', '-af',
+		`loudnorm=${spec}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true`,
+		'-ar', '48000', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', tmp]);
+	renameSync(tmp, file);
+	console.log(`Loudness: ${m.input_i} LUFS → ${target} LUFS`);
+};
+
+const loudness = cfg.loudness === undefined ? -14 : cfg.loudness;
+if (!alpha && loudness !== null) {
+	try {
+		normalizeLoudness(out, loudness);
+	} catch (e) {
+		console.warn(`Loudness step skipped (${e.message.split('\n')[0]}). Is ffmpeg installed?`);
+	}
+}
 
 if (args.includes('--to-resolve')) {
 	// Hand the render to resolve-assist: library/motion is imported by "import_assets".
