@@ -13,6 +13,8 @@ const TEMPLATES = {
 	KineticText: ['9x16', '1x1'],
 	AppShowcase: ['9x16', '16x9'],
 	LowerThird: ['16x9', '9x16'],
+	AppFlowPromo: ['9x16'],
+	BrandSizzle: ['9x16'],
 };
 
 const args = process.argv.slice(2);

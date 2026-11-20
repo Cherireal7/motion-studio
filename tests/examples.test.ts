@@ -3,6 +3,8 @@ import {readFileSync, readdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {test} from 'node:test';
 import {announcementSchema} from '../src/schemas/Announcement';
+import {appFlowPromoSchema} from '../src/schemas/AppFlowPromo';
+import {brandSizzleSchema} from '../src/schemas/BrandSizzle';
 import {appShowcaseSchema} from '../src/schemas/AppShowcase';
 import {kineticTextSchema} from '../src/schemas/KineticText';
 import {logoRevealSchema} from '../src/schemas/LogoReveal';
@@ -17,6 +19,8 @@ const SCHEMAS = {
 	LogoReveal: logoRevealSchema,
 	AppShowcase: appShowcaseSchema,
 	LowerThird: lowerThirdSchema,
+	AppFlowPromo: appFlowPromoSchema,
+	BrandSizzle: brandSizzleSchema,
 } as const;
 
 const root = readFileSync('src/Root.tsx', 'utf8');

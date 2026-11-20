@@ -1,0 +1,68 @@
+{
+  "template": "BrandSizzle",
+  "format": "9x16",
+  "name": "fida-sizzle",
+  "props": {
+    "brand": {
+      "name": "Fida Delivery",
+      "primary": "#E31E24",
+      "secondary": "#8E0D12",
+      "accent": "#FF7A59",
+      "background": "#E31E24",
+      "text": "#FFFFFF",
+      "logo": "brands/fida/logo-white.png"
+    },
+    "words": [
+      "Food.",
+      "Groceries.",
+      "Pharmacy."
+    ],
+    "statement": "One app for all of it",
+    "cards": [
+      {
+        "image": "brands/fida/screens/1-store.png",
+        "imageAspect": 0.45,
+        "focus": {
+          "x": 0,
+          "y": 0.267,
+          "w": 1,
+          "h": 0.5
+        },
+        "label": "Real menus, real prices"
+      },
+      {
+        "image": "brands/fida/screens/4-pay.png",
+        "imageAspect": 0.45,
+        "focus": {
+          "x": 0,
+          "y": 0.217,
+          "w": 1,
+          "h": 0.292
+        },
+        "label": "telebirr · M-Pesa · CBE Birr"
+      },
+      {
+        "image": "brands/fida/screens/5-tracking.png",
+        "imageAspect": 0.45,
+        "focus": {
+          "x": 0,
+          "y": 0.067,
+          "w": 1,
+          "h": 0.3
+        },
+        "label": "Confirmed in seconds"
+      }
+    ],
+    "route": {
+      "from": "Restaurant",
+      "to": "Your door",
+      "caption": "Track it to your door"
+    },
+    "endTitle": "Fida Delivery",
+    "endSubtitle": "Bishoftu, delivered.",
+    "cta": "Get the app",
+    "music": "audio/house-groove-30s.wav",
+    "bpm": 124,
+    "sfx": true
+  }
+}
