@@ -1,0 +1,177 @@
+{
+  "template": "IntroReel",
+  "format": "9x16",
+  "name": "intro-reel-demo",
+  "props": {
+    "music": "audio/bright-pop-30s.wav",
+    "musicVolume": 0.7,
+    "duration": 30,
+    "bpm": 112,
+    "accent": "#FF7A3C",
+    "accent2": "#33CDB4",
+    "sfx": true,
+    "captions": [
+      {
+        "text": "Meet",
+        "start": 0.3,
+        "end": 0.7,
+        "cue": 0
+      },
+      {
+        "text": "the",
+        "start": 0.7,
+        "end": 0.9,
+        "cue": 0
+      },
+      {
+        "text": "studio",
+        "start": 0.9,
+        "end": 1.6,
+        "cue": 0
+      }
+    ],
+    "scenes": [
+      {
+        "type": "hook",
+        "start": 0,
+        "lines": [
+          "Small team.",
+          "Big ideas."
+        ],
+        "sub": "A two-line hook"
+      },
+      {
+        "type": "name",
+        "start": 3.2,
+        "kicker": "Hello, we are",
+        "name": "Northgate Studio",
+        "nick": "est. 2020",
+        "role": "Design and engineering for small businesses",
+        "mark": "small businesses",
+        "chips": [
+          "Riverside",
+          "Open for projects"
+        ]
+      },
+      {
+        "type": "journey",
+        "start": 7.5,
+        "title": "The road so far",
+        "paper": "light",
+        "items": [
+          {
+            "tag": "2020",
+            "label": "Two friends",
+            "detail": "One shared desk."
+          },
+          {
+            "tag": "2022",
+            "label": "First product",
+            "detail": "Launched to 100 users."
+          },
+          {
+            "tag": "Now",
+            "label": "A team of six",
+            "detail": "Clients on two continents."
+          }
+        ]
+      },
+      {
+        "type": "stats",
+        "start": 15,
+        "title": "In numbers",
+        "items": [
+          {
+            "value": 24,
+            "suffix": "+",
+            "label": "projects shipped"
+          },
+          {
+            "value": 6,
+            "label": "people"
+          },
+          {
+            "value": 98,
+            "suffix": "%",
+            "label": "on-time delivery"
+          }
+        ]
+      },
+      {
+        "type": "tags",
+        "start": 19,
+        "title": "What we make",
+        "paper": "light",
+        "items": [
+          {
+            "text": "Websites"
+          },
+          {
+            "text": "Mobile apps"
+          },
+          {
+            "text": "Brand identity"
+          },
+          {
+            "text": "Dashboards"
+          },
+          {
+            "text": "Online shops"
+          }
+        ]
+      },
+      {
+        "type": "photo",
+        "start": 21.2,
+        "image": "",
+        "imageAspect": 1.4,
+        "look": "lofi",
+        "kicker": "meanwhile\u2026",
+        "caption": "Quality control"
+      },
+      {
+        "type": "screens",
+        "start": 22,
+        "title": "Recent work",
+        "images": [
+          "",
+          "",
+          ""
+        ],
+        "caption": "Three screens from a recent app"
+      },
+      {
+        "type": "map",
+        "start": 24.5,
+        "title": "Near and far",
+        "map": "",
+        "mapWidth": 1600,
+        "mapHeight": 2000,
+        "stops": [
+          {
+            "x": 0.3,
+            "y": 0.7,
+            "label": "Studio"
+          },
+          {
+            "x": 0.7,
+            "y": 0.3,
+            "label": "Clients"
+          }
+        ],
+        "zoom": 2.2,
+        "tilt": 44
+      },
+      {
+        "type": "end",
+        "start": 27,
+        "headline": "Say hello",
+        "links": [
+          "northgate.example",
+          "hello@northgate.example"
+        ],
+        "note": "Open for projects"
+      }
+    ]
+  }
+}

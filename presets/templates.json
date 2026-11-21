@@ -2110,6 +2110,858 @@
    ]
   },
   {
+   "id": "IntroReel",
+   "formats": [
+    "9x16",
+    "16x9"
+   ],
+   "inputs": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+     "music": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "musicVolume": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     },
+     "duration": {
+      "type": "number",
+      "minimum": 3,
+      "maximum": 300
+     },
+     "bpm": {
+      "type": "number",
+      "minimum": 40,
+      "maximum": 220,
+      "description": "Tempo of the music: items without their own time land one per beat"
+     },
+     "accent": {
+      "type": "string",
+      "description": "__remotion-color"
+     },
+     "accent2": {
+      "type": "string",
+      "description": "__remotion-color"
+     },
+     "sfx": {
+      "type": "boolean"
+     },
+     "captions": {
+      "maxItems": 2000,
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "text": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 40
+        },
+        "start": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 600
+        },
+        "end": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 600
+        },
+        "cue": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 9007199254740991
+        }
+       },
+       "required": [
+        "text",
+        "start",
+        "end",
+        "cue"
+       ],
+       "additionalProperties": false
+      },
+      "description": "Story lines shown as dynamic captions (timed to the music when there is no narration)"
+     },
+     "captionOverrides": {
+      "type": "object",
+      "propertyNames": {
+       "type": "string"
+      },
+      "additionalProperties": {
+       "type": "object",
+       "properties": {
+        "look": {
+         "type": "string",
+         "enum": [
+          "stack",
+          "serif",
+          "inline",
+          "block",
+          "number"
+         ]
+        },
+        "entrance": {
+         "type": "string",
+         "enum": [
+          "pop",
+          "slam",
+          "slide",
+          "mask",
+          "letters",
+          "sweep",
+          "underline"
+         ]
+        },
+        "align": {
+         "type": "string",
+         "enum": [
+          "center",
+          "left",
+          "right"
+         ]
+        },
+        "key": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 9007199254740991
+        }
+       },
+       "additionalProperties": false
+      }
+     },
+     "narration": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "scenes": {
+      "minItems": 1,
+      "maxItems": 30,
+      "type": "array",
+      "items": {
+       "oneOf": [
+        {
+         "type": "object",
+         "properties": {
+          "start": {
+           "type": "number",
+           "minimum": 0,
+           "maximum": 600,
+           "description": "Second the scene starts (put it on a beat); it lasts until the next scene"
+          },
+          "type": {
+           "type": "string",
+           "const": "hook"
+          },
+          "lines": {
+           "minItems": 1,
+           "maxItems": 3,
+           "type": "array",
+           "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 28
+           }
+          },
+          "sub": {
+           "type": "string",
+           "maxLength": 60
+          }
+         },
+         "required": [
+          "start",
+          "type",
+          "lines"
+         ],
+         "additionalProperties": false
+        },
+        {
+         "type": "object",
+         "properties": {
+          "start": {
+           "type": "number",
+           "minimum": 0,
+           "maximum": 600,
+           "description": "Second the scene starts (put it on a beat); it lasts until the next scene"
+          },
+          "type": {
+           "type": "string",
+           "const": "name"
+          },
+          "kicker": {
+           "type": "string",
+           "maxLength": 40
+          },
+          "name": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 40
+          },
+          "nick": {
+           "description": "Handwritten side note, e.g. a nickname",
+           "type": "string",
+           "maxLength": 30
+          },
+          "role": {
+           "type": "string",
+           "maxLength": 70
+          },
+          "mark": {
+           "description": "Part of the role to highlight",
+           "type": "string",
+           "maxLength": 40
+          },
+          "chips": {
+           "maxItems": 4,
+           "type": "array",
+           "items": {
+            "type": "string",
+            "maxLength": 40
+           }
+          }
+         },
+         "required": [
+          "start",
+          "type",
+          "name",
+          "role",
+          "chips"
+         ],
+         "additionalProperties": false
+        },
+        {
+         "type": "object",
+         "properties": {
+          "start": {
+           "type": "number",
+           "minimum": 0,
+           "maximum": 600,
+           "description": "Second the scene starts (put it on a beat); it lasts until the next scene"
+          },
+          "type": {
+           "type": "string",
+           "const": "journey"
+          },
+          "title": {
+           "type": "string",
+           "maxLength": 50
+          },
+          "paper": {
+           "type": "string",
+           "enum": [
+            "light",
+            "dark"
+           ]
+          },
+          "items": {
+           "minItems": 2,
+           "maxItems": 8,
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "tag": {
+              "type": "string",
+              "maxLength": 16
+             },
+             "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+             },
+             "detail": {
+              "type": "string",
+              "maxLength": 90
+             }
+            },
+            "required": [
+             "tag",
+             "label",
+             "detail"
+            ],
+            "additionalProperties": false
+           }
+          }
+         },
+         "required": [
+          "start",
+          "type",
+          "title",
+          "paper",
+          "items"
+         ],
+         "additionalProperties": false
+        },
+        {
+         "type": "object",
+         "properties": {
+          "start": {
+           "type": "number",
+           "minimum": 0,
+           "maximum": 600,
+           "description": "Second the scene starts (put it on a beat); it lasts until the next scene"
+          },
+          "type": {
+           "type": "string",
+           "const": "stats"
+          },
+          "title": {
+           "type": "string",
+           "maxLength": 50
+          },
+          "items": {
+           "minItems": 1,
+           "maxItems": 6,
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "value": {
+              "type": "number"
+             },
+             "prefix": {
+              "type": "string",
+              "maxLength": 4
+             },
+             "suffix": {
+              "type": "string",
+              "maxLength": 6
+             },
+             "label": {
+              "type": "string",
+              "maxLength": 40
+             },
+             "at": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 600
+             }
+            },
+            "required": [
+             "value",
+             "label"
+            ],
+            "additionalProperties": false
+           }
+          }
+         },
+         "required": [
+          "start",
+          "type",
+          "items"
+         ],
+         "additionalProperties": false
+        },
+        {
+         "type": "object",
+         "properties": {
+          "start": {
+           "type": "number",
+           "minimum": 0,
+           "maximum": 600,
+           "description": "Second the scene starts (put it on a beat); it lasts until the next scene"
+          },
+          "type": {
+           "type": "string",
+           "const": "tags"
+          },
+          "title": {
+           "type": "string",
+           "maxLength": 50
+          },
+          "paper": {
+           "type": "string",
+           "enum": [
+            "light",
+            "dark"
+           ]
+          },
+          "items": {
+           "minItems": 2,
+           "maxItems": 16,
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 30
+             },
+             "at": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 600
+             }
+            },
+            "required": [
+             "text"
+            ],
+            "additionalProperties": false
+           }
+          }
+         },
+         "required": [
+          "start",
+          "type",
+          "title",
+          "paper",
+          "items"
+         ],
+         "additionalProperties": false
+        },
+        {
+         "type": "object",
+         "properties": {
+          "start": {
+           "type": "number",
+           "minimum": 0,
+           "maximum": 600,
+           "description": "Second the scene starts (put it on a beat); it lasts until the next scene"
+          },
+          "type": {
+           "type": "string",
+           "const": "screens"
+          },
+          "title": {
+           "type": "string",
+           "maxLength": 50
+          },
+          "images": {
+           "minItems": 1,
+           "maxItems": 3,
+           "type": "array",
+           "items": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Image in public/. Empty or missing = placeholder"
+           }
+          },
+          "caption": {
+           "type": "string",
+           "maxLength": 70
+          }
+         },
+         "required": [
+          "start",
+          "type",
+          "title",
+          "images",
+          "caption"
+         ],
+         "additionalProperties": false
+        },
+        {
+         "type": "object",
+         "properties": {
+          "start": {
+           "type": "number",
+           "minimum": 0,
+           "maximum": 600,
+           "description": "Second the scene starts (put it on a beat); it lasts until the next scene"
+          },
+          "type": {
+           "type": "string",
+           "const": "photo"
+          },
+          "image": {
+           "type": "string",
+           "maxLength": 200,
+           "description": "Image in public/. Empty or missing = placeholder"
+          },
+          "imageAspect": {
+           "type": "number",
+           "minimum": 0.3,
+           "maximum": 3
+          },
+          "focus": {
+           "description": "CSS object-position: keep faces inside the crop",
+           "type": "string",
+           "maxLength": 30
+          },
+          "look": {
+           "type": "string",
+           "enum": [
+            "fisheye",
+            "lofi",
+            "duotone",
+            "frame",
+            "full"
+           ],
+           "description": "fisheye = round lens crop on black; lofi = grainy black-and-white snapshot with tape; duotone = two-colour print; frame = taped colour print with grain; full = fills the screen (vertical pictures), caption at the top"
+          },
+          "captionLook": {
+           "description": "How the punchline is set: one label, or key word big with the rest small (sans, serif italic, or blocks)",
+           "type": "string",
+           "enum": [
+            "label",
+            "stack",
+            "serif",
+            "block"
+           ]
+          },
+          "motion": {
+           "description": "shake = punch-in with a jolt; push = slow confident push-in",
+           "type": "string",
+           "enum": [
+            "shake",
+            "push"
+           ]
+          },
+          "kicker": {
+           "description": "Small handwritten lead-in",
+           "type": "string",
+           "maxLength": 30
+          },
+          "caption": {
+           "type": "string",
+           "maxLength": 40,
+           "description": "The punchline"
+          }
+         },
+         "required": [
+          "start",
+          "type",
+          "image",
+          "imageAspect",
+          "look",
+          "caption"
+         ],
+         "additionalProperties": false
+        },
+        {
+         "type": "object",
+         "properties": {
+          "start": {
+           "type": "number",
+           "minimum": 0,
+           "maximum": 600,
+           "description": "Second the scene starts (put it on a beat); it lasts until the next scene"
+          },
+          "type": {
+           "type": "string",
+           "const": "map"
+          },
+          "title": {
+           "type": "string",
+           "maxLength": 50
+          },
+          "map": {
+           "type": "string",
+           "maxLength": 200,
+           "description": "Image in public/. Empty or missing = placeholder"
+          },
+          "mapWidth": {
+           "type": "number",
+           "minimum": 100,
+           "maximum": 20000
+          },
+          "mapHeight": {
+           "type": "number",
+           "minimum": 100,
+           "maximum": 20000
+          },
+          "stops": {
+           "minItems": 2,
+           "maxItems": 8,
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "x": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+             },
+             "y": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+             },
+             "label": {
+              "type": "string",
+              "maxLength": 40
+             }
+            },
+            "required": [
+             "x",
+             "y",
+             "label"
+            ],
+            "additionalProperties": false
+           }
+          },
+          "zoom": {
+           "type": "number",
+           "minimum": 1,
+           "maximum": 6
+          },
+          "tilt": {
+           "type": "number",
+           "minimum": 0,
+           "maximum": 65
+          }
+         },
+         "required": [
+          "start",
+          "type",
+          "title",
+          "map",
+          "mapWidth",
+          "mapHeight",
+          "stops",
+          "zoom",
+          "tilt"
+         ],
+         "additionalProperties": false
+        },
+        {
+         "type": "object",
+         "properties": {
+          "start": {
+           "type": "number",
+           "minimum": 0,
+           "maximum": 600,
+           "description": "Second the scene starts (put it on a beat); it lasts until the next scene"
+          },
+          "type": {
+           "type": "string",
+           "const": "end"
+          },
+          "headline": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 40
+          },
+          "links": {
+           "maxItems": 4,
+           "type": "array",
+           "items": {
+            "type": "string",
+            "maxLength": 60
+           }
+          },
+          "note": {
+           "type": "string",
+           "maxLength": 60
+          }
+         },
+         "required": [
+          "start",
+          "type",
+          "headline",
+          "links"
+         ],
+         "additionalProperties": false
+        }
+       ]
+      }
+     },
+     "credit": {
+      "description": "Editor credit on the end card. Default \"Edit by Cheri\"; empty string hides it",
+      "type": "string",
+      "maxLength": 40
+     }
+    },
+    "required": [
+     "music",
+     "musicVolume",
+     "duration",
+     "bpm",
+     "accent",
+     "accent2",
+     "sfx",
+     "captions",
+     "scenes"
+    ],
+    "additionalProperties": false
+   },
+   "examples": [
+    {
+     "file": "intro-reel-demo.json",
+     "name": "intro-reel-demo",
+     "format": "9x16",
+     "alpha": false,
+     "props": {
+      "music": "audio/bright-pop-30s.wav",
+      "musicVolume": 0.7,
+      "duration": 30,
+      "bpm": 112,
+      "accent": "#FF7A3C",
+      "accent2": "#33CDB4",
+      "sfx": true,
+      "captions": [
+       {
+        "text": "Meet",
+        "start": 0.3,
+        "end": 0.7,
+        "cue": 0
+       },
+       {
+        "text": "the",
+        "start": 0.7,
+        "end": 0.9,
+        "cue": 0
+       },
+       {
+        "text": "studio",
+        "start": 0.9,
+        "end": 1.6,
+        "cue": 0
+       }
+      ],
+      "scenes": [
+       {
+        "type": "hook",
+        "start": 0,
+        "lines": [
+         "Small team.",
+         "Big ideas."
+        ],
+        "sub": "A two-line hook"
+       },
+       {
+        "type": "name",
+        "start": 3.2,
+        "kicker": "Hello, we are",
+        "name": "Northgate Studio",
+        "nick": "est. 2020",
+        "role": "Design and engineering for small businesses",
+        "mark": "small businesses",
+        "chips": [
+         "Riverside",
+         "Open for projects"
+        ]
+       },
+       {
+        "type": "journey",
+        "start": 7.5,
+        "title": "The road so far",
+        "paper": "light",
+        "items": [
+         {
+          "tag": "2020",
+          "label": "Two friends",
+          "detail": "One shared desk."
+         },
+         {
+          "tag": "2022",
+          "label": "First product",
+          "detail": "Launched to 100 users."
+         },
+         {
+          "tag": "Now",
+          "label": "A team of six",
+          "detail": "Clients on two continents."
+         }
+        ]
+       },
+       {
+        "type": "stats",
+        "start": 15,
+        "title": "In numbers",
+        "items": [
+         {
+          "value": 24,
+          "suffix": "+",
+          "label": "projects shipped"
+         },
+         {
+          "value": 6,
+          "label": "people"
+         },
+         {
+          "value": 98,
+          "suffix": "%",
+          "label": "on-time delivery"
+         }
+        ]
+       },
+       {
+        "type": "tags",
+        "start": 19,
+        "title": "What we make",
+        "paper": "light",
+        "items": [
+         {
+          "text": "Websites"
+         },
+         {
+          "text": "Mobile apps"
+         },
+         {
+          "text": "Brand identity"
+         },
+         {
+          "text": "Dashboards"
+         },
+         {
+          "text": "Online shops"
+         }
+        ]
+       },
+       {
+        "type": "photo",
+        "start": 21.2,
+        "image": "",
+        "imageAspect": 1.4,
+        "look": "lofi",
+        "kicker": "meanwhile…",
+        "caption": "Quality control"
+       },
+       {
+        "type": "screens",
+        "start": 22,
+        "title": "Recent work",
+        "images": [
+         "",
+         "",
+         ""
+        ],
+        "caption": "Three screens from a recent app"
+       },
+       {
+        "type": "map",
+        "start": 24.5,
+        "title": "Near and far",
+        "map": "",
+        "mapWidth": 1600,
+        "mapHeight": 2000,
+        "stops": [
+         {
+          "x": 0.3,
+          "y": 0.7,
+          "label": "Studio"
+         },
+         {
+          "x": 0.7,
+          "y": 0.3,
+          "label": "Clients"
+         }
+        ],
+        "zoom": 2.2,
+        "tilt": 44
+       },
+       {
+        "type": "end",
+        "start": 27,
+        "headline": "Say hello",
+        "links": [
+         "northgate.example",
+         "hello@northgate.example"
+        ],
+        "note": "Open for projects"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
    "id": "KineticText",
    "formats": [
     "9x16",

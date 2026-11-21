@@ -9,6 +9,7 @@ import {LowerThird, lowerThirdSchema} from './compositions/LowerThird';
 import {ProductPromo, productPromoSchema} from './compositions/ProductPromo';
 import {Graphic, graphicSchema} from './compositions/Graphic';
 import {DocStory, calculateDocStoryMetadata, docStorySchema} from './compositions/DocStory';
+import {IntroReel, calculateIntroReelMetadata, introReelSchema} from './compositions/IntroReel';
 import {GraphRide, ImageTour, PathStory, calculateGraphRideMetadata, calculateImageTourMetadata, calculatePathStoryMetadata, graphRideSchema, imageTourSchema, pathStorySchema} from './compositions/Journeys';
 import {MapJourney, calculateMapJourneyMetadata, mapJourneySchema} from './compositions/MapJourney';
 import {MinimalStory, calculateMinimalMetadata, minimalStorySchema} from './compositions/MinimalStory';
@@ -264,6 +265,30 @@ export const RemotionRoot: React.FC = () => {
 					width={1080}
 					height={1920}
 					defaultProps={{title: 'Three things to notice', duration: 10, lineColor: '#FFB547', tilt: 30, zoom: 2.6, overview: true, music: '', image: '', imageWidth: 1600, imageHeight: 2000, labelColor: '#FFFFFF', spots: [{x: 0.3, y: 0.25, label: 'Start here'}, {x: 0.66, y: 0.5, label: 'Then this'}, {x: 0.38, y: 0.76, label: 'Finish'}]}}
+				/>
+			</Folder>
+			<Folder name="IntroReel">
+				<Composition
+					id="IntroReel-9x16"
+					component={IntroReel}
+					schema={introReelSchema}
+					calculateMetadata={calculateIntroReelMetadata}
+					durationInFrames={900}
+					fps={30}
+					width={1080}
+					height={1920}
+					defaultProps={{music: 'audio/bright-pop-30s.wav', musicVolume: 0.7, duration: 30, bpm: 112, accent: '#FF7A3C', accent2: '#33CDB4', sfx: true, captions: [{text: 'Meet', start: 0.3, end: 0.7, cue: 0}, {text: 'the', start: 0.7, end: 0.9, cue: 0}, {text: 'studio', start: 0.9, end: 1.6, cue: 0}], scenes: [{type: 'hook', start: 0, lines: ['Small team.', 'Big ideas.'], sub: 'A two-line hook'}, {type: 'name', start: 3.2, kicker: 'Hello, we are', name: 'Northgate Studio', nick: 'est. 2020', role: 'Design and engineering for small businesses', mark: 'small businesses', chips: ['Riverside', 'Open for projects']}, {type: 'journey', start: 7.5, title: 'The road so far', paper: 'light', items: [{tag: '2020', label: 'Two friends', detail: 'One shared desk.'}, {tag: '2022', label: 'First product', detail: 'Launched to 100 users.'}, {tag: 'Now', label: 'A team of six', detail: 'Clients on two continents.'}]}, {type: 'stats', start: 15, title: 'In numbers', items: [{value: 24, suffix: '+', label: 'projects shipped'}, {value: 6, label: 'people'}, {value: 98, suffix: '%', label: 'on-time delivery'}]}, {type: 'tags', start: 19, title: 'What we make', paper: 'light', items: [{text: 'Websites'}, {text: 'Mobile apps'}, {text: 'Brand identity'}, {text: 'Dashboards'}, {text: 'Online shops'}]}, {type: 'photo', start: 21.2, image: '', imageAspect: 1.4, look: 'lofi', kicker: 'meanwhile…', caption: 'Quality control'}, {type: 'screens', start: 22, title: 'Recent work', images: ['', '', ''], caption: 'Three screens from a recent app'}, {type: 'map', start: 24.5, title: 'Near and far', map: '', mapWidth: 1600, mapHeight: 2000, stops: [{x: 0.3, y: 0.7, label: 'Studio'}, {x: 0.7, y: 0.3, label: 'Clients'}], zoom: 2.2, tilt: 44}, {type: 'end', start: 27, headline: 'Say hello', links: ['northgate.example', 'hello@northgate.example'], note: 'Open for projects'}]}}
+				/>
+				<Composition
+					id="IntroReel-16x9"
+					component={IntroReel}
+					schema={introReelSchema}
+					calculateMetadata={calculateIntroReelMetadata}
+					durationInFrames={900}
+					fps={30}
+					width={1920}
+					height={1080}
+					defaultProps={{music: 'audio/bright-pop-30s.wav', musicVolume: 0.7, duration: 30, bpm: 112, accent: '#FF7A3C', accent2: '#33CDB4', sfx: true, captions: [{text: 'Meet', start: 0.3, end: 0.7, cue: 0}, {text: 'the', start: 0.7, end: 0.9, cue: 0}, {text: 'studio', start: 0.9, end: 1.6, cue: 0}], scenes: [{type: 'hook', start: 0, lines: ['Small team.', 'Big ideas.'], sub: 'A two-line hook'}, {type: 'name', start: 3.2, kicker: 'Hello, we are', name: 'Northgate Studio', nick: 'est. 2020', role: 'Design and engineering for small businesses', mark: 'small businesses', chips: ['Riverside', 'Open for projects']}, {type: 'journey', start: 7.5, title: 'The road so far', paper: 'light', items: [{tag: '2020', label: 'Two friends', detail: 'One shared desk.'}, {tag: '2022', label: 'First product', detail: 'Launched to 100 users.'}, {tag: 'Now', label: 'A team of six', detail: 'Clients on two continents.'}]}, {type: 'stats', start: 15, title: 'In numbers', items: [{value: 24, suffix: '+', label: 'projects shipped'}, {value: 6, label: 'people'}, {value: 98, suffix: '%', label: 'on-time delivery'}]}, {type: 'tags', start: 19, title: 'What we make', paper: 'light', items: [{text: 'Websites'}, {text: 'Mobile apps'}, {text: 'Brand identity'}, {text: 'Dashboards'}, {text: 'Online shops'}]}, {type: 'photo', start: 21.2, image: '', imageAspect: 1.4, look: 'lofi', kicker: 'meanwhile…', caption: 'Quality control'}, {type: 'screens', start: 22, title: 'Recent work', images: ['', '', ''], caption: 'Three screens from a recent app'}, {type: 'map', start: 24.5, title: 'Near and far', map: '', mapWidth: 1600, mapHeight: 2000, stops: [{x: 0.3, y: 0.7, label: 'Studio'}, {x: 0.7, y: 0.3, label: 'Clients'}], zoom: 2.2, tilt: 44}, {type: 'end', start: 27, headline: 'Say hello', links: ['northgate.example', 'hello@northgate.example'], note: 'Open for projects'}]}}
 				/>
 			</Folder>
 			<Folder name="DocStory">

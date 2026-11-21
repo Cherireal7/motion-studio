@@ -19,6 +19,7 @@ const TEMPLATES = {
 	VoxStory: ['9x16'],
 	MinimalStory: ['9x16'],
 	DocStory: ['9x16', '16x9'],
+	IntroReel: ['9x16', '16x9'],
 	MapJourney: ['9x16'],
 	Timeline: ['9x16', '16x9'],
 	PathStory: ['9x16'],
@@ -77,9 +78,13 @@ const normalizeLoudness = (file, target) => {
 	const log = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', file, '-af', `loudnorm=${spec}:print_format=json`, '-f', 'null', '-'], {encoding: 'utf8'}).stderr ?? '';
 	const m = JSON.parse(log.slice(log.lastIndexOf('{'), log.lastIndexOf('}') + 1));
 	const tmp = file.replace(/(\.\w+)$/, '.loudnorm$1');
-	// Pass 2: apply one linear gain with the measured values.
-	ff(['-y', '-i', file, '-c:v', 'copy', '-af',
-		`loudnorm=${spec}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true`,
+	// Pass 2: one linear gain with the measured values keeps the mix balance. If that gain would push the
+	// true peak above -1 dBTP (music-only pieces with sharp transients), a limiter catches the peaks instead
+	// of letting them through, so uploads do not distort.
+	const gain = target - Number(m.input_i);
+	const hot = Number(m.input_tp) + gain > -1.2;
+	const norm = `loudnorm=${spec}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true`;
+	ff(['-y', '-i', file, '-c:v', 'copy', '-af', hot ? `volume=${gain.toFixed(2)}dB,alimiter=limit=0.84:level=false:attack=3:release=60` : norm,
 		'-ar', '48000', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', tmp]);
 	renameSync(tmp, file);
 	console.log(`Loudness: ${m.input_i} LUFS → ${target} LUFS`);

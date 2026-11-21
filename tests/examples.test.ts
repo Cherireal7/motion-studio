@@ -20,6 +20,7 @@ import {LOOK_IDS, gradeTables, isGraded} from '../src/utils/grade';
 import {existsSync} from 'node:fs';
 import {timelineSchema} from '../src/schemas/Timeline';
 import {DOC_SCENE_TYPES, docStorySchema} from '../src/schemas/DocStory';
+import {INTRO_SCENE_TYPES, introReelSchema} from '../src/schemas/IntroReel';
 import {CAPTION_ENTRANCES, CAPTION_LOOKS, planCaptions} from '../src/utils/captionPlan';
 import {EDIT_CREDIT} from '../src/theme/credit';
 import {graphRideSchema, imageTourSchema, pathStorySchema} from '../src/schemas/Journeys';
@@ -44,6 +45,7 @@ const SCHEMAS = {
 	MapJourney: mapJourneySchema,
 	Timeline: timelineSchema,
 	DocStory: docStorySchema,
+	IntroReel: introReelSchema,
 	PathStory: pathStorySchema,
 	GraphRide: graphRideSchema,
 	ImageTour: imageTourSchema,
@@ -288,4 +290,14 @@ test('keyframes hold at the ends and ease between; wheels and curve bend the tab
 	assert.ok(lifted.r[1] > flat.r[1] && Math.abs(lifted.r[16] - flat.r[16]) < 1e-6 && lifted.g[1] === flat.g[1], 'shadow wheel lifts red near black only');
 	assert.ok(gradeTables({curve: [[0, 0], [0.5, 0.7], [1, 1]]}).g[8] > flat.g[8]);
 	assert.ok(isGraded({wheels: {mids: [0, 0.05, 0]}}) && isGraded({curve: [[0, 0.1], [1, 1]]}) && !isGraded({wheels: {mids: [0, 0, 0]}}));
+});
+
+test('IntroReel: the demo uses every scene type, has no personal data, and bad scenes are rejected', () => {
+	const raw = readFileSync(join('examples', 'intro-reel-demo.json'), 'utf8');
+	const cfg = JSON.parse(raw);
+	const used = new Set(cfg.props.scenes.map((s: {type: string}) => s.type));
+	for (const type of INTRO_SCENE_TYPES) assert.ok(used.has(type), `demo is missing a ${type} scene`);
+	assert.ok(!/cherinet|linkedin\.com|github\.com/i.test(raw), 'the example must stay neutral');
+	assert.equal(introReelSchema.safeParse({...cfg.props, scenes: [{type: 'stats', start: 0, items: []}]}).success, false);
+	assert.ok(introReelSchema.safeParse({...cfg.props, credit: ''}).success);
 });

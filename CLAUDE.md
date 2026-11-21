@@ -73,3 +73,10 @@ different sound per cue from a role palette (transition, text, stamp, highlight,
 clicks, taps, paper, pens, stamps, plucks, small bells. Never hard-code one SFX for a repeated cue, never
 use a whoosh for text, and keep at most one whoosh-like sound in the palette. New sounds come from the
 resolve-assist library (`library/sfx`, search "tactile"); copy them into `public/audio/sfx/`.
+
+## IntroReel (introductions, showreels)
+Text-led and cut to the music: put every scene `start` on a bar and item `at` times on beats (`bpm` in the config; for generated
+library tracks use the preset's tempo, the beat detector can misread syncopated ones). Personal data never goes in the repo: the
+config and media live in the workspace project and `public/projects/<name>/`; `examples/intro-reel-demo.json` stays fictional (a
+test enforces it). Picture beats (`photo`) are punctuation between facts: one bar each, always treated (grain, crop, frame),
+faces inside the crop, punchline below or above the face. `render.mjs` now limits peaks when a linear gain would exceed -1 dBTP.

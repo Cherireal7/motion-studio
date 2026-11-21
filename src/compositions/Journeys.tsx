@@ -49,7 +49,7 @@ export const PathStory: React.FC<PathStoryProps> = ({title, duration, lineColor,
 								<div key={`${i}-${it.label}`} style={{position: 'absolute', left: s.x, top: s.y, width: 0, height: 0, transformStyle: 'preserve-3d'}}>
 									<div style={{position: 'absolute', left: -u * 1.3 * k, top: -u * 1.3 * k, width: u * 2.6 * k, height: u * 2.6 * k, borderRadius: '50%', background: bg, border: `${u * 0.6 * k}px solid ${lineColor}`, boxSizing: 'border-box', scale: p}} />
 									<div style={{position: 'absolute', left: 0, top: 0, width: 0, height: 0, transform: cam.stand, transformStyle: 'preserve-3d'}}>
-										<div style={{position: 'absolute', ...(right ? {left: u * 3.4 * k} : {right: u * 3.4 * k}), top: -u * 6.5 * k, width: u * 46 * k, textAlign: right ? 'left' : 'right',
+										<div style={{position: 'absolute', ...(right ? {left: u * 3.4 * k} : {right: u * 3.4 * k}), top: -u * 6.5 * k, width: u * 54 * k, textAlign: right ? 'left' : 'right',
 											fontFamily: FONT_FAMILY, color: ink, opacity: p, translate: `0 ${(1 - p) * u * 3 * k}px`}}>
 											{it.tag ? <div style={{fontSize: u * 3.6 * k, fontWeight: 600, color: lineColor, letterSpacing: '0.06em', textTransform: 'uppercase'}}>{it.tag}</div> : null}
 											<div style={{fontSize: u * 8.4 * k, fontWeight: 800, lineHeight: 1.05, letterSpacing: '-0.02em'}}>{it.label}</div>
