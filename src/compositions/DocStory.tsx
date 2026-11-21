@@ -1,4 +1,5 @@
 import {Audio} from '@remotion/media';
+import {sfxPicker} from '../theme/sfx';
 import type {CSSProperties, ReactNode} from 'react';
 import {AbsoluteFill, type CalculateMetadataFunction, Easing, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {DynamicCaptions} from '../components/DynamicCaptions';
@@ -315,22 +316,28 @@ const Fx: React.FC<{readonly at: number; readonly name: string; readonly volume:
 	return <Sequence from={Math.max(0, Math.round(at * fps))} layout="none" name={`SFX ${name}`}><Audio src={staticFile(src)} volume={volume} /></Sequence>;
 };
 
-/** Quiet sound design: a swipe on scene changes, a thud on stamps, an airy stroke on highlights, a pop on map pins. */
-const SceneSfx: React.FC<{readonly scenes: DocScene[]; readonly ends: number[]}> = ({scenes, ends}) => (
+/**
+ * Quiet, varied sound design from the shared palette (theme/sfx): tactile sounds that change from cue to
+ * cue (clicks, paper, stamps, marker strokes, plucks) instead of one whoosh for everything.
+ */
+const SceneSfx: React.FC<{readonly scenes: DocScene[]; readonly ends: number[]}> = ({scenes, ends}) => {
+	const pick = sfxPicker();
+	return (
 	<>
 		{scenes.flatMap((s, i) => {
 			const out: ReactNode[] = [];
-			if (i > 0) out.push(<Fx key={`e${i}`} at={s.start - 0.05} name="swipe-short" volume={0.2} />);
-			if ('stamp' in s && s.stamp) out.push(<Fx key={`s${i}`} at={s.start + rel(s, s.stampAt, 0.75)} name="impact-thud" volume={0.28} />);
-			if ('caption' in s && s.caption && s.mark) out.push(<Fx key={`c${i}`} at={s.start + rel(s, s.captionAt, 1.3) + 0.3} name="whoosh-airy" volume={0.13} />);
-			if (s.type === 'document') s.marks.forEach((m, k) => out.push(<Fx key={`m${i}-${k}`} at={s.start + rel(s, m.at, 0.9 + k * 0.45)} name="whoosh-airy" volume={0.12} />));
+			if (i > 0) out.push(<Fx key={`e${i}`} at={s.start - 0.05} name={pick(s.type === 'photo' || s.type === 'document' ? 'picture' : 'transition')} volume={0.2} />);
+			if ('stamp' in s && s.stamp) out.push(<Fx key={`s${i}`} at={s.start + rel(s, s.stampAt, 0.75)} name={pick('stamp')} volume={0.28} />);
+			if ('caption' in s && s.caption && s.mark) out.push(<Fx key={`c${i}`} at={s.start + rel(s, s.captionAt, 1.3) + 0.3} name={pick('highlight')} volume={0.16} />);
+			if (s.type === 'document') s.marks.forEach((m, k) => out.push(<Fx key={`m${i}-${k}`} at={s.start + rel(s, m.at, 0.9 + k * 0.45)} name={pick('highlight')} volume={0.15} />));
 			if (s.type === 'map') spreadTimes(s.stops.length, ends[i] - s.start, s.overview, s.stops.map((p) => (p.at === undefined ? undefined : Math.max(0, p.at - s.start))))
-				.forEach((at, k) => out.push(<Fx key={`p${i}-${k}`} at={s.start + at - 0.1} name="pop-bubble" volume={0.2} />));
-			if (s.type === 'end' || s.type === 'title') out.push(<Fx key={`t${i}`} at={s.start + (s.type === 'title' ? rel(s, s.titleAt, 1.2) : 0.2)} name="impact-thud" volume={0.24} />);
+				.forEach((at, k) => out.push(<Fx key={`p${i}-${k}`} at={s.start + at - 0.1} name={pick('pin')} volume={0.22} />));
+			if (s.type === 'end' || s.type === 'title') out.push(<Fx key={`t${i}`} at={s.start + (s.type === 'title' ? rel(s, s.titleAt, 1.2) : 0.2)} name={pick(s.type === 'end' ? 'end' : 'stamp')} volume={0.24} />);
 			return out;
 		})}
 	</>
-);
+	);
+};
 
 const SCENES = {title: TitleScene, photo: PhotoScene, document: DocumentScene, map: MapScene, quote: QuoteScene, end: EndScene} as const;
 

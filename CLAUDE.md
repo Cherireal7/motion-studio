@@ -66,3 +66,10 @@ coordinates, label later paintings as such, and say when a map uses modern borde
 - Spoken-word captions: use `DynamicCaptions` (looks and entrances planned per line by `src/utils/captionPlan.ts`, deterministic, overridable
   per line with `captionOverrides`). Do not go back to one size and one animation for every line. `KaraokeCaptions` stays for `captionStyle: "karaoke"`.
 - `DocStory` has 9x16 and 16x9: scenes use `Split` (stacked vs. side by side) and leave the caption band free (above the platform UI / lower third).
+
+## Sound effects
+The user finds whoosh-on-everything tiresome (2026-11-21). Use `src/theme/sfx.ts`: `sfxPicker()` gives a
+different sound per cue from a role palette (transition, text, stamp, highlight, pin, picture, draw, end):
+clicks, taps, paper, pens, stamps, plucks, small bells. Never hard-code one SFX for a repeated cue, never
+use a whoosh for text, and keep at most one whoosh-like sound in the palette. New sounds come from the
+resolve-assist library (`library/sfx`, search "tactile"); copy them into `public/audio/sfx/`.

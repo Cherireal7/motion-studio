@@ -1,4 +1,5 @@
 import {EditCredit} from '../components/EditCredit';
+import {sfxPicker} from '../theme/sfx';
 import {Audio, Video} from '@remotion/media';
 import type {ReactNode} from 'react';
 import {AbsoluteFill, Easing, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
@@ -579,19 +580,22 @@ const Fx: React.FC<{readonly at: number; readonly name: string; readonly volume:
 	);
 };
 
-/** Quiet sound design: a tick per text line, a swoosh for graphs, a whoosh when a scene slides in. */
-const SceneSfx: React.FC<{readonly scenes: MinimalScene[]}> = ({scenes}) => (
+/** Quiet, varied sound design from the shared palette (theme/sfx); sounds rotate so cues differ. */
+const SceneSfx: React.FC<{readonly scenes: MinimalScene[]}> = ({scenes}) => {
+	const pick = sfxPicker();
+	return (
 	<>
 		{scenes.flatMap((s, i) => {
 			const out: ReactNode[] = [];
-			if (i > 0 && enterOf(s) === 'slide') out.push(<Fx key={`w${i}`} at={s.start - 0.05} name="whoosh-airy" volume={0.22} />);
-			if (s.type === 'graph') out.push(<Fx key={`g${i}`} at={s.start + 0.25} name="swoosh-fast" volume={0.18} />);
-			if (s.type === 'painting' || s.type === 'object-callout') out.push(<Fx key={`t${i}`} at={s.start + 0.1} name="impact-thud" volume={0.2} />);
+			if (i > 0 && enterOf(s) === 'slide') out.push(<Fx key={`w${i}`} at={s.start - 0.05} name={pick('transition')} volume={0.2} />);
+			if (s.type === 'graph') out.push(<Fx key={`g${i}`} at={s.start + 0.25} name={pick('draw')} volume={0.18} />);
+			if (s.type === 'painting' || s.type === 'object-callout') out.push(<Fx key={`t${i}`} at={s.start + 0.1} name={pick('picture')} volume={0.2} />);
 			const texts: {at?: number}[] = s.type === 'aroll' ? [] : 'lines' in s ? s.lines : 'items' in s ? s.items : [];
-			texts.forEach((l, k) => out.push(<Fx key={`l${i}-${k}`} at={s.start + lineAt(s, l, k)} name="ui-tick" volume={0.16} />));
+			texts.forEach((l, k) => out.push(<Fx key={`l${i}-${k}`} at={s.start + lineAt(s, l, k)} name={pick('text')} volume={0.16} />));
 			return out;
 		})}
 	</>
-);
+	);
+};
 
 export {minimalStorySchema};

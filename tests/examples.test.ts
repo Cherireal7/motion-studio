@@ -15,6 +15,8 @@ import {graphicSchema} from '../src/schemas/Graphic';
 import {motionElementSchema} from '../src/schemas/MotionElement';
 import {ILLUSTRATION_IDS, MINIMAL_SCENE_TYPES, minimalStorySchema} from '../src/schemas/MinimalStory';
 import {mapJourneySchema} from '../src/schemas/MapJourney';
+import {SFX_PALETTE, pickSfx, sfxPicker} from '../src/theme/sfx';
+import {existsSync} from 'node:fs';
 import {timelineSchema} from '../src/schemas/Timeline';
 import {DOC_SCENE_TYPES, docStorySchema} from '../src/schemas/DocStory';
 import {CAPTION_ENTRANCES, CAPTION_LOOKS, planCaptions} from '../src/utils/captionPlan';
@@ -231,4 +233,15 @@ test('Timeline: clips are checked by kind and bad edits are rejected', () => {
 	const neg = structuredClone(ok);
 	neg.tracks[1].clips[0].start = -1;
 	assert.equal(timelineSchema.safeParse(neg).success, false);
+});
+
+test('sound palette: every sound exists, cues rotate, whooshes stay rare', () => {
+	const all = Object.values(SFX_PALETTE).flat();
+	for (const name of all) assert.ok(existsSync(`public/audio/sfx/${name}.wav`), `missing sound ${name}`);
+	assert.ok(all.filter((n) => /whoosh|swoosh|swipe/.test(n)).length <= 1, 'at most one whoosh-like sound in the palette');
+	for (const role of Object.keys(SFX_PALETTE) as (keyof typeof SFX_PALETTE)[]) assert.notEqual(pickSfx(role, 0), pickSfx(role, 1), role);
+	const pick = sfxPicker();
+	const run = Array.from({length: 12}, () => pick('transition'));
+	assert.ok(run.every((n, i) => i === 0 || n !== run[i - 1]));
+	assert.ok(new Set(run).size >= 5);
 });
