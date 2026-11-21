@@ -1,6 +1,8 @@
 import {AbsoluteFill, Audio, type CalculateMetadataFunction, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {AnimatedText} from '../components/AnimatedText';
+import {DynamicCaptions} from '../components/DynamicCaptions';
 import {EditCredit} from '../components/EditCredit';
+import {BoxedText, Cutout, Paper} from '../components/vox';
 import {timelineSchema, type TimelineClip, type TimelineProps} from '../schemas/Timeline';
 import {duckGain} from '../utils/duck';
 import {gradeTables, isGraded} from '../utils/grade';
@@ -26,6 +28,9 @@ const Media: React.FC<{readonly c: Extract<TimelineClip, {kind: 'video' | 'image
 	const fid = `grade-${c.id.replace(/[^A-Za-z0-9_-]/g, '')}`;
 	const tables = graded ? gradeTables(c) : null;
 	const style = {width: '100%', height: '100%', objectFit: c.fit, opacity: keyValue(k.opacity, at, c.opacity), transform: `translate(${keyValue(k.x, at, c.x)}%, ${keyValue(k.y, at, c.y)}%) scale(${scale})`, filter: graded ? `url(#${fid})` : undefined} as const;
+	const framed = c.frame && c.frame !== 'none';
+	const picture = c.kind === 'image' ? <Img src={url(c.src)} style={framed ? {width: '100%', height: '100%', objectFit: 'cover', filter: style.filter} : style} />
+		: <OffthreadVideo src={url(c.src)} startFrom={Math.round(c.in * fps)} volume={muted ? 0 : c.volume} muted={muted || c.volume === 0} style={framed ? {width: '100%', height: '100%', objectFit: 'cover', filter: style.filter} : style} />;
 	return (
 		<AbsoluteFill>
 			{tables ? (
@@ -40,8 +45,10 @@ const Media: React.FC<{readonly c: Extract<TimelineClip, {kind: 'video' | 'image
 					</filter>
 				</svg>
 			) : null}
-			{c.kind === 'image' ? <Img src={url(c.src)} style={style} />
-				: <OffthreadVideo src={url(c.src)} startFrom={Math.round(c.in * fps)} volume={muted ? 0 : c.volume} muted={muted || c.volume === 0} style={style} />}
+			{framed ? (
+				<Cutout frame={c.frame as 'tape' | 'polaroid'} width={(c.frameWidth ?? 70) * keyValue(k.scale, at, c.scale)} aspect={c.frameAspect ?? 0.8} rotate={c.rotate ?? -3}
+					x={keyValue(k.x, at, c.x)} y={keyValue(k.y, at, c.y)} treatment={c.treatment} opacity={keyValue(k.opacity, at, c.opacity)}>{picture}</Cutout>
+			) : picture}
 		</AbsoluteFill>
 	);
 };
@@ -56,7 +63,9 @@ const Text: React.FC<{readonly c: Extract<TimelineClip, {kind: 'text'}>}> = ({c}
 	const k = c.keys ?? {};
 	return (
 		<div style={{position: 'absolute', left: `${keyValue(k.x, at, c.x)}%`, top: `${keyValue(k.y, at, c.y)}%`, width: box, transform: 'translate(-50%, -50%)', opacity: out * keyValue(k.opacity, at, 1)}}>
-			<AnimatedText text={c.text} fontSize={u * keyValue(k.size, at, c.size)} color={c.color} accent={c.accent} motion={c.motion} textStyle={c.style} typeface={c.typeface} align={c.align} />
+			{c.box && c.box !== 'none' ? (
+				<div style={{textAlign: c.align}}><BoxedText kind={c.box} text={c.text} size={keyValue(k.size, at, c.size)} color={c.color} rotate={c.rotate} /></div>
+			) : <AnimatedText text={c.text} fontSize={u * keyValue(k.size, at, c.size)} color={c.color} accent={c.accent} motion={c.motion} textStyle={c.style} typeface={c.typeface} align={c.align} />}
 		</div>
 	);
 };
@@ -75,7 +84,7 @@ const Sound: React.FC<{readonly c: Extract<TimelineClip, {kind: 'audio'}>; reado
  * Plays an edit document: every clip is a Sequence at its start time. The same component drives the
  * preview inside the Tibeb app and the final render, so what is previewed is what is exported.
  */
-export const Timeline: React.FC<TimelineProps> = ({duration, background, credit, tracks}) => {
+export const Timeline: React.FC<TimelineProps> = ({duration, background, paper, credit, tracks}) => {
 	const {fps} = useVideoConfig();
 	const ducks = new Map(tracks.filter((t) => t.duck).map((t) => {
 		const other = tracks.find((x) => x.id === t.duck!.under);
@@ -84,17 +93,19 @@ export const Timeline: React.FC<TimelineProps> = ({duration, background, credit,
 	}));
 	return (
 		<AbsoluteFill style={{backgroundColor: background}}>
+			{paper && paper !== 'none' ? <Paper tone={paper} /> : null}
 			{[...tracks].reverse().map((track) => track.clips.map((c) => {
 				const from = Math.round(c.start * fps);
 				const len = Math.max(1, Math.round(Math.min(c.length, duration - c.start) * fps));
 				if (c.start >= duration) return null;
 				return (
 					<Sequence key={`${track.id}-${c.id}`} from={from} durationInFrames={len} name={`${track.name}: ${c.id}`} layout={c.kind === 'audio' ? 'none' : 'absolute-fill'}>
-						{c.kind === 'audio' ? (track.muted ? null : <Sound c={c} duck={ducks.get(track.id)} />) : c.kind === 'text' ? <Text c={c} /> : <Media c={c} muted={Boolean(track.muted)} />}
+						{c.kind === 'audio' ? (track.muted ? null : <Sound c={c} duck={ducks.get(track.id)} />) : c.kind === 'text' ? <Text c={c} />
+							: c.kind === 'captions' ? <DynamicCaptions words={c.words} accent={c.accent} tone={() => c.tone} /> : <Media c={c} muted={Boolean(track.muted)} />}
 					</Sequence>
 				);
 			}))}
-			<Sequence from={Math.max(0, Math.round((duration - 2.2) * fps))} layout="none"><EditCredit text={credit} /></Sequence>
+			<Sequence from={Math.max(0, Math.round((duration - 2.2) * fps))} layout="none"><EditCredit text={credit} color={paper === 'light' ? '#16150F' : '#ffffff'} /></Sequence>
 		</AbsoluteFill>
 	);
 };

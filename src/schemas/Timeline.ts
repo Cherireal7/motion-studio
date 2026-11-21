@@ -38,6 +38,11 @@ export const mediaClipSchema = z.object({
 	wheels: z.object({shadows: rgb, mids: rgb, highlights: rgb}).optional().describe('Colour wheels: red, green, blue offsets per tonal range'),
 	curve: z.array(z.array(z.number().min(0).max(1)).length(2)).min(2).max(8).optional().describe('Tone curve points [x, y]'),
 	keys: z.object({scale: key, x: key, y: key, opacity: key}).optional().describe('Keyframes: t = seconds into the clip'),
+	frame: z.enum(['none', 'tape', 'polaroid']).optional().describe('Show the picture as a cut-out on the page instead of filling the frame'),
+	frameWidth: z.number().min(10).max(100).optional().describe('Cut-out width in % of the frame (default 70)'),
+	frameAspect: z.number().min(0.3).max(3).optional().describe('Cut-out shape: width divided by height (default 0.8)'),
+	rotate: z.number().min(-30).max(30).optional().describe('Tilt of the cut-out in degrees'),
+	treatment: z.enum(['plain', 'mono', 'duotone', 'grain']).optional().describe('Cut-out finish'),
 });
 export const textClipSchema = z.object({
 	...base,
@@ -53,6 +58,16 @@ export const textClipSchema = z.object({
 	y: z.number().min(0).max(100).describe('Centre of the text, % from the top'),
 	align: z.enum(['left', 'center', 'right']),
 	keys: z.object({x: key, y: key, size: key, opacity: key}).optional().describe('Keyframes: t = seconds into the clip'),
+	box: z.enum(['none', 'stamp', 'note']).optional().describe('stamp = rubber stamp, note = handwritten; replaces the style and motion'),
+	rotate: z.number().min(-30).max(30).optional().describe('Tilt in degrees (stamps and notes)'),
+});
+export const captionsClipSchema = z.object({
+	...base,
+	kind: z.literal('captions'),
+	accent: zColor(),
+	tone: z.enum(['light', 'dark']).describe('light = dark ink for paper or bright pictures; dark = light ink'),
+	words: z.array(z.object({text: z.string().min(1).max(40), start: z.number().min(0), end: z.number().min(0), cue: z.number().int().min(0)})).max(3000)
+		.describe('Spoken words with times in seconds from the clip start; cue = caption line number'),
 });
 export const audioClipSchema = z.object({
 	...base,
@@ -64,7 +79,7 @@ export const audioClipSchema = z.object({
 	fadeOut: z.number().min(0).max(20),
 	keys: z.object({volume: key}).optional().describe('Keyframes: t = seconds into the clip'),
 });
-export const clipSchema = z.discriminatedUnion('kind', [mediaClipSchema, textClipSchema, audioClipSchema]);
+export const clipSchema = z.discriminatedUnion('kind', [mediaClipSchema, textClipSchema, captionsClipSchema, audioClipSchema]);
 export const trackSchema = z.object({
 	id: z.string().min(1).max(40),
 	name: z.string().max(40),
@@ -81,6 +96,7 @@ export const timelineSchema = z.object({
 	version: z.literal(1),
 	duration: z.number().min(1).max(3600),
 	background: zColor(),
+	paper: z.enum(['none', 'light', 'dark']).optional().describe('Paper backdrop behind everything (the editorial look)'),
 	credit: z.string().max(40).optional().describe('Editor credit at the end. Default "Edit by Cheri"; empty string hides it'),
 	tracks: z.array(trackSchema).min(1).max(24),
 });
