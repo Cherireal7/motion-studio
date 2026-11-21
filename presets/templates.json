@@ -4594,6 +4594,162 @@
                "minimum": 0.2,
                "maximum": 5
               }
+             },
+             "wheels": {
+              "description": "Colour wheels: red, green, blue offsets per tonal range",
+              "type": "object",
+              "properties": {
+               "shadows": {
+                "minItems": 3,
+                "maxItems": 3,
+                "type": "array",
+                "items": {
+                 "type": "number",
+                 "minimum": -0.5,
+                 "maximum": 0.5
+                }
+               },
+               "mids": {
+                "minItems": 3,
+                "maxItems": 3,
+                "type": "array",
+                "items": {
+                 "type": "number",
+                 "minimum": -0.5,
+                 "maximum": 0.5
+                }
+               },
+               "highlights": {
+                "minItems": 3,
+                "maxItems": 3,
+                "type": "array",
+                "items": {
+                 "type": "number",
+                 "minimum": -0.5,
+                 "maximum": 0.5
+                }
+               }
+              },
+              "additionalProperties": false
+             },
+             "curve": {
+              "description": "Tone curve points [x, y]",
+              "minItems": 2,
+              "maxItems": 8,
+              "type": "array",
+              "items": {
+               "minItems": 2,
+               "maxItems": 2,
+               "type": "array",
+               "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+               }
+              }
+             },
+             "keys": {
+              "description": "Keyframes: t = seconds into the clip",
+              "type": "object",
+              "properties": {
+               "scale": {
+                "maxItems": 40,
+                "type": "array",
+                "items": {
+                 "type": "object",
+                 "properties": {
+                  "t": {
+                   "type": "number",
+                   "minimum": 0,
+                   "maximum": 3600
+                  },
+                  "v": {
+                   "type": "number",
+                   "minimum": -1000,
+                   "maximum": 1000
+                  }
+                 },
+                 "required": [
+                  "t",
+                  "v"
+                 ],
+                 "additionalProperties": false
+                }
+               },
+               "x": {
+                "maxItems": 40,
+                "type": "array",
+                "items": {
+                 "type": "object",
+                 "properties": {
+                  "t": {
+                   "type": "number",
+                   "minimum": 0,
+                   "maximum": 3600
+                  },
+                  "v": {
+                   "type": "number",
+                   "minimum": -1000,
+                   "maximum": 1000
+                  }
+                 },
+                 "required": [
+                  "t",
+                  "v"
+                 ],
+                 "additionalProperties": false
+                }
+               },
+               "y": {
+                "maxItems": 40,
+                "type": "array",
+                "items": {
+                 "type": "object",
+                 "properties": {
+                  "t": {
+                   "type": "number",
+                   "minimum": 0,
+                   "maximum": 3600
+                  },
+                  "v": {
+                   "type": "number",
+                   "minimum": -1000,
+                   "maximum": 1000
+                  }
+                 },
+                 "required": [
+                  "t",
+                  "v"
+                 ],
+                 "additionalProperties": false
+                }
+               },
+               "opacity": {
+                "maxItems": 40,
+                "type": "array",
+                "items": {
+                 "type": "object",
+                 "properties": {
+                  "t": {
+                   "type": "number",
+                   "minimum": 0,
+                   "maximum": 3600
+                  },
+                  "v": {
+                   "type": "number",
+                   "minimum": -1000,
+                   "maximum": 1000
+                  }
+                 },
+                 "required": [
+                  "t",
+                  "v"
+                 ],
+                 "additionalProperties": false
+                }
+               }
+              },
+              "additionalProperties": false
              }
             },
             "required": [
@@ -4734,6 +4890,109 @@
                "center",
                "right"
               ]
+             },
+             "keys": {
+              "description": "Keyframes: t = seconds into the clip",
+              "type": "object",
+              "properties": {
+               "x": {
+                "maxItems": 40,
+                "type": "array",
+                "items": {
+                 "type": "object",
+                 "properties": {
+                  "t": {
+                   "type": "number",
+                   "minimum": 0,
+                   "maximum": 3600
+                  },
+                  "v": {
+                   "type": "number",
+                   "minimum": -1000,
+                   "maximum": 1000
+                  }
+                 },
+                 "required": [
+                  "t",
+                  "v"
+                 ],
+                 "additionalProperties": false
+                }
+               },
+               "y": {
+                "maxItems": 40,
+                "type": "array",
+                "items": {
+                 "type": "object",
+                 "properties": {
+                  "t": {
+                   "type": "number",
+                   "minimum": 0,
+                   "maximum": 3600
+                  },
+                  "v": {
+                   "type": "number",
+                   "minimum": -1000,
+                   "maximum": 1000
+                  }
+                 },
+                 "required": [
+                  "t",
+                  "v"
+                 ],
+                 "additionalProperties": false
+                }
+               },
+               "size": {
+                "maxItems": 40,
+                "type": "array",
+                "items": {
+                 "type": "object",
+                 "properties": {
+                  "t": {
+                   "type": "number",
+                   "minimum": 0,
+                   "maximum": 3600
+                  },
+                  "v": {
+                   "type": "number",
+                   "minimum": -1000,
+                   "maximum": 1000
+                  }
+                 },
+                 "required": [
+                  "t",
+                  "v"
+                 ],
+                 "additionalProperties": false
+                }
+               },
+               "opacity": {
+                "maxItems": 40,
+                "type": "array",
+                "items": {
+                 "type": "object",
+                 "properties": {
+                  "t": {
+                   "type": "number",
+                   "minimum": 0,
+                   "maximum": 3600
+                  },
+                  "v": {
+                   "type": "number",
+                   "minimum": -1000,
+                   "maximum": 1000
+                  }
+                 },
+                 "required": [
+                  "t",
+                  "v"
+                 ],
+                 "additionalProperties": false
+                }
+               }
+              },
+              "additionalProperties": false
              }
             },
             "required": [
@@ -4802,6 +5061,37 @@
               "type": "number",
               "minimum": 0,
               "maximum": 20
+             },
+             "keys": {
+              "description": "Keyframes: t = seconds into the clip",
+              "type": "object",
+              "properties": {
+               "volume": {
+                "maxItems": 40,
+                "type": "array",
+                "items": {
+                 "type": "object",
+                 "properties": {
+                  "t": {
+                   "type": "number",
+                   "minimum": 0,
+                   "maximum": 3600
+                  },
+                  "v": {
+                   "type": "number",
+                   "minimum": -1000,
+                   "maximum": 1000
+                  }
+                 },
+                 "required": [
+                  "t",
+                  "v"
+                 ],
+                 "additionalProperties": false
+                }
+               }
+              },
+              "additionalProperties": false
              }
             },
             "required": [

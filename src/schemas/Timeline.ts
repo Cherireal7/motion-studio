@@ -11,6 +11,8 @@ const base = {
 	start: z.number().min(0).max(3600).describe('When the clip begins on the timeline'),
 	length: z.number().min(0.1).max(3600).describe('How long it stays'),
 };
+const key = z.array(z.object({t: z.number().min(0).max(3600), v: z.number().min(-1000).max(1000)})).max(40).optional();
+const rgb = z.array(z.number().min(-0.5).max(0.5)).length(3).optional();
 const src = z.string().min(1).max(300).describe('File in public/ (project files: projects/<slug>/…) or a full URL');
 
 export const mediaClipSchema = z.object({
@@ -33,6 +35,9 @@ export const mediaClipSchema = z.object({
 	temperature: z.number().min(-1).max(1).optional().describe('Cooler (-) or warmer (+)'),
 	tint: z.number().min(-1).max(1).optional().describe('Greener (-) or more magenta (+)'),
 	balance: z.array(z.number().min(0.2).max(5)).length(3).optional().describe('Auto balance result (red, green, blue gain)'),
+	wheels: z.object({shadows: rgb, mids: rgb, highlights: rgb}).optional().describe('Colour wheels: red, green, blue offsets per tonal range'),
+	curve: z.array(z.array(z.number().min(0).max(1)).length(2)).min(2).max(8).optional().describe('Tone curve points [x, y]'),
+	keys: z.object({scale: key, x: key, y: key, opacity: key}).optional().describe('Keyframes: t = seconds into the clip'),
 });
 export const textClipSchema = z.object({
 	...base,
@@ -47,6 +52,7 @@ export const textClipSchema = z.object({
 	x: z.number().min(0).max(100).describe('Centre of the text, % from the left'),
 	y: z.number().min(0).max(100).describe('Centre of the text, % from the top'),
 	align: z.enum(['left', 'center', 'right']),
+	keys: z.object({x: key, y: key, size: key, opacity: key}).optional().describe('Keyframes: t = seconds into the clip'),
 });
 export const audioClipSchema = z.object({
 	...base,
@@ -56,6 +62,7 @@ export const audioClipSchema = z.object({
 	volume: z.number().min(0).max(2),
 	fadeIn: z.number().min(0).max(20),
 	fadeOut: z.number().min(0).max(20),
+	keys: z.object({volume: key}).optional().describe('Keyframes: t = seconds into the clip'),
 });
 export const clipSchema = z.discriminatedUnion('kind', [mediaClipSchema, textClipSchema, audioClipSchema]);
 export const trackSchema = z.object({

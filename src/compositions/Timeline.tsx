@@ -4,6 +4,7 @@ import {EditCredit} from '../components/EditCredit';
 import {timelineSchema, type TimelineClip, type TimelineProps} from '../schemas/Timeline';
 import {duckGain} from '../utils/duck';
 import {gradeTables, isGraded} from '../utils/grade';
+import {keyValue} from '../utils/keys';
 import {useUnit} from '../utils/layout';
 
 export const calculateTimelineMetadata: CalculateMetadataFunction<TimelineProps> = ({props}) => ({
@@ -18,11 +19,13 @@ const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const Media: React.FC<{readonly c: Extract<TimelineClip, {kind: 'video' | 'image'}>; readonly muted: boolean}> = ({c, muted}) => {
 	const frame = useCurrentFrame();
 	const {durationInFrames, fps} = useVideoConfig();
-	const scale = c.scale * (1 + c.zoom * (frame / Math.max(1, durationInFrames)));
+	const at = frame / fps;
+	const k = c.keys ?? {};
+	const scale = keyValue(k.scale, at, c.scale) * (1 + c.zoom * (frame / Math.max(1, durationInFrames)));
 	const graded = isGraded(c);
 	const fid = `grade-${c.id.replace(/[^A-Za-z0-9_-]/g, '')}`;
 	const tables = graded ? gradeTables(c) : null;
-	const style = {width: '100%', height: '100%', objectFit: c.fit, opacity: c.opacity, transform: `translate(${c.x}%, ${c.y}%) scale(${scale})`, filter: graded ? `url(#${fid})` : undefined} as const;
+	const style = {width: '100%', height: '100%', objectFit: c.fit, opacity: keyValue(k.opacity, at, c.opacity), transform: `translate(${keyValue(k.x, at, c.x)}%, ${keyValue(k.y, at, c.y)}%) scale(${scale})`, filter: graded ? `url(#${fid})` : undefined} as const;
 	return (
 		<AbsoluteFill>
 			{tables ? (
@@ -49,9 +52,11 @@ const Text: React.FC<{readonly c: Extract<TimelineClip, {kind: 'text'}>}> = ({c}
 	const u = useUnit();
 	const out = interpolate(frame, [durationInFrames - 0.25 * fps, durationInFrames], [1, 0], clamp);
 	const box = width * 0.86;
+	const at = frame / fps;
+	const k = c.keys ?? {};
 	return (
-		<div style={{position: 'absolute', left: `${c.x}%`, top: `${c.y}%`, width: box, transform: 'translate(-50%, -50%)', opacity: out}}>
-			<AnimatedText text={c.text} fontSize={u * c.size} color={c.color} accent={c.accent} motion={c.motion} textStyle={c.style} typeface={c.typeface} align={c.align} />
+		<div style={{position: 'absolute', left: `${keyValue(k.x, at, c.x)}%`, top: `${keyValue(k.y, at, c.y)}%`, width: box, transform: 'translate(-50%, -50%)', opacity: out * keyValue(k.opacity, at, 1)}}>
+			<AnimatedText text={c.text} fontSize={u * keyValue(k.size, at, c.size)} color={c.color} accent={c.accent} motion={c.motion} textStyle={c.style} typeface={c.typeface} align={c.align} />
 		</div>
 	);
 };
@@ -60,7 +65,7 @@ const Sound: React.FC<{readonly c: Extract<TimelineClip, {kind: 'audio'}>; reado
 	const {durationInFrames, fps} = useVideoConfig();
 	return (
 		<Audio src={url(c.src)} startFrom={Math.round(c.in * fps)}
-			volume={(f) => c.volume * (duck ? duckGain(c.start + f / fps, duck.ranges, duck.amount) : 1)
+			volume={(f) => keyValue(c.keys?.volume, f / fps, c.volume) * (duck ? duckGain(c.start + f / fps, duck.ranges, duck.amount) : 1)
 				* (c.fadeIn > 0 ? interpolate(f, [0, c.fadeIn * fps], [0, 1], clamp) : 1)
 				* (c.fadeOut > 0 ? interpolate(f, [durationInFrames - c.fadeOut * fps, durationInFrames], [1, 0], clamp) : 1)} />
 	);

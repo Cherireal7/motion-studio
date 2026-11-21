@@ -274,3 +274,18 @@ test('ducking: full volume away from speech, lowered inside it, ramped at the ed
 	assert.ok(edge > 0.3 && edge < 1);
 	assert.equal(duckGain(5, ranges, 0.3), 1);
 });
+
+test('keyframes hold at the ends and ease between; wheels and curve bend the tables', async () => {
+	const {keyValue} = await import('../src/utils/keys');
+	const {curveAt} = await import('../src/utils/grade');
+	const keys = [{t: 1, v: 10}, {t: 3, v: 20}];
+	assert.deepEqual([keyValue(undefined, 2, 7), keyValue(keys, 0, 7), keyValue(keys, 2, 7), keyValue(keys, 9, 7)], [7, 10, 15, 20]);
+	assert.ok(keyValue(keys, 1.5, 0) < 12.5, 'eased, slower at the start');
+	assert.equal(curveAt([[0, 0], [0.5, 0.7], [1, 1]], 0.5), 0.7);
+	assert.equal(curveAt(undefined, 0.3), 0.3);
+	const flat = gradeTables({});
+	const lifted = gradeTables({wheels: {shadows: [0.1, 0, 0]}});
+	assert.ok(lifted.r[1] > flat.r[1] && Math.abs(lifted.r[16] - flat.r[16]) < 1e-6 && lifted.g[1] === flat.g[1], 'shadow wheel lifts red near black only');
+	assert.ok(gradeTables({curve: [[0, 0], [0.5, 0.7], [1, 1]]}).g[8] > flat.g[8]);
+	assert.ok(isGraded({wheels: {mids: [0, 0.05, 0]}}) && isGraded({curve: [[0, 0.1], [1, 1]]}) && !isGraded({wheels: {mids: [0, 0, 0]}}));
+});
