@@ -1,0 +1,25 @@
+{
+  "template": "TextOverlay",
+  "format": "9x16",
+  "name": "text-overlay-title",
+  "alpha": true,
+  "props": {
+    "kind": "title",
+    "text": "Bishoftu, delivered.",
+    "secondary": "ፈጣን አቅርቦት · Fast delivery",
+    "items": [],
+    "value": 0,
+    "prefix": "",
+    "suffix": "",
+    "style": "impact",
+    "typeface": "auto",
+    "motion": "mask",
+    "position": "center",
+    "align": "center",
+    "color": "#FFFFFF",
+    "accent": "#FFB547",
+    "panel": "#14141A",
+    "size": 1,
+    "seconds": 4
+  }
+}

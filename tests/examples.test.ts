@@ -11,6 +11,16 @@ import {kineticTextSchema} from '../src/schemas/KineticText';
 import {logoRevealSchema} from '../src/schemas/LogoReveal';
 import {lowerThirdSchema} from '../src/schemas/LowerThird';
 import {productPromoSchema} from '../src/schemas/ProductPromo';
+import {graphicSchema} from '../src/schemas/Graphic';
+import {motionElementSchema} from '../src/schemas/MotionElement';
+import {ILLUSTRATION_IDS, MINIMAL_SCENE_TYPES, minimalStorySchema} from '../src/schemas/MinimalStory';
+import {mapJourneySchema} from '../src/schemas/MapJourney';
+import {graphRideSchema, imageTourSchema, pathStorySchema} from '../src/schemas/Journeys';
+import {routePoints} from '../src/utils/route';
+import {layoutLine, pickEmphasis} from '../src/utils/cinematic';
+import {TEXT_OVERLAY_KINDS, textOverlaySchema} from '../src/schemas/TextOverlay';
+import {TEXT_MOTIONS, TEXT_STYLE_IDS, resolveTextStyle} from '../src/theme/textStyles';
+import {FONT_FILES, TYPEFACES, TYPEFACE_IDS, fontStack, nearestWeight} from '../src/theme/typefaces';
 import {fitFontSize} from '../src/utils/layout';
 
 const SCHEMAS = {
@@ -23,6 +33,14 @@ const SCHEMAS = {
 	AppFlowPromo: appFlowPromoSchema,
 	BrandSizzle: brandSizzleSchema,
 	VoxStory: voxStorySchema,
+	MinimalStory: minimalStorySchema,
+	MapJourney: mapJourneySchema,
+	PathStory: pathStorySchema,
+	GraphRide: graphRideSchema,
+	ImageTour: imageTourSchema,
+	TextOverlay: textOverlaySchema,
+	MotionElement: motionElementSchema,
+	Graphic: graphicSchema,
 } as const;
 
 const root = readFileSync('src/Root.tsx', 'utf8');
@@ -64,4 +82,103 @@ test('fitFontSize shrinks long headlines and accounts for wider Ethiopic glyphs'
 	const ethiopic = fitFontSize('ሀ'.repeat(40), 900, 1, 200);
 	assert.ok(ethiopic < latin);
 	assert.ok(fitFontSize('', 900, 1, 50) <= 50);
+});
+
+test('every typeface has its font files, a license and an Ethiopic fallback', () => {
+	const fonts = readdirSync('public/fonts');
+	for (const f of FONT_FILES) assert.ok(fonts.includes(f.file), `public/fonts/${f.file} is missing`);
+	for (const fam of new Set(FONT_FILES.map((f) => f.file.split('-')[0]))) {
+		const lic = readFileSync(join('public/fonts', `LICENSE-${fam}.txt`), 'utf8');
+		assert.match(lic, /SIL Open Font License/i, `${fam} must be OFL`);
+	}
+	for (const id of TYPEFACE_IDS) {
+		const t = TYPEFACES[id];
+		assert.match(t.stack, /Ethiopic|Abyssinica/, `${id} needs an Ethiopic font in its stack`);
+		for (const w of t.weights) {
+			const family = t.stack.split(',')[0].replace(/'/g, '').trim();
+			assert.ok(FONT_FILES.some((f) => f.family === family && f.weight === String(w)), `${id} ${w} has no font file`);
+		}
+	}
+	assert.equal(fontStack('nope'), TYPEFACES.inter.stack);
+	assert.equal(nearestWeight('bebas', 800), 400);
+	assert.equal(nearestWeight('oswald', 800), 700);
+});
+
+test('every text style resolves to CSS and unknown ids fall back', () => {
+	assert.ok(TEXT_STYLE_IDS.length >= 12 && TEXT_MOTIONS.length >= 12);
+	for (const id of TEXT_STYLE_IDS) {
+		const r = resolveTextStyle(id, {color: '#ffffff', accent: '#ff0000', fontSize: 100});
+		assert.ok(TYPEFACE_IDS.includes(r.typeface), `${id}: typeface`);
+		assert.equal(r.container.fontSize, 100);
+		assert.ok(String(r.container.fontFamily).length > 0);
+	}
+	assert.equal(resolveTextStyle('nope', {color: '#fff', accent: '#000', fontSize: 10}).typeface, 'inter');
+	assert.equal(resolveTextStyle('impact', {color: '#fff', accent: '#000', fontSize: 10, typeface: 'kalam'}).typeface, 'kalam');
+	assert.ok(resolveTextStyle('outline', {color: '#fff', accent: '#000', fontSize: 100}).outline);
+});
+
+test('TextOverlay accepts every kind, style and motion; rejects unknown ones', () => {
+	const base = JSON.parse(readFileSync('examples/text-overlay-title.json', 'utf8')).props;
+	for (const kind of TEXT_OVERLAY_KINDS) assert.ok(textOverlaySchema.safeParse({...base, kind}).success, kind);
+	for (const style of TEXT_STYLE_IDS) assert.ok(textOverlaySchema.safeParse({...base, style}).success, style);
+	for (const motion of TEXT_MOTIONS) assert.ok(textOverlaySchema.safeParse({...base, motion}).success, motion);
+	for (const typeface of TYPEFACE_IDS) assert.ok(textOverlaySchema.safeParse({...base, typeface}).success, typeface);
+	assert.equal(textOverlaySchema.safeParse({...base, style: 'comic-sans'}).success, false);
+	assert.equal(textOverlaySchema.safeParse({...base, kind: 'nope'}).success, false);
+});
+
+test('library pack entries are valid and have unique kebab-case names', () => {
+	const pack = JSON.parse(readFileSync('presets/library-pack.json', 'utf8'));
+	const names = new Set<string>();
+	for (const [list, schema] of [[pack.graphics, graphicSchema], [pack.motion, motionElementSchema]] as const) {
+		for (const item of list) {
+			assert.match(item.name, /^[a-z0-9]+(-[a-z0-9]+)*$/, item.name);
+			assert.ok(!names.has(item.name), `duplicate ${item.name}`);
+			names.add(item.name);
+			const r = schema.safeParse(item.props);
+			assert.ok(r.success, `${item.name}: ${r.success ? '' : JSON.stringify(r.error.issues)}`);
+		}
+	}
+	assert.ok(pack.graphics.length >= 40 && pack.motion.length >= 12);
+});
+
+test('cinematic text puts the key word in the centre and the rest above and below', () => {
+	assert.deepEqual(pickEmphasis(['Start', 'again', 'from', 'zero'], [3]), [3]);
+	assert.deepEqual(pickEmphasis(['there', 'are', 'four', 'patterns']), [3]); // longest word that is not a filler
+	assert.deepEqual(pickEmphasis(['go', 'slowly', 'now'], [9, -1]), [1]); // invalid indexes are ignored, then auto-pick
+	const l = layoutLine('It becomes daily practice now', [2, 3]);
+	assert.deepEqual(l.above, ['It', 'becomes']);
+	assert.deepEqual(l.center.map((c) => c.word), ['daily', 'practice']);
+	assert.deepEqual(l.below, ['now']);
+	const gap = layoutLine('big and bold', [0, 2]);
+	assert.deepEqual(gap.center.map((c) => c.strong), [true, false, true]);
+	assert.equal(layoutLine('ትዕግስት ያሸንፋል').center.length, 1); // Amharic words count as words
+	assert.deepEqual(layoutLine('   '), {above: [], center: [], below: []});
+});
+
+test('MinimalStory: the demo uses all ten scene types and the schema rejects bad scenes', () => {
+	const cfg = JSON.parse(readFileSync(join('examples', 'minimal-story-demo.json'), 'utf8'));
+	const used = new Set(cfg.props.scenes.map((s: {type: string}) => s.type));
+	for (const t of MINIMAL_SCENE_TYPES) assert.ok(used.has(t), `demo is missing scene type ${t}`);
+	assert.equal(MINIMAL_SCENE_TYPES.length, 10);
+	assert.ok(ILLUSTRATION_IDS.includes('spiral') && ILLUSTRATION_IDS.includes('profile'));
+	const withScene = (scene: unknown) => minimalStorySchema.safeParse({...cfg.props, scenes: [scene]}).success;
+	assert.equal(withScene({type: 'quote', start: 0, paper: 'blue', lines: [{text: 'ok'}]}), true);
+	assert.equal(withScene({type: 'quote', start: 0, paper: 'dark', lines: [{text: 'no dark quotes'}]}), false);
+	assert.equal(withScene({type: 'center-illustration', start: 0, paper: 'light', illustration: 'unicorn', lines: [{text: 'x'}]}), false);
+	assert.equal(withScene({type: 'graph', start: 0, mode: 'steps', lines: []}), false);
+	assert.equal(withScene({type: 'made-up', start: 0}), false);
+});
+
+test('MapJourney: the route passes through every stop and bends between them', () => {
+	const stops = [{x: 0, y: 0}, {x: 100, y: 0}, {x: 100, y: 100}];
+	const {pts, stopIndex} = routePoints(stops, 0.25);
+	assert.equal(stopIndex.length, stops.length);
+	stops.forEach((s, i) => {
+		assert.ok(Math.hypot(pts[stopIndex[i]].x - s.x, pts[stopIndex[i]].y - s.y) < 0.01, `stop ${i}`);
+	});
+	assert.ok(pts.some((p) => Math.abs(p.y) > 10 && p.x > 20 && p.x < 80), 'first leg should bow away from the straight line');
+	const straight = routePoints(stops, 0).pts;
+	assert.ok(straight.slice(0, stopIndex[1] / 2).every((p) => Math.abs(p.y) < 1), 'no bend when curve is 0');
+	assert.equal(mapJourneySchema.safeParse({stops: [{x: 2, y: 0, label: ''}]}).success, false);
 });

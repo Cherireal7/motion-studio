@@ -1,0 +1,6 @@
+{
+  "template": "Graphic",
+  "format": "9x16",
+  "name": "sticker-new",
+  "props": {"kind": "badge-burst", "color": "#FFFFFF", "accent": "#FF3B30", "text": "NEW", "strokeWidth": 22, "value": 0.5}
+}

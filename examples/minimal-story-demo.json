@@ -1,0 +1,227 @@
+{
+ "template": "MinimalStory",
+ "format": "9x16",
+ "name": "minimal-story-demo",
+ "props": {
+  "aroll": "",
+  "narration": "",
+  "music": "audio/calm-lofi-30s.wav",
+  "musicVolume": 0.5,
+  "duration": 35,
+  "accent": "#2F6BFF",
+  "sfx": true,
+  "scenes": [
+   {
+    "type": "aroll",
+    "start": 0,
+    "captions": [
+     {
+      "text": "Most people learn",
+      "at": 0.2,
+      "emphasis": [
+       2
+      ]
+     },
+     {
+      "text": "in four different ways",
+      "at": 1.6,
+      "emphasis": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "type": "graph",
+    "start": 3,
+    "mode": "steps",
+    "steps": 5,
+    "lines": [
+     {
+      "text": "Some climb step by step",
+      "emphasis": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "type": "aroll",
+    "start": 6.2,
+    "captions": [
+     {
+      "text": "Others simply wander",
+      "at": 6.4,
+      "emphasis": [
+       2
+      ]
+     },
+     {
+      "text": "ሌሎች ይንከራተታሉ",
+      "at": 7.4
+     }
+    ]
+   },
+   {
+    "type": "painting",
+    "start": 8.4,
+    "image": "",
+    "lines": [
+     {
+      "text": "A summer by the sea"
+     },
+     {
+      "text": "then a new city",
+      "emphasis": [
+       3
+      ]
+     }
+    ]
+   },
+   {
+    "type": "line-text",
+    "start": 11.4,
+    "paper": "dark",
+    "items": [
+     {
+      "text": "It starts as curiosity"
+     },
+     {
+      "text": "becomes daily practice",
+      "emphasis": [
+       2
+      ]
+     },
+     {
+      "text": "and turns into skill"
+     }
+    ]
+   },
+   {
+    "type": "broll",
+    "start": 15.6,
+    "media": "",
+    "lines": [
+     {
+      "text": "Start again from zero",
+      "emphasis": [
+       3
+      ]
+     }
+    ]
+   },
+   {
+    "type": "line-illustration",
+    "start": 18,
+    "paper": "light",
+    "variant": "zigzag",
+    "items": [
+     {
+      "label": "Plant the seed",
+      "illustration": "sprout"
+     },
+     {
+      "label": "Climb slowly",
+      "illustration": "stairs"
+     },
+     {
+      "label": "Reach the summit",
+      "illustration": "mountain"
+     }
+    ]
+   },
+   {
+    "type": "center-illustration",
+    "start": 22,
+    "paper": "light",
+    "illustration": "spiral",
+    "lines": [
+     {
+      "text": "Every seven years",
+      "emphasis": [
+       1
+      ]
+     }
+    ],
+    "cycle": [
+     "teacher",
+     "builder",
+     "writer",
+     "farmer"
+    ]
+   },
+   {
+    "type": "side-illustration",
+    "start": 24.4,
+    "paper": "blue",
+    "illustration": "half-circle",
+    "side": "left",
+    "lines": [
+     {
+      "text": "Half is rest"
+     },
+     {
+      "text": "half is work",
+      "emphasis": [
+       2
+      ]
+     }
+    ],
+    "arcText": "rest · work · rest · work · rest · work"
+   },
+   {
+    "type": "object-callout",
+    "start": 26.8,
+    "paper": "light",
+    "illustration": "key",
+    "lines": [
+     {
+      "text": "The only key"
+     },
+     {
+      "text": "is patience",
+      "emphasis": [
+       1
+      ]
+     }
+    ],
+    "labels": [
+     "small steps",
+     "every day"
+    ]
+   },
+   {
+    "type": "line-illustration",
+    "start": 29.2,
+    "paper": "dark",
+    "variant": "horizontal",
+    "items": [
+     {
+      "label": "One idea",
+      "illustration": "bulb"
+     },
+     {
+      "label": "One hour",
+      "illustration": "clock"
+     }
+    ]
+   },
+   {
+    "type": "quote",
+    "start": 32.6,
+    "paper": "blue",
+    "lines": [
+     {
+      "text": "Learn like a craft",
+      "emphasis": [
+       3
+      ]
+     },
+     {
+      "text": "ትዕግስት ያሸንፋል"
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -61,7 +61,9 @@ finish in Resolve like B. These are credit-heavy: price the whole job first.
 | Kind | Folder |
 |---|---|
 | Footage per project | `~/Documents/resolve-assist/projects/<name>/footage` |
-| Motion renders for Resolve | `~/Documents/resolve-assist/library/motion` (`--to-resolve`) |
+| Motion renders for the editor (Resolve or CapCut) | `~/Documents/resolve-assist/library/motion` (`--to-resolve`, `npm run pack`) |
+| Transparent PNG graphics (arrows, badges, icons…) | `~/Documents/resolve-assist/library/graphics` (`npm run pack`) |
+| Typefaces as TTF for the editor's own text tool | `~/Documents/resolve-assist/library/fonts/<Family>` (+ `specimen.png`) |
 | AI images/clips for Resolve | `~/Documents/resolve-assist/library/ai-generated` |
 | AI images for templates | `motion-studio/public/images` |
 | Exports to post | `~/Documents/resolve-assist/projects/<name>/exports` |

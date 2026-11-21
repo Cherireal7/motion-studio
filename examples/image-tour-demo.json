@@ -1,0 +1,35 @@
+{
+  "template": "ImageTour",
+  "format": "9x16",
+  "name": "image-tour-demo",
+  "props": {
+    "title": "Three things to notice",
+    "duration": 10,
+    "lineColor": "#FFB547",
+    "tilt": 30,
+    "zoom": 2.6,
+    "overview": true,
+    "music": "",
+    "image": "",
+    "imageWidth": 1600,
+    "imageHeight": 2000,
+    "labelColor": "#FFFFFF",
+    "spots": [
+      {
+        "x": 0.3,
+        "y": 0.25,
+        "label": "Start here"
+      },
+      {
+        "x": 0.66,
+        "y": 0.5,
+        "label": "Then this"
+      },
+      {
+        "x": 0.38,
+        "y": 0.76,
+        "label": "Finish"
+      }
+    ]
+  }
+}

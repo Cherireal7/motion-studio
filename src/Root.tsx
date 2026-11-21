@@ -1,4 +1,4 @@
-import {Composition, Folder} from 'remotion';
+import {Composition, Folder, Still} from 'remotion';
 import {Announcement, announcementSchema} from './compositions/Announcement';
 import {AppFlowPromo, appFlowPromoSchema, calculateAppFlowMetadata} from './compositions/AppFlowPromo';
 import {AppShowcase, appShowcaseSchema} from './compositions/AppShowcase';
@@ -7,7 +7,14 @@ import {KineticText, kineticTextSchema} from './compositions/KineticText';
 import {LogoReveal, logoRevealSchema} from './compositions/LogoReveal';
 import {LowerThird, lowerThirdSchema} from './compositions/LowerThird';
 import {ProductPromo, productPromoSchema} from './compositions/ProductPromo';
+import {Graphic, graphicSchema} from './compositions/Graphic';
+import {GraphRide, ImageTour, PathStory, calculateGraphRideMetadata, calculateImageTourMetadata, calculatePathStoryMetadata, graphRideSchema, imageTourSchema, pathStorySchema} from './compositions/Journeys';
+import {MapJourney, calculateMapJourneyMetadata, mapJourneySchema} from './compositions/MapJourney';
+import {MinimalStory, calculateMinimalMetadata, minimalStorySchema} from './compositions/MinimalStory';
+import {MotionElement, calculateMotionElementMetadata, motionElementSchema} from './compositions/MotionElement';
 import {SmokeTest} from './compositions/SmokeTest';
+import {Specimen} from './compositions/Specimen';
+import {TextOverlay, calculateTextOverlayMetadata, textOverlaySchema} from './compositions/TextOverlay';
 import {VoxStory, calculateVoxMetadata, voxStorySchema} from './compositions/VoxStory';
 import './theme/fonts';
 
@@ -205,6 +212,71 @@ export const RemotionRoot: React.FC = () => {
 					defaultProps={{brand: {name: 'Fida Delivery', primary: '#E31E24', secondary: '#8E0D12', accent: '#FF7A59', background: '#F1EBDD', text: '#141414', logo: 'brands/fida/logo-white.png'}, narration: 'audio/fida-origin-narration.mp3', music: 'audio/ambient-76s.wav', musicVolume: 0.22, duration: 75, scenes: [{type: 'map', start: 0, from: 'Addis Ababa', to: 'Bishoftu', distance: '47 km', distanceAt: 2.38, region: 'ETHIOPIA · OROMIA', note: 'Oromia\'s fastest-growing city', noteAt: 6.33}, {type: 'problem', start: 8.72, wants: [{text: 'Food', at: 8.98}, {text: 'Groceries', at: 9.53}, {text: 'Medicine', at: 11.1}], items: [{label: 'A phone call', icon: 'phone', at: 14.56}, {label: 'An informal courier', icon: 'courier', at: 16.33}], verdict: 'Too often, they let you down.', verdictAt: 17.4}, {type: 'notebook', start: 21.04, title: 'Before a single line of code…', lines: [{text: 'a local team went into the field', at: 23.92}, {text: 'for months', at: 25.07}]}, {type: 'counter', start: 27.05, value: 200, suffix: '+', countAt: 28.27, label: 'Bishoftu residents surveyed', tags: [{text: 'Neighbourhoods', at: 30.48}, {text: 'Income levels', at: 31.8}, {text: 'Ages', at: 32.86}]}, {type: 'findings', start: 34.32, title: 'The answers were clear.', items: [{text: 'Most had no reliable delivery', at: 35.83}, {text: 'Groceries & pharmacy, not just food', at: 40.0}, {text: 'Pay with telebirr & CBE Birr', at: 43.52}, {text: 'See the order, live', at: 48.48}]}, {type: 'gap', start: 52.4, existing: 'Phone calls & informal couriers', needed: 'Reliable · many services · digital pay · live tracking', title: 'THE GAP'}, {type: 'stamp', start: 57.45, title: 'Fida', sub: 'EST. 2026'}, {type: 'services', start: 58.75, title: 'One app for', items: [{text: 'Food', at: 59.31}, {text: 'Groceries', at: 59.92}, {text: 'Pharmacy', at: 61.32}, {text: 'Parcels', at: 62.04}]}, {type: 'screens', start: 63.3, items: [{image: 'brands/fida/screens/4-pay.png', label: 'Pay your way', at: 63.44}, {image: 'brands/fida/screens/5-tracking.png', label: 'Track your rider', at: 63.83}]}, {type: 'photo', start: 67.3, image: 'brands/fida/story/handover.png', caption: 'Built in Bishoftu, for Bishoftu.', captionAt: 69.84}], sfx: true, captions: []}}
 				/>
 			</Folder>
+			<Folder name="MapJourney">
+				<Composition
+					id="MapJourney-9x16"
+					component={MapJourney}
+					schema={mapJourneySchema}
+					calculateMetadata={calculateMapJourneyMetadata}
+					durationInFrames={360}
+					fps={30}
+					width={1080}
+					height={1920}
+					defaultProps={{map: '', mapWidth: 1600, mapHeight: 2000, stops: [{x: 0.3, y: 0.78, label: 'Home'}, {x: 0.62, y: 0.6, label: 'Market'}, {x: 0.36, y: 0.38, label: 'Studio'}, {x: 0.7, y: 0.2, label: 'Airport'}], title: 'One day, four stops', duration: 12, lineColor: '#FF5A3C', labelColor: '#FFFFFF', dashed: false, curve: 0.22, tilt: 48, zoom: 2.4, overview: true, music: ''}}
+				/>
+			</Folder>
+			<Folder name="PathStory">
+				<Composition
+					id="PathStory-9x16"
+					component={PathStory}
+					schema={pathStorySchema}
+					calculateMetadata={calculatePathStoryMetadata}
+					durationInFrames={420}
+					fps={30}
+					width={1080}
+					height={1920}
+					defaultProps={{title: 'How an order travels', duration: 14, lineColor: '#2F6BFF', tilt: 20, zoom: 1.35, overview: true, music: '', paper: 'light', items: [{tag: 'Step 1', label: 'You order', detail: 'Pick a shop, add to cart, pay.'}, {tag: 'Step 2', label: 'Shop confirms', detail: 'Usually within a minute.'}, {tag: 'Step 3', label: 'Rider picks up', detail: 'You can follow on the map.'}, {tag: 'Step 4', label: 'At your door', detail: 'ትዕዛዝዎ ደርሷል'}]}}
+				/>
+			</Folder>
+			<Folder name="GraphRide">
+				<Composition
+					id="GraphRide-9x16"
+					component={GraphRide}
+					schema={graphRideSchema}
+					calculateMetadata={calculateGraphRideMetadata}
+					durationInFrames={300}
+					fps={30}
+					width={1080}
+					height={1920}
+					defaultProps={{title: 'Orders per week', duration: 10, lineColor: '#33CDB4', tilt: 22, zoom: 1.7, overview: true, music: '', values: [120, 180, 150, 260, 310, 290, 420, 560, 610, 820], labels: ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8', 'W9', 'W10'], prefix: '', suffix: '', decimals: 0}}
+				/>
+			</Folder>
+			<Folder name="ImageTour">
+				<Composition
+					id="ImageTour-9x16"
+					component={ImageTour}
+					schema={imageTourSchema}
+					calculateMetadata={calculateImageTourMetadata}
+					durationInFrames={300}
+					fps={30}
+					width={1080}
+					height={1920}
+					defaultProps={{title: 'Three things to notice', duration: 10, lineColor: '#FFB547', tilt: 30, zoom: 2.6, overview: true, music: '', image: '', imageWidth: 1600, imageHeight: 2000, labelColor: '#FFFFFF', spots: [{x: 0.3, y: 0.25, label: 'Start here'}, {x: 0.66, y: 0.5, label: 'Then this'}, {x: 0.38, y: 0.76, label: 'Finish'}]}}
+				/>
+			</Folder>
+			<Folder name="MinimalStory">
+				<Composition
+					id="MinimalStory-9x16"
+					component={MinimalStory}
+					schema={minimalStorySchema}
+					calculateMetadata={calculateMinimalMetadata}
+					durationInFrames={1050}
+					fps={30}
+					width={1080}
+					height={1920}
+					defaultProps={{aroll: '', narration: '', music: 'audio/calm-lofi-30s.wav', musicVolume: 0.5, duration: 35, accent: '#2F6BFF', sfx: true, scenes: [{type: 'aroll', start: 0, captions: [{text: 'Most people learn', at: 0.2, emphasis: [2]}, {text: 'in four different ways', at: 1.6, emphasis: [1]}]}, {type: 'graph', start: 3, mode: 'steps', steps: 5, lines: [{text: 'Some climb step by step', emphasis: [1]}]}, {type: 'aroll', start: 6.2, captions: [{text: 'Others simply wander', at: 6.4, emphasis: [2]}, {text: 'ሌሎች ይንከራተታሉ', at: 7.4}]}, {type: 'painting', start: 8.4, image: '', lines: [{text: 'A summer by the sea'}, {text: 'then a new city', emphasis: [3]}]}, {type: 'line-text', start: 11.4, paper: 'dark', items: [{text: 'It starts as curiosity'}, {text: 'becomes daily practice', emphasis: [2]}, {text: 'and turns into skill'}]}, {type: 'broll', start: 15.6, media: '', lines: [{text: 'Start again from zero', emphasis: [3]}]}, {type: 'line-illustration', start: 18, paper: 'light', variant: 'zigzag', items: [{label: 'Plant the seed', illustration: 'sprout'}, {label: 'Climb slowly', illustration: 'stairs'}, {label: 'Reach the summit', illustration: 'mountain'}]}, {type: 'center-illustration', start: 22, paper: 'light', illustration: 'spiral', lines: [{text: 'Every seven years', emphasis: [1]}], cycle: ['teacher', 'builder', 'writer', 'farmer']}, {type: 'side-illustration', start: 24.4, paper: 'blue', illustration: 'half-circle', side: 'left', lines: [{text: 'Half is rest'}, {text: 'half is work', emphasis: [2]}], arcText: 'rest · work · rest · work · rest · work'}, {type: 'object-callout', start: 26.8, paper: 'light', illustration: 'key', lines: [{text: 'The only key'}, {text: 'is patience', emphasis: [1]}], labels: ['small steps', 'every day']}, {type: 'line-illustration', start: 29.2, paper: 'dark', variant: 'horizontal', items: [{label: 'One idea', illustration: 'bulb'}, {label: 'One hour', illustration: 'clock'}]}, {type: 'quote', start: 32.6, paper: 'blue', lines: [{text: 'Learn like a craft', emphasis: [3]}, {text: 'ትዕግስት ያሸንፋል'}]}]}}
+				/>
+			</Folder>
 			<Folder name="Overlays">
 				<Composition
 					id="LowerThird-16x9"
@@ -226,7 +298,38 @@ export const RemotionRoot: React.FC = () => {
 					height={1920}
 					defaultProps={{title: 'Your Name', subtitle: 'Nail artist · የጥፍር ጥበብ ባለሙያ', accent: '#F7C59F', panel: '#1A0F14', text: '#FFF7F2'}}
 				/>
+				<Composition
+					id="TextOverlay-9x16"
+					component={TextOverlay}
+					schema={textOverlaySchema}
+					calculateMetadata={calculateTextOverlayMetadata}
+					durationInFrames={120}
+					fps={30}
+					width={1080}
+					height={1920}
+					defaultProps={{kind: 'title', text: 'Bishoftu, delivered.', secondary: 'ፈጣን አቅርቦት · Fast delivery', items: ['Food', 'Groceries', 'Pharmacy'], value: 200, prefix: '', suffix: '+', style: 'headline', typeface: 'auto', motion: 'rise', position: 'center', align: 'center', color: '#FFFFFF', accent: '#FFB547', panel: '#14141A', size: 1, seconds: 4}}
+				/>
+				<Composition
+					id="MotionElement-9x16"
+					component={MotionElement}
+					schema={motionElementSchema}
+					calculateMetadata={calculateMotionElementMetadata}
+					durationInFrames={75}
+					fps={30}
+					width={1080}
+					height={1920}
+					defaultProps={{kind: 'checkmark-pop', color: '#FFFFFF', accent: '#34C759', text: '', seconds: 2.5}}
+				/>
+				<Still
+					id="Graphic-9x16"
+					component={Graphic}
+					schema={graphicSchema}
+					width={1080}
+					height={1920}
+					defaultProps={{kind: 'arrow-curved-right', color: '#FFFFFF', accent: '#FFD400', text: '', strokeWidth: 22, value: 0.5}}
+				/>
 			</Folder>
+			<Still id="Specimen" component={Specimen} width={2600} height={3250} />
 		</>
 	);
 };

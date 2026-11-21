@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Render a video from a config file:  npm run make -- examples/nail-promo.json [--format 1x1] [--to-resolve]
-// A config = {template, format, name, props, alpha?, crf? (H.264 quality, default 20; lower = bigger/better),
+// A config = {template, format, name, props, alpha? (transparent ProRes 4444 .mov; Graphic always renders a transparent PNG), crf? (H.264 quality, default 20; lower = bigger/better),
 //   loudness? (target LUFS for the final mix, default -14 = TikTok/Reels/Shorts; null = leave as rendered)}. Props are validated by the composition schema.
 import {execFileSync, spawnSync} from 'node:child_process';
 import {copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync} from 'node:fs';
@@ -17,7 +17,17 @@ const TEMPLATES = {
 	AppFlowPromo: ['9x16'],
 	BrandSizzle: ['9x16'],
 	VoxStory: ['9x16'],
+	MinimalStory: ['9x16'],
+	MapJourney: ['9x16'],
+	PathStory: ['9x16'],
+	GraphRide: ['9x16'],
+	ImageTour: ['9x16'],
+	TextOverlay: ['9x16'],
+	MotionElement: ['9x16'],
+	Graphic: ['9x16'],
 };
+// Templates that are a single transparent PNG (rendered with `remotion still`).
+const STILLS = new Set(['Graphic']);
 
 const args = process.argv.slice(2);
 const file = args.find((a) => a.endsWith('.json'));
@@ -38,13 +48,15 @@ if (!TEMPLATES[cfg.template].includes(format)) {
 }
 const name = (cfg.name || basename(file, '.json')).replace(/[^A-Za-z0-9_-]+/g, '-');
 const id = `${cfg.template}-${format}`;
-const alpha = Boolean(cfg.alpha);
-const out = join('out', `${name}-${format}${alpha ? '.mov' : '.mp4'}`);
+const still = STILLS.has(cfg.template);
+const alpha = Boolean(cfg.alpha) && !still;
+const out = join('out', `${name}-${format}${still ? '.png' : alpha ? '.mov' : '.mp4'}`);
 const propsFile = join(tmpdir(), `motion-studio-props-${process.pid}.json`);
 writeFileSync(propsFile, JSON.stringify(cfg.props ?? {}));
 
-const flags = ['remotion', 'render', id, out, `--props=${propsFile}`];
-if (alpha) flags.push('--codec=prores', '--prores-profile=4444', '--pixel-format=yuva444p10le', '--image-format=png');
+const flags = ['remotion', still ? 'still' : 'render', id, out, `--props=${propsFile}`];
+if (still) flags.push('--image-format=png');
+else if (alpha) flags.push('--codec=prores', '--prores-profile=4444', '--pixel-format=yuva444p10le', '--image-format=png');
 else flags.push('--codec=h264', '--audio-codec=aac', `--crf=${cfg.crf ?? 20}`);
 
 console.log(`Rendering ${id} → ${out}`);
@@ -72,7 +84,7 @@ const normalizeLoudness = (file, target) => {
 };
 
 const loudness = cfg.loudness === undefined ? -14 : cfg.loudness;
-if (!alpha && loudness !== null) {
+if (!alpha && !still && loudness !== null) {
 	try {
 		normalizeLoudness(out, loudness);
 	} catch (e) {
@@ -81,8 +93,9 @@ if (!alpha && loudness !== null) {
 }
 
 if (args.includes('--to-resolve')) {
-	// Hand the render to resolve-assist: library/motion is imported by "import_assets".
-	const dest = join(process.env.RESOLVE_ASSIST_OUTPUT || join(homedir(), 'Documents/resolve-assist'), 'library', 'motion');
+	// Hand the render to the shared asset library (library/motion, stills to library/graphics):
+	// resolve-assist "import_assets" brings it into Resolve; in CapCut import the file from that folder.
+	const dest = join(process.env.RESOLVE_ASSIST_OUTPUT || join(homedir(), 'Documents/resolve-assist'), 'library', still ? 'graphics' : 'motion');
 	mkdirSync(dest, {recursive: true});
 	const target = join(dest, basename(out));
 	copyFileSync(out, target);

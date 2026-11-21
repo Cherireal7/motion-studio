@@ -1,0 +1,37 @@
+{
+  "template": "PathStory",
+  "format": "9x16",
+  "name": "path-story-demo",
+  "props": {
+    "title": "How an order travels",
+    "duration": 14,
+    "lineColor": "#2F6BFF",
+    "tilt": 20,
+    "zoom": 1.35,
+    "overview": true,
+    "music": "",
+    "paper": "light",
+    "items": [
+      {
+        "tag": "Step 1",
+        "label": "You order",
+        "detail": "Pick a shop, add to cart, pay."
+      },
+      {
+        "tag": "Step 2",
+        "label": "Shop confirms",
+        "detail": "Usually within a minute."
+      },
+      {
+        "tag": "Step 3",
+        "label": "Rider picks up",
+        "detail": "You can follow on the map."
+      },
+      {
+        "tag": "Step 4",
+        "label": "At your door",
+        "detail": "ትዕዛዝዎ ደርሷል"
+      }
+    ]
+  }
+}

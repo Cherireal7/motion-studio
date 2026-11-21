@@ -20,8 +20,17 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@fontsource/abyssinica-sil": "^5.3.0",
+    "@fontsource/bebas-neue": "^5.3.0",
+    "@fontsource/caveat": "^5.3.0",
     "@fontsource/inter": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/kalam": "^5.3.0",
     "@fontsource/noto-sans-ethiopic": "^5.3.0",
+    "@fontsource/noto-serif-ethiopic": "^5.3.0",
+    "@fontsource/oswald": "^5.3.0",
+    "@fontsource/playfair-display": "^5.3.0",
+    "@fontsource/poppins": "^5.3.0",
     "@remotion/eslint-config-flat": "4.0.545",
     "@types/react": "19.3.0",
     "@types/web": "0.0.166",
@@ -41,7 +50,8 @@
     "render:overlay": "node scripts/render.mjs examples/name-lower-third.json",
     "render:all-examples": "for f in examples/*.json; do node scripts/render.mjs \"$f\" || exit 1; done",
     "typecheck": "tsc --noEmit",
-    "test": "tsc --noEmit && node --import tsx --test tests/*.test.ts"
+    "test": "tsc --noEmit && node --import tsx --test tests/*.test.ts",
+    "pack": "node scripts/render-pack.mjs"
   },
   "allowScripts": {
     "esbuild": false

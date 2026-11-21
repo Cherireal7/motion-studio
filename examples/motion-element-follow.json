@@ -1,0 +1,7 @@
+{
+  "template": "MotionElement",
+  "format": "9x16",
+  "name": "follow-button-press",
+  "alpha": true,
+  "props": {"kind": "follow-button-press", "color": "#FFFFFF", "accent": "#FF3B30", "text": "Follow", "seconds": 3}
+}

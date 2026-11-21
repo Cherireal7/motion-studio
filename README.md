@@ -1,7 +1,7 @@
 # Motion Studio
 
 Personal, local-first motion graphics with **Remotion + React + TypeScript**: reusable templates in
-**English and Amharic**, previewed in Remotion Studio, rendered on your Mac, finished in DaVinci Resolve.
+**English and Amharic**, previewed in Remotion Studio, rendered on your Mac, finished in your editor (DaVinci Resolve or CapCut).
 
 Part of a 3-tool pipeline (see [docs/PIPELINE.md](docs/PIPELINE.md)):
 **Higgsfield** (AI images/clips) → **Motion Studio** (animated graphics) → **resolve-assist + Resolve** (edit, grade, deliver).
@@ -13,7 +13,9 @@ npm install
 npm run dev                                   # Remotion Studio: preview + edit props in the sidebar
 npm run make -- examples/nail-promo.json      # render a config to out/
 npm run make -- examples/nail-promo.json --format 1x1
-npm run make -- examples/name-lower-third.json --to-resolve   # transparent overlay → resolve-assist library
+npm run make -- examples/name-lower-third.json --to-resolve   # transparent overlay → shared asset library
+npm run make -- examples/text-overlay-title.json --to-resolve # transparent title (text kit below)
+npm run pack                                  # generic graphics pack → shared asset library
 npm test                                      # typecheck + config validation tests
 ```
 
@@ -26,9 +28,81 @@ npm test                                      # typecheck + config validation te
 | `Announcement` | 9x16, 1x1 | 10 s | Offer/news: badge, headline, details, date, CTA |
 | `KineticText` | 9x16, 1x1 | 10 s | One punchy line at a time (2–8 lines) |
 | `AppShowcase` | 9x16, 16x9 | 18 s | Phone mockup with 1–5 screens + captions, CTA |
+| `MapJourney` | 9x16 | 3–120 s | A map image (or drawn placeholder) on a 3D-tilted plane; a curved route draws from stop to stop while the camera follows without stopping, pins and labels pop up, optional pull-back overview. Stops are `{x, y, label, at?}` with x/y from 0 to 1 on the image |
+| `PathStory` | 9x16 | 3–120 s | Camera-follow: a line travels through steps or milestones (`items`: tag, label, detail; automatic zigzag or own x/y), cards appear as it arrives, pull-back at the end |
+| `GraphRide` | 9x16 | 3–120 s | Camera-follow: a chart line draws from `values` while the camera rides its tip and the current number travels with it |
+| `ImageTour` | 9x16 | 3–120 s | Camera-follow: glide between hotspots (`spots`) on any image with a glowing ring and label at each |
 | `LowerThird` | 16x9, 9x16 | 6 s | **Transparent** name/role overlay (ProRes 4444) |
+| `TextOverlay` | 9x16 | 1.5–15 s | **Transparent** text overlay: pick a text type, a font style, a typeface and a motion (below) |
+| `MotionElement` | 9x16 | 1–6 s | **Transparent** generic animation: arrow/circle/underline draw-on, tap, swipe up, heart burst, follow button, checkmark, confetti, countdown, progress bar, REC, pin drop, notification |
+| `MinimalStory` | 9x16 | any (set `duration`) | Premium minimal talking-head edit: A-roll with cinematic captions plus nine cut-away scene types (below) |
+| `Graphic` | 9x16 | still | **Transparent PNG**: arrows, highlights, callouts, speech bubbles, badges/stickers, frames, progress bar, stars, icons |
 
-All templates take a `brand` (name, colors, optional logo) and validated props (Zod, `src/schemas/`).
+Promo templates take a `brand` (name, colors, optional logo); every template has validated props (Zod, `src/schemas/`).
+
+## Text kit: types, styles, typefaces, motions
+
+One config field each (see `examples/text-overlay-title.json`); all four combine freely and work in English, Amharic and mixed lines.
+
+| Field | Values |
+|---|---|
+| `kind` (text type) | `title` `subtitle` `quote` `callout` `chapter` `stat` `list` `cta` `price` `stamp` (location/date) `handle` (social handle) |
+| `style` (font style) | `headline` `rounded` `impact` `condensed` `editorial` `elegant` `handwritten` `marker` `mono` `outline` `gradient` `neon` `shadow3d` `highlight` `caption` `subtitle-bar` `price-tag` `amharic-serif` |
+| `typeface` | `auto` (the style's own) or `inter` `poppins` `bebas` `oswald` `playfair` `mono` `caveat` `kalam` `noto-sans-ethiopic` `noto-serif-ethiopic` `abyssinica` |
+| `motion` | `rise` `fade` `pop` `blur` `slide-left` `slide-right` `drop` `slam` `letters` `wave` `tracking` `flip` `mask` `glitch` `typewriter` |
+
+Only the three Ethiopic faces contain Amharic glyphs; the Latin faces draw Amharic with their Ethiopic partner
+(Noto Sans Ethiopic, or Noto Serif Ethiopic for Playfair), so nothing renders as boxes. There is no handwritten or
+condensed Amharic font in the set: in `handwritten`, `marker`, `impact` and `condensed` the Amharic part stays a regular sans.
+In code: `AnimatedText` (`textStyle`, `typeface`, `motion`), `StyledText`, `theme/textStyles.ts`, `theme/typefaces.ts`.
+Type specimen: `npm run pack -- --only specimen` → `out/specimen.png`.
+
+## MinimalStory scene types
+
+`examples/minimal-story-demo.json` uses all ten. Top level: `aroll` (talking-head video in `public/`, its sound
+plays throughout; `''` = placeholder), `narration` (audio, used when there is no A-roll), `music`, `musicVolume`,
+`duration` (seconds), `accent` (the one blue), `sfx`, `scenes`.
+
+**Timing:** every scene has `start` (seconds from the start of the video, taken from the transcript) and lasts
+until the next scene's `start`. Text lines and items take an optional `at` (also absolute seconds); without it
+they are staggered from the scene start. `enter` is `cut`, `slide` or `fade` (default: `cut` for `aroll`,
+`slide` for the rest; never longer than 0.3 s).
+
+**A text line** is `{text, at?, emphasis?, serif?}`: five words or fewer. `emphasis` = word indexes shown large
+in the centre (picked automatically when omitted), the other words go small above and below; `serif: true`
+makes the key words bold serif italic instead of bold sans. The component is `CinematicText`.
+
+| `type` | Required fields | What it shows |
+|---|---|---|
+| `aroll` | `captions` (lines, shown one at a time) | The talking head with cinematic captions |
+| `broll` | `media` (image or video), `lines` (1–3) | Clip with paper texture, dark blurred edges, text on top |
+| `painting` | `image`, `lines` (1–3: first above, rest below) | Framed picture with canvas texture, camera slides in |
+| `line-text` | `paper` (`light`/`dark`), `items` (1–4 lines) | A blue line runs down through each text; camera follows |
+| `line-illustration` | `paper` (`light`/`dark`), `variant` (`horizontal`/`zigzag`), `items` (1–4 of `{label, illustration, at?}`) | The line leads to dots, labels and drawings; zigzag = phases on both sides |
+| `quote` | `paper` (`light`/`blue`), `lines` (1–2) | Quotation marks around the text |
+| `center-illustration` | `paper`, `illustration`, `lines` (1–2); optional `cycle` (words) | Big drawing in the lower half, text above, optional cycling word |
+| `side-illustration` | `paper`, `illustration`, `side` (`left`/`right`), `lines` (1–3); optional `arcText` | Drawing hanging off one side, text on the other, text along its edge |
+| `object-callout` | `paper`, `lines` (1–2), and `image` or `illustration`; optional `labels` (≤2) | One object with a rough reveal, text above/below, side notes |
+| `graph` | `mode` (`steps`/`flat`/`points`), `lines` (1–2); optional `steps`, `stepAts`, `points` | Dark grid, a blue ball draws the line, camera follows |
+
+`paper` is `light`, `dark` or `blue`. `illustration` ids: `figure` `profile` `brain` `spiral` `rings`
+`half-circle` `circle` `mountain` `stairs` `sprout` `door` `key` `clock` `bulb` `book`.
+Textures (`public/textures/`) are generated, not downloaded, and are attached to the layer they belong to.
+
+## Graphics pack for your editor (Resolve or CapCut)
+
+```bash
+npm run pack                      # everything in presets/library-pack.json that is not there yet
+npm run pack -- --only graphics   # 73 transparent PNG stills  → ~/Documents/resolve-assist/library/graphics
+npm run pack -- --only motion     # 15 transparent .mov clips   → ~/Documents/resolve-assist/library/motion
+npm run pack -- --match arrow --force
+```
+
+Add a line to `presets/library-pack.json` (or write a config and `npm run make -- <config> --to-resolve`) for your own colours/words.
+Stills are plain PNG with alpha and work in any editor. The `.mov` overlays are ProRes 4444 with an alpha channel (checked in the files with ffprobe), the format DaVinci Resolve reads as
+transparent; **check one in CapCut desktop before relying on it** (not verified there; if CapCut shows a black background, use the PNG stills
+or a blend mode instead). Installable TTF copies of every typeface (for Text+ in Resolve or text in CapCut) are in
+`~/Documents/resolve-assist/library/fonts/<Family>/` with their `OFL.txt`.
 
 ## Make a new video
 
@@ -41,10 +115,10 @@ Missing images render a labeled placeholder instead of failing; missing music = 
 ## Folders
 
 ```
-public/   fonts/ (Inter + Noto Sans Ethiopic, OFL) · images/ · audio/ · brands/ · videos/
+public/   fonts/ (11 OFL typefaces, EN + Amharic) · images/ · audio/ · brands/ · videos/
 src/      compositions/ (templates) · components/ (animation primitives) · schemas/ (Zod)
           theme/ (fonts, brands) · utils/ (formats, safe areas, text fitting)
-examples/ render configs · presets/ formats · scripts/ render.mjs · out/ renders (git-ignored)
+examples/ render configs · presets/ formats + library-pack.json · scripts/ render.mjs, render-pack.mjs · out/ renders (git-ignored)
 ```
 
 ## Licensing
@@ -52,7 +126,9 @@ examples/ render configs · presets/ formats · scripts/ render.mjs · out/ rend
 - **Remotion:** free for individuals (incl. commercial) and organizations of up to 3 people; no account needed.
   Work for a company with more headcount needs a Company License (remotion.dev/license). Delivering only
   an MP4 to a client does not count the client's headcount (FAQ, checked 2026-11-20).
-- **Fonts:** Inter and Noto Sans Ethiopic, SIL Open Font License 1.1 (`public/fonts/LICENSE-*`).
+- **Fonts:** Inter, Poppins, Bebas Neue, Oswald, Playfair Display, JetBrains Mono, Caveat, Kalam, Noto Sans Ethiopic,
+  Noto Serif Ethiopic, Abyssinica SIL: all SIL Open Font License 1.1 (`public/fonts/LICENSE-*`), free for commercial video.
+- **Graphics:** every shape and icon in `src/components/graphics.tsx` is drawn in this repo (no third-party artwork, no brand logos).
 - **Music in examples:** generated by resolve-assist, free to use.
 
 Docs: [PIPELINE](docs/PIPELINE.md) · [EDITABILITY](docs/EDITABILITY.md) · [TROUBLESHOOTING](docs/TROUBLESHOOTING.md) · [Authoring templates](CLAUDE.md)

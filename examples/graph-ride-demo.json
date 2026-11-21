@@ -1,0 +1,41 @@
+{
+  "template": "GraphRide",
+  "format": "9x16",
+  "name": "graph-ride-demo",
+  "props": {
+    "title": "Orders per week",
+    "duration": 10,
+    "lineColor": "#33CDB4",
+    "tilt": 22,
+    "zoom": 1.7,
+    "overview": true,
+    "music": "",
+    "values": [
+      120,
+      180,
+      150,
+      260,
+      310,
+      290,
+      420,
+      560,
+      610,
+      820
+    ],
+    "labels": [
+      "W1",
+      "W2",
+      "W3",
+      "W4",
+      "W5",
+      "W6",
+      "W7",
+      "W8",
+      "W9",
+      "W10"
+    ],
+    "prefix": "",
+    "suffix": "",
+    "decimals": 0
+  }
+}

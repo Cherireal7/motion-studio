@@ -15,8 +15,22 @@ Read README.md and docs/PIPELINE.md first. Remotion Agent Skills are installed i
 - Schemas live in `src/schemas/<Template>.ts` (pure Zod, importable by tests). Compositions import them.
 - `defaultProps` stay inline object literals on each `<Composition>` (Studio can save edits back).
 - Branding (`brand`), content (props) and animation (components) stay separate.
-- Text: use `FONT_FAMILY` (Inter + Noto Sans Ethiopic). Headlines go through `fitFontSize` and `Scene`
-  (safe areas for 9:16). Verify Amharic in a rendered frame, not only in Studio.
+- Text: default is `FONT_FAMILY` (Inter + Noto Sans Ethiopic). Other looks come from the text kit, not one-off CSS:
+  typefaces in `src/theme/typefaces.ts` (11 OFL faces; every stack ends in an Ethiopic font), named styles + motions in
+  `src/theme/textStyles.ts` (`TEXT_STYLE_IDS`, `TEXT_MOTIONS`), used via `AnimatedText` (`textStyle`, `typeface`, `motion`) or `StyledText`.
+  Hollow text uses the `outline` style (SVG filter), never `-webkit-text-stroke` with a transparent fill (Ethiopic glyphs show
+  their overlapping contours). Headlines go through `fitFontSize` and `Scene` (safe areas for 9:16).
+  Verify Amharic in a rendered frame, not only in Studio. Adding a font: `@fontsource/*` devDep (OFL only) → woff2 + LICENSE into
+  `public/fonts` → `FONT_FILES`/`TYPEFACES`; `npm test` checks files, licenses and Ethiopic fallbacks.
+- `MinimalStory` (minimal talking-head edit): ten scene types in `src/schemas/MinimalStory.ts`, scenes in `src/compositions/MinimalStory.tsx`,
+  parts in `src/components/minimal/` (`CinematicText`, `PaperBg`/`Texture`/`EdgeFocus`/`RoughFilter`, `Illustration`). Rules of the style: lines of
+  five words or fewer through `CinematicText`; one accent blue; textures live inside the layer they belong to (they must move with it);
+  scenes arrive by cut or a slide/fade of at most 0.3 s; stay on A-roll when a new idea is announced, cut away when it is described.
+  Field reference: README "MinimalStory scene types". No real person's name, likeness or footage in examples.
+- Overlays for the editor: `TextOverlay` (text types), `MotionElement` (generic animations), `Graphic` (PNG stills); shapes/icons live in
+  `src/components/graphics.tsx` (drawn here: no third-party art, no brand logos). `npm run pack` renders `presets/library-pack.json`
+  into the shared library (`graphics/`, `motion/`, `fonts/specimen.png`). The user edits in DaVinci Resolve **or CapCut**: say
+  "your editor", and note that the ProRes 4444 alpha overlays have not been verified in CapCut (check once; PNG stills are safe everywhere).
 - Missing media must degrade gracefully (placeholders), never crash a render.
 - Never claim an MP4 keeps editable layers in Resolve/CapCut (see docs/EDITABILITY.md).
 - Only render when asked; `npm test` must pass before committing.
@@ -29,3 +43,12 @@ Read README.md and docs/PIPELINE.md first. Remotion Agent Skills are installed i
 3. Register formats in `src/Root.tsx` (inline defaultProps) and add it to `TEMPLATES` in `scripts/render.mjs`.
 4. Add `examples/my-template.json`; `npm test` checks it validates and is registered.
 5. Render once and look at frames (`ffmpeg -ss <t> -i out/x.mp4 -frames:v 1 frame.png`).
+
+## Camera-follow presets (the user's favourite kind of animation)
+`MapJourney`, `PathStory`, `GraphRide`, `ImageTour` share one core: `src/utils/route.ts` (curved route through
+stops), `src/components/FollowCamera.tsx` (`FollowCamera` tilted world + gliding camera, `useRide` timing,
+`spreadTimes`, `RouteLine`). A new preset is a world drawn in pixels inside `<FollowCamera>` plus a target
+point per frame: do not write another camera. Rules learned while building them: keep the camera moving
+(sway/breathing are built in), look slightly ahead of the head, size labels with `cam.stand` and either
+`/ cam.z` (constant on screen) or `/ zoom` (shrinks in the pull-back; use this when there are many labels),
+flip labels near the right edge, and always check frames mid-ride and in the overview.
