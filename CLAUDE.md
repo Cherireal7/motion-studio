@@ -5,6 +5,8 @@ Read README.md and docs/PIPELINE.md first. Remotion Agent Skills are installed i
 
 ## Rules
 - Videos are **vertical 9:16 only** (the user's call, 2026-11-20). Example configs use `9x16`; don't add landscape/square renders unless asked.
+- One render per video (the user's call, 2026-11-21): no alternate versions on your own initiative, neither other shapes nor a
+  "safe" picture set. Use the pictures the user gives as they are; do not raise their licences unless asked.
 - Effects kit: `src/components/fx.tsx` (Camera shake/RGB split, Shot transitions incl. 3D swing/rise3d/cube/tunnel, LightLeaks, Dust,
   Flash, Burst, Shockwave, LightRays, Shine, Odometer, Kinetic, Typewriter; 3D: Logo3D, Text3D, Float3D, Shapes3D, Grid3D; Bokeh,
   Sparkles, SpeedLines, Vignette, Grain) + `EndCard3D` + `KaraokeCaptions`. Reuse these in new templates instead of one-off effects.
