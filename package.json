@@ -45,6 +45,7 @@
     "upgrade": "remotion upgrade",
     "lint": "eslint src && tsc",
     "make": "node scripts/render.mjs",
+    "templates": "node --import tsx scripts/export-templates.ts",
     "render:smoke": "remotion render SmokeTest out/smoke-test.mp4",
     "render:promo": "node scripts/render.mjs examples/nail-promo.json",
     "render:overlay": "node scripts/render.mjs examples/name-lower-third.json",
