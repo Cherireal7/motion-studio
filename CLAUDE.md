@@ -81,10 +81,29 @@ config and media live in the workspace project and `public/projects/<name>/`; `e
 test enforces it). Picture beats (`photo`) are punctuation between facts: one bar each, always treated (grain, crop, frame),
 faces inside the crop, punchline below or above the face. `render.mjs` now limits peaks when a linear gain would exceed -1 dBTP.
 
+## DeskStory (one continuous take over a paper desk)
+The answer to "more motion, 3D moving, no negative space" inside the paper look: every scene is a tile on one desk and the camera
+never cuts. Field reference: README "DeskStory tiles". Where things live: geometry and timing are pure functions in
+`src/utils/desk.ts` (`layoutDesk`, `cameraAt`, `rideProgress`, `glide`, `deskCues`, `deskDressing`; unit-tested), tiles in
+`src/components/desk/tiles.tsx`, vignettes in `vignettes.tsx`, shared parts in `kit.tsx`, the desk itself in `dressing.tsx`.
+- Depth is real CSS 3D. A `Depth` layer is a LEAF: opacity, filters, `overflow: hidden`, blend modes and clip paths are fine inside
+  it and flatten the scene when put on anything between the world and a layer. Layers that overlap need different `z`; a transformed
+  element directly inside a `preserve-3d` parent must be a `Depth` (coplanar layers can flicker). Clip only at the composition root.
+- "3D" here means camera lean (7 degrees), parallax between layers and the subject floating over its photo. No decorative 3D objects.
+- Photo tiles fill the frame: give plates in the frame shape (`src` with the subject painted out, `fg` the subject as a same-size
+  transparent PNG). The fg starts at scale 1.012 and grows faster than the background; never put a subject right at a plate edge.
+- Keep the caption band free: tile content ends at about 62 % of the height in 9:16 (76 % in 16:9). Walls and clusters let the next
+  item show through a soft paper band there; photo tiles get a dark scrim and light caption ink.
+- Check a new tile in BOTH formats, at a hold and mid-move (`npx remotion still` or a strip of frames); mid-move is where a clipped
+  edge or an empty frame would show. The demo must stay fictional and use placeholders (a test enforces it).
+- Timing from a narration: tile `at` = when the camera has arrived, so set it on the word that names the thing; wall items about
+  0.7 to 1.5 s apart; cluster panels need at least 1.2 s each.
+
 ## Personal and story pieces: use DocStory, not glossy 3D
 The user rejected the dark/neon IntroReel look for his own intro ("don't do generic 3d, follow VOX style"). For first-person
 stories use `DocStory`: paper, cut-outs with tape, highlighter, red stamps, handwritten notes, one dark quote card at most,
 camera-follow only as a flat route on paper. Tell it as a story with connective lines, narrate it (cue markers drive the scenes),
 no music unless a track is clearly good: sound effects only at `sfxVolume` about 0.4 under a voice (about 0.3 without one, and
 then set `loudness: null` so quiet SFX are not normalised up). Fun pictures are welcome as beats: always treated (`treatment`),
-always with a note or caption, faces never cropped.
+always with a note or caption, faces never cropped. `DeskStory` keeps exactly this look and adds a moving camera, depth and full-frame
+pictures: choose it when the piece should feel alive (the user asked for more motion and less empty paper, 2026-11-21).

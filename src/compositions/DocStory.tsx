@@ -16,9 +16,9 @@ import {SAMPLES, lerpPt, routePoints} from '../utils/route';
 export const calculateDocStoryMetadata: CalculateMetadataFunction<DocStoryProps> = ({props}) => ({fps: 30, durationInFrames: Math.round(props.duration * 30)});
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
-const INK = PAPER.light.ink;
-const F = {display: TYPEFACES.bebas.stack, cond: TYPEFACES.oswald.stack, serif: TYPEFACES.playfair.stack, hand: TYPEFACES.caveat.stack, mono: TYPEFACES.mono.stack};
-type Ctx = {readonly accent: string; readonly stampColor: string; readonly lineColor: string; readonly len: number; readonly credit?: string};
+export const INK = PAPER.light.ink;
+export const F = {display: TYPEFACES.bebas.stack, cond: TYPEFACES.oswald.stack, serif: TYPEFACES.playfair.stack, hand: TYPEFACES.caveat.stack, mono: TYPEFACES.mono.stack};
+export type Ctx = {readonly accent: string; readonly stampColor: string; readonly lineColor: string; readonly len: number; readonly credit?: string};
 const useLand = () => useFormat() === 'landscape';
 /** Picture size that fits the layout: tall pictures are height-limited, wide ones width-limited. */
 const fitPicture = (aspect: number, u: number, land: boolean, maxH: number) => {
@@ -36,7 +36,7 @@ const useNow = () => {
 const rel = (s: DocScene, at: number | undefined, fallback: number) => (at === undefined ? fallback : Math.max(0, at - s.start));
 
 /** A picture cut out of a magazine: white border, tape, soft shadow, slow push-in. */
-const Cutout: React.FC<{readonly src: string; readonly w: number; readonly h: number; readonly rotate: number; readonly at: number; readonly focus?: string;
+export const Cutout: React.FC<{readonly src: string; readonly w: number; readonly h: number; readonly rotate: number; readonly at: number; readonly focus?: string;
 	readonly label: string; readonly tape?: boolean; readonly children?: ReactNode; readonly style?: CSSProperties; readonly treatment?: 'plain' | 'mono' | 'duotone' | 'grain'; readonly tint?: string}> = ({src, w, h, rotate, at, focus, label, tape = true, children, style, treatment = 'plain', tint = '#B3261E'}) => {
 	const {t, pop} = useNow();
 	const u = useUnit();
@@ -61,7 +61,7 @@ const Cutout: React.FC<{readonly src: string; readonly w: number; readonly h: nu
 };
 
 /** Rubber-stamp label that slams in. */
-const Stamp: React.FC<{readonly text: string; readonly at: number; readonly color: string; readonly rotate?: number; readonly size?: number; readonly style?: CSSProperties}> = ({text, at, color, rotate = -6, size = 4.6, style}) => {
+export const Stamp: React.FC<{readonly text: string; readonly at: number; readonly color: string; readonly rotate?: number; readonly size?: number; readonly style?: CSSProperties}> = ({text, at, color, rotate = -6, size = 4.6, style}) => {
 	const {pop} = useNow();
 	const u = useUnit();
 	const p = pop(at, 11, 210);
@@ -73,7 +73,7 @@ const Stamp: React.FC<{readonly text: string; readonly at: number; readonly colo
 };
 
 /** A line of text whose `mark` part gets a highlighter stroke drawn behind it. */
-const Marked: React.FC<{readonly text: string; readonly mark?: string; readonly at: number; readonly accent: string; readonly size: number; readonly color?: string; readonly font?: string;
+export const Marked: React.FC<{readonly text: string; readonly mark?: string; readonly at: number; readonly accent: string; readonly size: number; readonly color?: string; readonly font?: string;
 	readonly weight?: number; readonly italic?: boolean; readonly align?: CSSProperties['textAlign']; readonly lineHeight?: number; readonly underline?: boolean}> = ({text, mark, at, accent, size, color = INK, font = F.serif, weight = 700, italic, align = 'center', lineHeight = 1.18, underline}) => {
 	const {t, pop} = useNow();
 	const u = useUnit();
@@ -92,7 +92,7 @@ const Marked: React.FC<{readonly text: string; readonly mark?: string; readonly 
 	);
 };
 
-const Note: React.FC<{readonly text: string; readonly at: number; readonly style?: CSSProperties}> = ({text, at, style}) => {
+export const Note: React.FC<{readonly text: string; readonly at: number; readonly style?: CSSProperties}> = ({text, at, style}) => {
 	const {pop} = useNow();
 	const u = useUnit();
 	const p = pop(at, 200, 140);
@@ -203,7 +203,7 @@ const DocumentScene: React.FC<P<'document'>> = ({s, c}) => {
 	);
 };
 
-const MapScene: React.FC<P<'map'>> = ({s, c}) => {
+export const MapScene: React.FC<P<'map'>> = ({s, c}) => {
 	const frame = useCurrentFrame();
 	const {fps, width} = useVideoConfig();
 	const u = useUnit();
@@ -382,7 +382,7 @@ const StatsScene: React.FC<P<'stats'>> = ({s, c}) => {
 	);
 };
 
-const FxRaw: React.FC<{readonly at: number; readonly name: string; readonly volume: number}> = ({at, name, volume}) => {
+export const FxRaw: React.FC<{readonly at: number; readonly name: string; readonly volume: number}> = ({at, name, volume}) => {
 	const {fps} = useVideoConfig();
 	const src = `audio/sfx/${name}.wav`;
 	if (!has(src)) return null;

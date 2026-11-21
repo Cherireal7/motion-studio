@@ -9,6 +9,7 @@ export {brandSizzleSchema} from './BrandSizzle';
 export {voxStorySchema} from './VoxStory';
 export {graphRideSchema, imageTourSchema, pathStorySchema} from './Journeys';
 export {docStorySchema} from './DocStory';
+export {deskStorySchema} from './DeskStory';
 export {introReelSchema} from './IntroReel';
 export {mapJourneySchema} from './MapJourney';
 export {minimalStorySchema} from './MinimalStory';

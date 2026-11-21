@@ -19,6 +19,7 @@ const TEMPLATES = {
 	VoxStory: ['9x16'],
 	MinimalStory: ['9x16'],
 	DocStory: ['9x16', '16x9'],
+	DeskStory: ['9x16', '16x9'],
 	IntroReel: ['9x16', '16x9'],
 	MapJourney: ['9x16'],
 	Timeline: ['9x16', '16x9'],

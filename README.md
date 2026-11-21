@@ -33,6 +33,7 @@ npm test                                      # typecheck + config validation te
 | `GraphRide` | 9x16 | 3–120 s | Camera-follow: a chart line draws from `values` while the camera rides its tip and the current number travels with it |
 | `ImageTour` | 9x16 | 3–120 s | Camera-follow: glide between hotspots (`spots`) on any image with a glowing ring and label at each |
 | `DocStory` | 9x16, 16x9 | 3–600 s | Documentary short in an editorial collage style, timed against a narration: scenes `title`, `photo`, `document` (highlighter marks), `map` (camera-follow route), `quote`, `collage` (cut-outs and typed cards landing one after another), `stats` (rubber-stamp numbers), `end` (optional emblem, links); picture treatments (`plain`, `mono`, `duotone`, `grain`), `sfxVolume` for quiet SFX-only pieces; date stamps, handwritten notes, quiet SFX, per-line dynamic captions (`captionOverrides` to force a look/entrance), editor credit on the end card (`credit`) |
+| `DeskStory` | 9x16, 16x9 | 3–600 s | One continuous take over a paper desk, timed against a narration. Every scene is a tile lying on the desk and the camera glides from tile to tile (eased move, zoom dip, 3D lean, real depth layers) and never cuts: `title`, `photo` (full-bleed print with a layered subject), `wall` (the camera rides along screenshots, phones, prints and index cards), `cluster` (panels with drawn vignettes: `translate`, `read`, `sketch`, `code`, `think`), `stats`, `quote`, `map`, `end`; stickers, stamps, handwritten notes, per-line dynamic captions, quiet tactile SFX. Field reference below |
 | `IntroReel` | 9x16, 16x9 | 3–300 s | Music-driven introduction for a person, studio or product. Scenes cut on the beat: `hook` (3D type), `name`, `journey` (camera-follow path), `stats` (count-ups), `tags`, `screens` (3D phone fan), `photo` (treated picture beat: fisheye, lofi, duotone, frame, full), `map` (camera-follow), `end` (links + credit); story lines as dynamic captions; varied SFX |
 | `LowerThird` | 16x9, 9x16 | 6 s | **Transparent** name/role overlay (ProRes 4444) |
 | `TextOverlay` | 9x16 | 1.5–15 s | **Transparent** text overlay: pick a text type, a font style, a typeface and a motion (below) |
@@ -58,6 +59,45 @@ Only the three Ethiopic faces contain Amharic glyphs; the Latin faces draw Amhar
 condensed Amharic font in the set: in `handwritten`, `marker`, `impact` and `condensed` the Amharic part stays a regular sans.
 In code: `AnimatedText` (`textStyle`, `typeface`, `motion`), `StyledText`, `theme/textStyles.ts`, `theme/typefaces.ts`.
 Type specimen: `npm run pack -- --only specimen` → `out/specimen.png`.
+
+## DeskStory tiles
+
+`DeskStory` is one unbroken camera move over a desk. Each entry of `tiles` is a sheet, print or board lying on that desk; the
+camera is on a tile from its `at` (seconds, absolute) until it leaves for the next one. All times are absolute seconds, so they can
+come straight from narration word times. Pictures are paths under `public/` (for a project: `projects/<slug>/cat.jpg`, the folder
+is git-ignored); an empty or missing path draws a placeholder.
+
+**Top level**: `narration` (voice file or `""`), `duration`, `accent` (highlighter), `stampColor`, `sfx`, `captions`
+(`{text, start, end, cue}`; words sharing a `cue` are one line), `tiles`. Optional: `music`, `musicVolume`, `sfxVolume`,
+`lineColor` (map route), `desk` (desk colour), `motionBlur` (0 = every frame crisp, 1 = a whip; default 0.3),
+`captionOverrides` (per line: `look`, `entrance`, `align`, `key`), `credit` (default "Edit by Cheri", `""` hides it).
+
+**Every tile**: `type`, `at` (second the camera has ARRIVED). Optional: `travel` (seconds of the move into the tile, default 0.8;
+the previous tile is left at `at - travel`), `x` + `y` (tile centre in frame widths / heights; omit both and the tile is laid next to
+the previous one, in a direction that changes from move to move), `rot` (degrees; the camera rolls to match), `paper`
+(`plain`, `grid`, `ruled`, `dots`), `stickers`.
+
+| Tile | Fields (**bold** = required) |
+|---|---|
+| `title` | **`heading`**, `kicker` (small handwritten line above), `sub`, `mark` (part of `sub` to highlight), `picture` (`{src, focus?, treatment?}`: a taped cut-out), `stamp`, `stampAt`, `note`, `noteAt`, `headingAt` |
+| `photo` | **`picture`** `{src, fg?, focus?, treatment?}`: fills the whole frame. With `fg` (a cut-out PNG of the subject, same pixel size as `src`, and `src` with the subject painted out) the subject floats in front of its background. `kicker` (big words), `kickerAt`, `kickerPosition` (`top` / `bottom`), `enter` (`punch`: lands with a 1.15 to 1 scale and a two-frame shake; `calm`: slow push; `none`), `stamp`, `stampAt`, `stampX`, `stampY`, `note`, `noteAt`, `noteX`, `noteY` (positions as shares of the frame) |
+| `wall` | **`items`** (2 to 14) of `{`**`frame`**`: browser / phone / print / card, `**`title`**`, `**`at`**`, image?, imageAspect?, focus?, treatment?, sub?, stamp?}`; `heading`, `mark`, `axis` (`auto`: the ride goes down in 9:16 and right in 16:9). The camera rides along the items without stopping; each one lands just after the camera has passed the one before |
+| `cluster` | **`items`** (2 to 8) of `{`**`vignette`**`, `**`label`**`, `**`at`**`, note?, picture?, focus?, sticker?}` plus the vignette's own fields: `translate` `from[]`, `to[]`, `stamp`, `picture` (old page); `read` `picture` (a cover instead of the open book); `sketch` `device` (`phone` / `browser`), `picture` (screenshot that wipes in); `code` `lines[]`, `paw`; `think` `notes[]`; `none` `picture`. `heading`, `mark` |
+| `stats` | **`items`** (1 to 6) of `{`**`value`**`, `**`label`**`, at?}`; `heading`, `mark` |
+| `quote` | **`text`**, `mark`, `attribution` (the one dark sheet) |
+| `map` | **`map`**, **`mapWidth`**, **`mapHeight`**, **`stops`** (2 to 8) of `{x, y, label, date?, at?}`; `dashed`, `curve`, `zoom`, `tilt`, `overview`, `follow`, `places`, `region` (the DocStory map ride on a tile) |
+| `end` | **`heading`**, `sub`, `line`, `mark` (part of `line`), `lineAt`, `links[]`, `picture`, `note`, `noteAt`, `credits` (picture credits) |
+
+**Stickers** (any tile): `{src, x, y, w, rot?, at?, z?, outline?}`: a transparent PNG that pops in and keeps wiggling. `x` / `y` are
+the centre in frame widths / heights from the top-left of the tile's view (0 to 1 is on screen; on a wall or cluster, the view at its
+first stop), `w` the width as a share of the frame width, `z` the height above the paper in pixels (default 120).
+
+**Things to know**: the bottom of a 9:16 frame belongs to the captions (about 63 % to 80 % of the height) and the platform UI,
+so tile content sits above it. A picture made in the frame shape is shown almost whole on a `photo` tile (the print is 5 % larger
+than the frame). A wall evens out uneven `at` gaps so the ride never stops and starts: the camera is within a fraction of a second
+of every item's `at`. Vignettes start a third of a second before the camera lands and have made their point about a second later.
+Caption lines of more than four words are set in the compact look automatically. Sounds are cues from the shared palette
+(clicks, paper, stamps, pens; no whooshes); `sfxVolume` about 0.4 under a voice.
 
 ## MinimalStory scene types
 

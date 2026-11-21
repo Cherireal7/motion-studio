@@ -20,6 +20,8 @@ import {LOOK_IDS, gradeTables, isGraded} from '../src/utils/grade';
 import {existsSync} from 'node:fs';
 import {timelineSchema} from '../src/schemas/Timeline';
 import {DOC_SCENE_TYPES, docStorySchema} from '../src/schemas/DocStory';
+import {DESK_TILE_TYPES, DESK_VIGNETTES, deskStorySchema} from '../src/schemas/DeskStory';
+import {DESK, cameraAt, captionBackdrop, deskCues, deskDressing, deskGap, glide, isVisible, layoutDesk, poseAt, rideProgress, toDesk, wallLandAt} from '../src/utils/desk';
 import {INTRO_SCENE_TYPES, introReelSchema} from '../src/schemas/IntroReel';
 import {CAPTION_ENTRANCES, CAPTION_LOOKS, planCaptions} from '../src/utils/captionPlan';
 import {EDIT_CREDIT} from '../src/theme/credit';
@@ -45,6 +47,7 @@ const SCHEMAS = {
 	MapJourney: mapJourneySchema,
 	Timeline: timelineSchema,
 	DocStory: docStorySchema,
+	DeskStory: deskStorySchema,
 	IntroReel: introReelSchema,
 	PathStory: pathStorySchema,
 	GraphRide: graphRideSchema,
@@ -312,4 +315,140 @@ test('Timeline accepts the paper kit: cut-outs, stamps, notes and spoken caption
 	assert.ok(timelineSchema.safeParse(doc).success, JSON.stringify(timelineSchema.safeParse(doc).error?.issues));
 	doc.tracks[1].clips[0].frame = 'gold';
 	assert.equal(timelineSchema.safeParse(doc).success, false);
+});
+
+const deskDemo = () => JSON.parse(readFileSync(join('examples', 'desk-story-demo.json'), 'utf8')).props;
+const PORTRAIT = {w: 1080, h: 1920}, LANDSCAPE = {w: 1920, h: 1080};
+
+test('DeskStory: the demo uses every tile type and vignette, stays fictional, and bad input is rejected', () => {
+	const raw = readFileSync(join('examples', 'desk-story-demo.json'), 'utf8');
+	const props = deskDemo();
+	const types = new Set(props.tiles.map((t: {type: string}) => t.type));
+	for (const type of DESK_TILE_TYPES) assert.ok(types.has(type), `demo is missing a ${type} tile`);
+	const vignettes = new Set(props.tiles.flatMap((t: {items?: {vignette?: string}[]}) => (t.items ?? []).map((i) => i.vignette)));
+	for (const v of DESK_VIGNETTES) assert.ok(vignettes.has(v), `demo is missing the ${v} vignette`);
+	assert.ok(!/cherinet|linkedin\.com|github\.com|projects\//i.test(raw), 'the example must stay neutral and use placeholders');
+	const withTiles = (tiles: unknown[]) => deskStorySchema.safeParse({...props, tiles}).success;
+	assert.equal(withTiles([]), false);
+	assert.equal(withTiles([{type: 'nope', at: 0}]), false);
+	assert.equal(withTiles([{type: 'photo', at: 0}]), false, 'a photo tile needs a picture');
+	assert.equal(withTiles([{type: 'wall', at: 0, items: [{frame: 'card', title: 'One', at: 0}]}]), false, 'a wall needs two items');
+	assert.equal(withTiles([{type: 'wall', at: 0, items: [{frame: 'poster', title: 'One', at: 0}, {frame: 'card', title: 'Two', at: 1}]}]), false);
+	assert.equal(withTiles([{type: 'cluster', at: 0, items: [{vignette: 'dance', label: 'A', at: 0}, {vignette: 'none', label: 'B', at: 1}]}]), false);
+	assert.equal(withTiles([{type: 'stats', at: 0, items: Array.from({length: 7}, () => ({value: '1', label: 'x'}))}]), false);
+	assert.ok(withTiles([{type: 'stats', at: 0, items: Array.from({length: 6}, () => ({value: '1', label: 'x'}))}]), 'six stats are allowed');
+	assert.ok(deskStorySchema.safeParse({...props, credit: '', motionBlur: 0}).success);
+	assert.equal(deskStorySchema.safeParse({...props, motionBlur: 2}).success, false);
+});
+
+test('DeskStory layout: every tile next to the one before, none overlapping, own positions honoured, deterministic', () => {
+	const props = deskDemo();
+	for (const f of [PORTRAIT, LANDSCAPE]) {
+		const placed = layoutDesk(props.tiles, f, props.duration);
+		assert.deepEqual(placed, layoutDesk(props.tiles, f, props.duration));
+		assert.equal(placed.length, props.tiles.length);
+		for (let a = 0; a < placed.length; a++) for (let b = a + 1; b < placed.length; b++) {
+			const A = placed[a], B = placed[b];
+			assert.ok(Math.abs(A.cx - B.cx) >= (A.w + B.w) / 2 - 1 || Math.abs(A.cy - B.cy) >= (A.h + B.h) / 2 - 1, `tiles ${a} and ${b} overlap`);
+		}
+		const dirs = new Set<string>();
+		for (let i = 1; i < placed.length; i++) {
+			const from = toDesk(placed[i - 1], placed[i - 1].stops[placed[i - 1].stops.length - 1]), to = toDesk(placed[i], placed[i].stops[0]);
+			const d = Math.hypot(to.x - from.x, to.y - from.y);
+			assert.ok(d < Math.hypot(f.w, f.h) * 1.6, `the move into tile ${i} is too long (${Math.round(d)} px)`);
+			dirs.add(`${Math.sign(Math.round(to.x - from.x))},${Math.sign(Math.round(to.y - from.y))}`);
+			assert.ok(placed[i - 1].leave <= placed[i].at && placed[i].travel > 0);
+		}
+		assert.ok(dirs.size >= 3, 'the camera should not always travel the same way');
+		// two plain neighbours lie one gap apart
+		const [a, b] = placed;
+		assert.ok(Math.abs(b.cx - a.cx - (a.w + b.w) / 2 - deskGap(f)) < 1 && Math.abs(b.cy - a.cy) < 1);
+		// a plain tile is the frame plus its bleed, a photo print a little less
+		assert.ok(Math.abs(a.w - f.w * (1 + 2 * DESK.bleed)) < 1 && Math.abs(b.w - f.w * (1 + 2 * DESK.photoBleed)) < 1);
+	}
+	const own = layoutDesk([{type: 'quote', at: 0, text: 'a'}, {type: 'quote', at: 4, text: 'b', x: 3, y: -1, rot: 5}], PORTRAIT, 8);
+	assert.deepEqual([own[1].cx, own[1].cy, own[1].rot], [3 * 1080, -1920, 5]);
+	// tiles are visited in order of `at`, whatever order they are written in
+	assert.deepEqual(layoutDesk([{type: 'quote', at: 5, text: 'late'}, {type: 'quote', at: 0, text: 'early'}], PORTRAIT, 9).map((p) => p.at), [0, 5]);
+});
+
+test('DeskStory camera: on each tile at its time, a zoom dip and a lean while moving, never a jump', () => {
+	const tiles = [{type: 'quote' as const, at: 0, text: 'a'}, {type: 'quote' as const, at: 4, text: 'b'}, {type: 'quote' as const, at: 8, text: 'c'}];
+	for (const f of [PORTRAIT, LANDSCAPE]) {
+		const placed = layoutDesk(tiles, f, 12);
+		placed.forEach((p) => {
+			const pose = poseAt(placed, p.at);
+			assert.ok(Math.hypot(pose.x - p.cx, pose.y - p.cy) < 0.01 && Math.abs(pose.zoom - 1) < 1e-9 && pose.roll === p.rot && pose.cur === p.i, `tile ${p.i}`);
+		});
+		const mid = poseAt(placed, 4 - DESK.travel / 2);
+		assert.ok(Math.abs(mid.zoom - (1 - DESK.dip)) < 0.03, `zoom dips in the middle of a move (${mid.zoom})`);
+		assert.ok(Math.abs(mid.x - (placed[0].cx + placed[1].cx) / 2) < 1 && mid.from === 0 && mid.cur === 1);
+		const still = cameraAt(placed, 2, f), moving = cameraAt(placed, 4 - DESK.travel / 2, f);
+		assert.ok(Math.abs(still.tiltX) < 0.1 && Math.abs(still.tiltY) < 0.1, 'no lean while holding');
+		assert.ok(Math.hypot(moving.tiltX, moving.tiltY) > 4 && Math.hypot(moving.tiltX, moving.tiltY) <= DESK.tilt * Math.SQRT2);
+		assert.ok(moving.tiltY > 0, 'moving right: the right side falls away');
+		assert.ok(cameraAt(placed, 3, f).zoom > 1 && cameraAt(placed, 3, f).zoom < 1.07, 'slow push while holding');
+		let far = 0;
+		for (let frame = 0; frame < 12 * 30; frame++) {
+			const a = cameraAt(placed, frame / 30, f), b = cameraAt(placed, (frame + 1) / 30, f);
+			far = Math.max(far, Math.hypot(b.x - a.x, b.y - a.y));
+			assert.ok(Math.hypot(b.x - a.x, b.y - a.y) > 0, `the camera never fully stops (frame ${frame})`);
+			assert.ok(isVisible(placed[a.cur], a, f), 'the current tile is always mounted');
+		}
+		assert.ok(far < Math.hypot(f.w, f.h) * 0.2, `no jump between two frames (${Math.round(far)} px)`);
+		assert.equal(isVisible(placed[2], cameraAt(placed, 1, f), f), false, 'a tile far away is not mounted');
+	}
+});
+
+test('DeskStory rides: a wall is passed without stopping, a cluster is hopped, uneven gaps are eased', () => {
+	const T = [0, 0.7, 2.2, 2.9, 4.4], V = [0, 100, 200, 300, 400];
+	T.forEach((t, k) => assert.ok(Math.abs(glide(T, V, t) - V[k]) < 1e-9));
+	for (let t = 0.05; t < 4.35; t += 0.05) assert.ok(glide(T, V, t + 0.05) > glide(T, V, t), `glide stalls at ${t.toFixed(2)}`);
+	const wall = {type: 'wall' as const, at: 2, items: [0, 0.7, 2.2, 2.9, 4.4].map((d, k) => ({frame: (['browser', 'phone', 'card', 'print', 'browser'] as const)[k], title: `Item ${k}`, at: 2 + d}))};
+	for (const f of [PORTRAIT, LANDSCAPE]) {
+		const [p] = layoutDesk([wall], f, 10);
+		assert.equal(p.stops.length, 5);
+		assert.ok(f.w > f.h ? p.w > f.w * 2 : p.h > f.h * 2, 'a wall is longer than the frame along the ride');
+		p.times.forEach((t, k) => {
+			assert.ok(Math.abs(rideProgress(p, t) - k) < 1e-6, `at its time the camera is on item ${k}`);
+			assert.ok(Math.abs(t - wall.items[k].at) < 0.5, 'evened-out times stay near the given ones');
+			assert.ok(wallLandAt(p, k) < t, 'an item has landed before the camera arrives');
+		});
+		const gaps = p.times.slice(1).map((t, k) => t - p.times[k]);
+		assert.ok(Math.max(...gaps) / Math.min(...gaps) < 1.5 / 0.7, 'uneven gaps are evened out');
+		for (let t = p.times[0] + 0.1; t < p.times[4] - 0.1; t += 0.1) assert.ok(rideProgress(p, t + 0.1) > rideProgress(p, t), 'the ride never stops between the first and last item');
+		const wl = p.wall;
+		assert.ok(wl && wl.tags[1] !== 'below-left' && wl.tags[0] === 'below-left', 'a phone has its label beside it');
+	}
+	const cluster = {type: 'cluster' as const, at: 1, items: [1, 3, 5, 7, 9].map((at, k) => ({vignette: DESK_VIGNETTES[k], label: `Panel ${k}`, at}))};
+	const [c] = layoutDesk([cluster], PORTRAIT, 12);
+	assert.equal(rideProgress(c, 2), 0, 'the camera holds on a panel');
+	assert.equal(rideProgress(c, 3), 1);
+	assert.ok(rideProgress(c, 3 - DESK.hop / 2) > 0.3 && rideProgress(c, 3 - DESK.hop / 2) < 0.7, 'and hops to the next just before its time');
+	const cl = c.cluster;
+	assert.ok(cl && cl.cols === 2 && cl.rows === 3);
+	for (let k = 1; k < 5; k++) assert.ok(Math.hypot(c.stops[k].x - c.stops[k - 1].x, c.stops[k].y - c.stops[k - 1].y) < PORTRAIT.h * 0.6, 'every hop goes to a neighbour');
+});
+
+test('DeskStory extras: caption backdrop follows the tile, dressing sits in the gaps, sounds come from the palette', () => {
+	const props = deskDemo();
+	const placed = layoutDesk(props.tiles, PORTRAIT, props.duration);
+	const at = (type: string) => placed.find((p) => p.tile.type === type)?.at ?? 0;
+	assert.deepEqual(captionBackdrop(placed, at('photo') + 1), {dark: 1, paper: 0, tone: 'dark'});
+	assert.equal(captionBackdrop(placed, at('quote') + 1).tone, 'dark');
+	assert.equal(captionBackdrop(placed, at('wall') + 1).paper, 1);
+	assert.deepEqual(captionBackdrop(placed, at('title') + 1), {dark: 0, paper: 0, tone: 'light'});
+	const doodles = deskDressing(placed, PORTRAIT);
+	assert.deepEqual(doodles, deskDressing(placed, PORTRAIT));
+	assert.equal(doodles.filter((d) => d.kind === 'arrow').length, placed.length - 1, 'one arrow for every move');
+	for (const d of doodles.filter((x) => x.kind === 'arrow')) {
+		assert.ok(placed.every((p) => Math.abs(d.x - p.cx) > p.w / 2 - 60 || Math.abs(d.y - p.cy) > p.h / 2 - 60), 'arrows lie on the desk, not under a tile');
+	}
+	const cues = deskCues(placed);
+	assert.ok(cues.length > 20 && cues.every((c, i) => i === 0 || c.at >= cues[i - 1].at));
+	const pick = sfxPicker();
+	for (const c of cues) {
+		assert.ok(c.role in SFX_PALETTE && c.volume <= 0.3, `cue role ${c.role}`);
+		assert.ok(!/whoosh|swoosh|swipe/.test(pick(c.role)));
+	}
 });
