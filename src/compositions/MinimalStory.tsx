@@ -1,3 +1,4 @@
+import {EditCredit} from '../components/EditCredit';
 import {Audio, Video} from '@remotion/media';
 import type {ReactNode} from 'react';
 import {AbsoluteFill, Easing, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
@@ -54,6 +55,9 @@ export const MinimalStory: React.FC<MinimalStoryProps> = (p) => {
 				<Audio src={staticFile(p.music)} volume={(f) => p.musicVolume * interpolate(f, [0, fps, (p.duration - 2) * fps, p.duration * fps], [0, 1, 1, 0], clamp)} />
 			) : null}
 			{p.sfx ? <SceneSfx scenes={scenes} /> : null}
+			<Sequence from={Math.max(0, Math.round((p.duration - 3) * fps))} layout="none" name="Credit">
+				<EditCredit text={p.credit} from={0.2} color={(() => { const last = scenes[scenes.length - 1]; return last && 'paper' in last && last.paper === 'light' ? '#16150F' : '#ffffff'; })()} />
+			</Sequence>
 		</AbsoluteFill>
 	);
 };

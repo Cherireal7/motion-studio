@@ -26,6 +26,7 @@ export const appFlowPromoSchema = z.object({
 	cta: z.string().max(24),
 	music: z.string().max(200),
 	sfx: z.boolean(),
+	credit: z.string().max(40).optional().describe('Editor credit at the end. Default "Edit by Cheri"; empty string hides it'),
 });
 
 export type AppFlowPromoProps = z.infer<typeof appFlowPromoSchema>;

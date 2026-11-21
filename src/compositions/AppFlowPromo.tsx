@@ -341,7 +341,7 @@ const End: React.FC<{readonly p: AppFlowPromoProps}> = ({p}) => {
 			) : (
 				<Background base={p.brand.primary} colorA={p.brand.accent} colorB={p.brand.secondary} intensity={0.5} />
 			)}
-			<EndCard3D brand={p.brand} title={p.endTitle} subtitle={p.endSubtitle} cta={p.cta} rays={!video} />
+			<EndCard3D brand={p.brand} title={p.endTitle} subtitle={p.endSubtitle} cta={p.cta} rays={!video} credit={p.credit} />
 		</AbsoluteFill>
 	);
 };

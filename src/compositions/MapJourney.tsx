@@ -1,4 +1,5 @@
 import {AbsoluteFill, Img, type CalculateMetadataFunction, getStaticFiles, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {EditCredit} from '../components/EditCredit';
 import {FollowCamera, RouteLine, boundsOf, spreadTimes, useRide} from '../components/FollowCamera';
 import {Music} from '../components/Music';
 import {mapJourneySchema, type MapJourneyProps} from '../schemas/MapJourney';
@@ -28,7 +29,7 @@ const Placeholder: React.FC<{readonly w: number; readonly h: number}> = ({w, h})
  * Map journey: a route curves from stop to stop on a tilted map while the camera glides along with it.
  * `showLine: false` + `marker: 'ring'` turns it into a tour of hotspots on any image (see ImageTour).
  */
-export const MapJourney: React.FC<MapJourneyProps> = ({map, mapWidth, mapHeight, stops, title, duration, lineColor, labelColor, dashed, curve, tilt, zoom, overview, music, showLine = true, marker = 'pin'}) => {
+export const MapJourney: React.FC<MapJourneyProps> = ({map, mapWidth, mapHeight, stops, title, duration, lineColor, labelColor, dashed, curve, tilt, zoom, overview, music, showLine = true, marker = 'pin', credit}) => {
 	const frame = useCurrentFrame();
 	const {fps, width} = useVideoConfig();
 	const u = useUnit();
@@ -77,6 +78,7 @@ export const MapJourney: React.FC<MapJourneyProps> = ({map, mapWidth, mapHeight,
 				)}
 			</FollowCamera>
 			<RideTitle title={title} />
+			<EditCredit text={credit} from={duration - 2.4} />
 			<Music src={music} volume={0.6} />
 		</AbsoluteFill>
 	);

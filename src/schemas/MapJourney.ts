@@ -24,6 +24,7 @@ export const mapJourneySchema = z.object({
 	music: z.string().max(200),
 	showLine: z.boolean().optional().describe('false = no route line, the camera just glides between the stops'),
 	marker: z.enum(['pin', 'ring']).optional(),
+	credit: z.string().max(40).optional().describe('Editor credit at the end. Default "Edit by Cheri"; empty string hides it'),
 });
 
 export type MapJourneyProps = z.infer<typeof mapJourneySchema>;

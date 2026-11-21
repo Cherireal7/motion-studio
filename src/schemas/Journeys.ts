@@ -9,6 +9,7 @@ const ride = {
 	zoom: z.number().min(1).max(6),
 	overview: z.boolean().describe('End by pulling back to show everything'),
 	music: z.string().max(200),
+	credit: z.string().max(40).optional().describe('Editor credit at the end. Default "Edit by Cheri"; empty string hides it'),
 };
 
 /** PathStory: a line travels through steps or milestones; the camera rides along. */

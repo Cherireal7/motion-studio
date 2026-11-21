@@ -322,6 +322,6 @@ const End: React.FC<{readonly p: BrandSizzleProps}> = ({p}) => (
 	<AbsoluteFill>
 		<Background base={p.brand.primary} colorA={p.brand.accent} colorB={p.brand.secondary} intensity={0.5} />
 		<Grid3D color="#ffffff" opacity={0.12} horizon={0.6} />
-		<EndCard3D brand={p.brand} title={p.endTitle} subtitle={p.endSubtitle} cta={p.cta} />
+		<EndCard3D brand={p.brand} title={p.endTitle} subtitle={p.endSubtitle} cta={p.cta} credit={p.credit} />
 	</AbsoluteFill>
 );

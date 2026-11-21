@@ -16,6 +16,8 @@ import {motionElementSchema} from '../src/schemas/MotionElement';
 import {ILLUSTRATION_IDS, MINIMAL_SCENE_TYPES, minimalStorySchema} from '../src/schemas/MinimalStory';
 import {mapJourneySchema} from '../src/schemas/MapJourney';
 import {DOC_SCENE_TYPES, docStorySchema} from '../src/schemas/DocStory';
+import {CAPTION_ENTRANCES, CAPTION_LOOKS, planCaptions} from '../src/utils/captionPlan';
+import {EDIT_CREDIT} from '../src/theme/credit';
 import {graphRideSchema, imageTourSchema, pathStorySchema} from '../src/schemas/Journeys';
 import {routePoints} from '../src/utils/route';
 import {layoutLine, pickEmphasis} from '../src/utils/cinematic';
@@ -191,4 +193,29 @@ test('DocStory: the demo uses every scene type and bad scenes are rejected', () 
 	for (const type of DOC_SCENE_TYPES) assert.ok(used.has(type), `demo is missing a ${type} scene`);
 	assert.equal(docStorySchema.safeParse({...cfg.props, scenes: [{type: 'map', start: 0, stops: []}]}).success, false);
 	assert.equal(docStorySchema.safeParse({...cfg.props, scenes: [{type: 'nope', start: 0}]}).success, false);
+});
+
+test('captions: plans are deterministic, varied, treat numbers as big type and honour overrides', () => {
+	const lines = [['In', '1483,'], ['a', 'boy', 'was', 'born'], ['into', 'a', 'copper-mining', 'family:'], ['Martin', 'Luther.'], ['His', 'father', 'wanted', 'a'], ['lawyer.'], ['ቪተንበርግ', 'ዩኒቨርሲቲ'], ['he', 'entered', 'a', 'monastery']];
+	const a = planCaptions(lines), b = planCaptions(lines);
+	assert.deepEqual(a, b);
+	assert.equal(a[0].look, 'number');
+	assert.equal(a[0].key, 1);
+	assert.equal(lines[2][a[2].key], 'copper-mining');
+	for (let i = 1; i < a.length; i++) {
+		assert.notEqual(a[i].entrance, a[i - 1].entrance, `line ${i} repeats the entrance`);
+		if (a[i].look !== 'number') assert.notEqual(a[i].look, a[i - 1].look, `line ${i} repeats the look`);
+	}
+	assert.ok(new Set(a.map((p) => p.look)).size >= 3 && new Set(a.map((p) => p.entrance)).size >= 4);
+	for (const p of a) assert.ok(CAPTION_LOOKS.includes(p.look) && CAPTION_ENTRANCES.includes(p.entrance));
+	const forced = planCaptions(lines, {'1': {look: 'block', entrance: 'slam', align: 'left', key: 3}})[1];
+	assert.deepEqual([forced.look, forced.entrance, forced.align, forced.key], ['block', 'slam', 'left', 3]);
+});
+
+test('credit: the default text is set and templates accept an override or an empty string', () => {
+	assert.equal(EDIT_CREDIT, 'Edit by Cheri');
+	const cfg = JSON.parse(readFileSync(join('examples', 'doc-story-demo.json'), 'utf8'));
+	assert.ok(docStorySchema.safeParse({...cfg.props, credit: ''}).success);
+	assert.ok(docStorySchema.safeParse({...cfg.props, captionOverrides: {'0': {look: 'serif'}}}).success);
+	assert.equal(docStorySchema.safeParse({...cfg.props, captionOverrides: {'0': {look: 'nope'}}}).success, false);
 });

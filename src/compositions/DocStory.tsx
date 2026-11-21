@@ -1,12 +1,14 @@
 import {Audio} from '@remotion/media';
 import type {CSSProperties, ReactNode} from 'react';
 import {AbsoluteFill, type CalculateMetadataFunction, Easing, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {DynamicCaptions} from '../components/DynamicCaptions';
+import {EditCredit} from '../components/EditCredit';
 import {FollowCamera, RouteLine, boundsOf, spreadTimes, useRide} from '../components/FollowCamera';
 import {KaraokeCaptions} from '../components/KaraokeCaptions';
 import {PAPER, PaperBg, Texture, has} from '../components/minimal/textures';
 import {docStorySchema, type DocScene, type DocStoryProps} from '../schemas/DocStory';
 import {TYPEFACES} from '../theme/typefaces';
-import {useSafeArea, useUnit} from '../utils/layout';
+import {useFormat, useSafeArea, useUnit} from '../utils/layout';
 import {SAMPLES, lerpPt, routePoints} from '../utils/route';
 
 export const calculateDocStoryMetadata: CalculateMetadataFunction<DocStoryProps> = ({props}) => ({fps: 30, durationInFrames: Math.round(props.duration * 30)});
@@ -14,7 +16,13 @@ export const calculateDocStoryMetadata: CalculateMetadataFunction<DocStoryProps>
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const INK = PAPER.light.ink;
 const F = {display: TYPEFACES.bebas.stack, cond: TYPEFACES.oswald.stack, serif: TYPEFACES.playfair.stack, hand: TYPEFACES.caveat.stack, mono: TYPEFACES.mono.stack};
-type Ctx = {readonly accent: string; readonly stampColor: string; readonly lineColor: string; readonly len: number};
+type Ctx = {readonly accent: string; readonly stampColor: string; readonly lineColor: string; readonly len: number; readonly credit?: string};
+const useLand = () => useFormat() === 'landscape';
+/** Picture size that fits the layout: tall pictures are height-limited, wide ones width-limited. */
+const fitPicture = (aspect: number, u: number, land: boolean, maxH: number) => {
+	const h = land ? (aspect >= 1 ? Math.min(52 * u, (84 * u) / aspect) : 52 * u) : Math.min((aspect >= 1 ? 80 * u : 66 * u) / aspect, maxH * u);
+	return {w: h * aspect, h};
+};
 type P<T extends DocScene['type']> = {readonly s: Extract<DocScene, {type: T}>; readonly c: Ctx};
 
 /** Seconds since the scene started, and a spring that starts at `at` (seconds, relative to the scene). */
@@ -72,10 +80,9 @@ const Marked: React.FC<{readonly text: string; readonly mark?: string; readonly 
 	return (
 		<div style={{fontFamily: font, fontWeight: weight, fontStyle: italic ? 'italic' : 'normal', fontSize: u * size, lineHeight, color, textAlign: align, opacity: p, translate: `0 ${(1 - p) * u * 2}px`, textWrap: 'balance'}}>
 			{parts.map((part, k) => k === 1 ? (
-				<span key={k} style={{position: 'relative', display: 'inline-block', padding: '0 0.12em'}}>
-					<span style={{position: 'absolute', left: 0, right: 0, ...(underline ? {bottom: '2%', height: u * 0.7} : {top: '12%', bottom: '4%'}), background: accent, transformOrigin: 'left center', scale: `${draw} 1`, rotate: '-0.8deg', borderRadius: u * 0.4, zIndex: 0}} />
-					<span style={{position: 'relative', zIndex: 1, color: underline ? accent : undefined}}>{part}</span>
-				</span>
+				// An inline span with a growing background: the stroke follows the words when the mark wraps onto two lines.
+				<span key={k} style={{padding: '0 0.12em', backgroundImage: `linear-gradient(${accent}, ${accent})`, backgroundRepeat: 'no-repeat', boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone',
+					backgroundSize: underline ? `${draw * 100}% 0.09em` : `${draw * 100}% 76%`, backgroundPosition: underline ? '0 96%' : '0 62%', color: underline ? accent : undefined, borderRadius: u * 0.3}}>{part}</span>
 			) : <span key={k}>{part}</span>)}
 		</div>
 	);
@@ -99,44 +106,68 @@ const Note: React.FC<{readonly text: string; readonly at: number; readonly style
 const Frame: React.FC<{readonly children: ReactNode; readonly tone?: 'light' | 'dark'}> = ({children, tone = 'light'}) => {
 	const s = useSafeArea();
 	const {height} = useVideoConfig();
+	const land = useLand();
+	// The bottom band belongs to the spoken-word captions (a lower third in landscape).
 	return (
 		<PaperBg tone={tone}>
-			<AbsoluteFill style={{padding: `${s.top}px ${s.left}px ${s.bottom + height * 0.115}px`, alignItems: 'center'}}>{children}</AbsoluteFill>
+			<AbsoluteFill style={{padding: land ? `${s.top * 0.8}px ${s.left}px ${height * 0.3}px` : `${s.top}px ${s.left}px ${s.bottom + height * 0.19}px`, alignItems: 'center', justifyContent: land ? 'center' : 'flex-start'}}>{children}</AbsoluteFill>
 		</PaperBg>
+	);
+};
+
+/** Picture and text: stacked in vertical video, side by side in landscape. */
+const Split: React.FC<{readonly media: ReactNode; readonly children: ReactNode; readonly gap?: number}> = ({media, children, gap = 5}) => {
+	const u = useUnit();
+	const land = useLand();
+	return (
+		<div style={{display: 'flex', flexDirection: land ? 'row' : 'column', alignItems: 'center', justifyContent: 'center', gap: u * (land ? 9 : gap), width: '100%'}}>
+			<div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', flexShrink: 0}}>{media}</div>
+			<div style={{display: 'flex', flexDirection: 'column', alignItems: land ? 'flex-start' : 'center', maxWidth: land ? u * 66 : u * 80, minWidth: 0}}>{children}</div>
+		</div>
 	);
 };
 
 const TitleScene: React.FC<P<'title'>> = ({s, c}) => {
 	const {t, pop} = useNow();
 	const u = useUnit();
+	const land = useLand();
 	const ta = rel(s, s.titleAt, 1.2);
 	const p = pop(ta, 13, 140);
 	const line = interpolate(t, [ta + 0.3, ta + 0.8], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)});
+	const al = land ? 'left' : 'center';
 	return (
 		<Frame>
-			<div style={{position: 'relative', marginTop: u * 3}}>
-				<Cutout src={s.image} w={u * 58} h={u * 70} rotate={-3} at={0.15} focus={s.focus} label="Portrait" />
-				{s.stamp ? <Stamp text={s.stamp} at={rel(s, s.stampAt, 0.7)} color={c.stampColor} rotate={7} style={{position: 'absolute', right: -u * 8, bottom: -u * 2.5}} /> : null}
-			</div>
-			<div style={{marginTop: u * 5, fontFamily: F.display, fontSize: u * 17, lineHeight: 0.92, color: INK, letterSpacing: '0.01em', textAlign: 'center', opacity: Math.min(1, p * 1.4), scale: interpolate(p, [0, 1], [1.25, 1])}}>{s.title}</div>
-			<div style={{width: u * 46 * line, height: u * 0.9, background: c.stampColor, marginTop: u * 1.2, rotate: '-1deg', borderRadius: u}} />
-			{s.subtitle ? <div style={{marginTop: u * 2.2}}><Marked text={s.subtitle} at={ta + 0.5} accent={c.accent} size={4.6} italic weight={400} /></div> : null}
+			<Split gap={4} media={(
+				<div style={{position: 'relative', marginTop: land ? 0 : u * 2}}>
+					<Cutout src={s.image} w={u * (land ? 44 : 52)} h={u * (land ? 52 : 62)} rotate={-3} at={0.15} focus={s.focus} label="Portrait" />
+					{s.stamp ? <Stamp text={s.stamp} at={rel(s, s.stampAt, 0.7)} color={c.stampColor} rotate={7} style={{position: 'absolute', right: -u * 8, bottom: -u * 2.5}} /> : null}
+				</div>
+			)}>
+				<div style={{fontFamily: F.display, fontSize: u * (land ? 18 : 16), lineHeight: 0.96, color: INK, letterSpacing: '0.01em', textAlign: al, opacity: Math.min(1, p * 1.4), scale: interpolate(p, [0, 1], [1.25, 1]), transformOrigin: land ? 'left center' : 'center'}}>{s.title}</div>
+				<div style={{width: u * 46 * line, height: u * 0.9, background: c.stampColor, marginTop: u * 1.2, rotate: '-1deg', borderRadius: u}} />
+				{s.subtitle ? <div style={{marginTop: u * 2.2}}><Marked text={s.subtitle} at={ta + 0.5} accent={c.accent} size={4.6} italic weight={400} align={al} /></div> : null}
+			</Split>
 		</Frame>
 	);
 };
 
 const PhotoScene: React.FC<P<'photo'>> = ({s, c}) => {
 	const u = useUnit();
-	const w = s.imageAspect >= 1 ? u * 78 : u * 62;
-	const h = Math.min(w / s.imageAspect, u * 70);
+	const land = useLand();
+	const {w, h} = fitPicture(s.imageAspect, u, land, 62);
 	return (
 		<Frame>
-			{s.note ? <Note text={s.note} at={rel(s, s.noteAt, 1.1)} style={{alignSelf: 'flex-start', marginLeft: u * 3, marginBottom: u * 1.6, height: u * 6}} /> : <div style={{height: u * 7.6}} />}
-			<div style={{position: 'relative'}}>
-				<Cutout src={s.image} w={w} h={h} rotate={s.imageAspect >= 1 ? -2 : 2.5} at={0.1} focus={s.focus} label="Picture" />
-				{s.stamp ? <Stamp text={s.stamp} at={rel(s, s.stampAt, 0.8)} color={c.stampColor} style={{position: 'absolute', left: -u * 3, bottom: -u * 3}} /> : null}
-			</div>
-			{s.caption ? <div style={{marginTop: u * 6, maxWidth: u * 78}}><Marked text={s.caption} mark={s.mark} at={rel(s, s.captionAt, 1.3)} accent={c.accent} size={6.2} /></div> : null}
+			<Split media={(
+				<>
+					{s.note ? <Note text={s.note} at={rel(s, s.noteAt, 1.1)} style={{alignSelf: 'flex-start', marginLeft: u * 3, marginBottom: u * 1.6, height: u * 6}} /> : <div style={{height: land ? 0 : u * 7.6}} />}
+					<div style={{position: 'relative'}}>
+						<Cutout src={s.image} w={w} h={h} rotate={s.imageAspect >= 1 ? -2 : 2.5} at={0.1} focus={s.focus} label="Picture" />
+						{s.stamp ? <Stamp text={s.stamp} at={rel(s, s.stampAt, 0.8)} color={c.stampColor} style={{position: 'absolute', left: -u * 3, bottom: -u * 3}} /> : null}
+					</div>
+				</>
+			)}>
+				{s.caption ? <Marked text={s.caption} mark={s.mark} at={rel(s, s.captionAt, 1.3)} accent={c.accent} size={land ? 7.4 : 6.2} align={land ? 'left' : 'center'} /> : null}
+			</Split>
 		</Frame>
 	);
 };
@@ -144,22 +175,25 @@ const PhotoScene: React.FC<P<'photo'>> = ({s, c}) => {
 const DocumentScene: React.FC<P<'document'>> = ({s, c}) => {
 	const {t} = useNow();
 	const u = useUnit();
-	const w = s.imageAspect >= 1 ? u * 78 : u * 66;
-	const h = Math.min(w / s.imageAspect, u * 76);
+	const land = useLand();
+	const {w, h} = fitPicture(s.imageAspect, u, land, 67);
 	return (
 		<Frame>
-			<div style={{position: 'relative', marginTop: u * 2}}>
-				<Cutout src={s.image} w={w} h={h} rotate={-2.5} at={0.1} focus="50% 0%" label="Document" tape={false}>
-					{s.marks.map((m, i) => {
-						const a = rel(s, m.at, 0.9 + i * 0.45);
-						const d = interpolate(t, [a, a + 0.45], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)});
-						return <div key={i} style={{position: 'absolute', left: `${m.x * 100}%`, top: `${m.y * 100}%`, width: `${m.w * 100}%`, height: `${m.h * 100}%`, background: c.accent, mixBlendMode: 'multiply', opacity: 0.85,
-							transformOrigin: 'left center', scale: `${d} 1`, borderRadius: u * 0.4}} />;
-					})}
-				</Cutout>
-				{s.stamp ? <Stamp text={s.stamp} at={rel(s, s.stampAt, 0.7)} color={c.stampColor} rotate={6} size={5.2} style={{position: 'absolute', right: -u * 1.5, top: -u * 3.2}} /> : null}
-			</div>
-			{s.caption ? <div style={{marginTop: u * 5, maxWidth: u * 80}}><Marked text={s.caption} mark={s.mark} at={rel(s, s.captionAt, 1.5)} accent={c.accent} size={6} /></div> : null}
+			<Split media={(
+				<div style={{position: 'relative', marginTop: land ? 0 : u * 3}}>
+					<Cutout src={s.image} w={w} h={h} rotate={-2.5} at={0.1} focus="50% 0%" label="Document" tape={false}>
+						{s.marks.map((m, i) => {
+							const a = rel(s, m.at, 0.9 + i * 0.45);
+							const d = interpolate(t, [a, a + 0.45], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)});
+							return <div key={i} style={{position: 'absolute', left: `${m.x * 100}%`, top: `${m.y * 100}%`, width: `${m.w * 100}%`, height: `${m.h * 100}%`, background: c.accent, mixBlendMode: 'multiply', opacity: 0.85,
+								transformOrigin: 'left center', scale: `${d} 1`, borderRadius: u * 0.4}} />;
+						})}
+					</Cutout>
+					{s.stamp ? <Stamp text={s.stamp} at={rel(s, s.stampAt, 0.7)} color={c.stampColor} rotate={6} size={5.2} style={{position: 'absolute', right: -u * 1.5, top: -u * 3.2}} /> : null}
+				</div>
+			)}>
+				{s.caption ? <Marked text={s.caption} mark={s.mark} at={rel(s, s.captionAt, 1.5)} accent={c.accent} size={land ? 7.4 : 6} align={land ? 'left' : 'center'} /> : null}
+			</Split>
 		</Frame>
 	);
 };
@@ -168,16 +202,21 @@ const MapScene: React.FC<P<'map'>> = ({s, c}) => {
 	const frame = useCurrentFrame();
 	const {fps, width} = useVideoConfig();
 	const u = useUnit();
-	const W = width * 1.5, H = (W * s.mapHeight) / s.mapWidth;
+	const land = useLand();
+	const W = width * (land ? 0.85 : 1.5), H = (W * s.mapHeight) / s.mapWidth;
 	const {pts, stopIndex} = routePoints(s.stops.map((p) => ({x: p.x * W, y: p.y * H})), s.curve);
 	const times = spreadTimes(s.stops.length, c.len, s.overview, s.stops.map((p) => (p.at === undefined ? undefined : Math.max(0, p.at - s.start))));
 	const {headF, out} = useRide(times, stopIndex, c.len, s.overview);
 	const head = lerpPt(pts, headF);
 	const look = lerpPt(pts, headF + SAMPLES * 0.18);
 	const bg = '#d9d3c4';
+	// `follow` < 1 keeps the camera partly on the whole route, so a short ride keeps both ends in view.
+	const b = boundsOf(pts), fo = s.follow ?? 0.75;
+	const tx = b.cx + (head.x * 0.55 + look.x * 0.45 - b.cx) * fo, ty = b.cy + (head.y * 0.55 + look.y * 0.45 - b.cy) * fo;
+	const camX = tx * (1 - out) + b.cx * out;
 	return (
 		<AbsoluteFill>
-			<FollowCamera worldW={W} worldH={H} target={{x: head.x * 0.55 + look.x * 0.45, y: head.y * 0.55 + look.y * 0.45}} bounds={boundsOf(pts)} zoom={s.zoom} tilt={s.tilt} out={out} background={bg} vignette={false} haze={0.5} anchorY={0.5}>
+			<FollowCamera worldW={W} worldH={H} target={{x: tx, y: ty}} bounds={b} zoom={s.zoom} tilt={s.tilt} out={out} background={bg} vignette={false} haze={0.5} anchorY={land ? 0.42 : 0.44}>
 				{(cam) => (
 					<>
 						<div style={{position: 'relative', boxShadow: `0 ${u * 2}px ${u * 7}px #0004`}}>
@@ -185,12 +224,19 @@ const MapScene: React.FC<P<'map'>> = ({s, c}) => {
 								: <div style={{width: W, height: H, background: '#efe8d6', backgroundImage: 'linear-gradient(#0000000f 2px, transparent 2px), linear-gradient(90deg, #0000000f 2px, transparent 2px)', backgroundSize: `${W / 12}px ${W / 12}px`}} />}
 							<Texture kind="light" blend="multiply" opacity={0.4} />
 						</div>
+						{(s.places ?? []).map((pl, i) => (
+							<div key={`pl${i}`} style={{position: 'absolute', left: pl.x * W, top: pl.y * H, width: 0, height: 0}}>
+								<div style={{position: 'absolute', left: -u * 0.35 / s.zoom * 2, top: -u * 0.35 / s.zoom * 2, width: (u * 1.4) / s.zoom, height: (u * 1.4) / s.zoom, borderRadius: '50%', border: `${(u * 0.3) / s.zoom}px solid #6b6456`, boxSizing: 'border-box'}} />
+								<div style={{position: 'absolute', left: (u * 1.8) / s.zoom, top: -(u * 2.2) / s.zoom, whiteSpace: 'nowrap', fontFamily: F.serif, fontStyle: 'italic', fontSize: (u * 3.1) / s.zoom, color: '#6b6456'}}>{pl.label}</div>
+							</div>
+						))}
+						{s.region ? <div style={{position: 'absolute', left: s.region.x * W, top: s.region.y * H, translate: '-50% -50%', whiteSpace: 'nowrap', fontFamily: F.cond, fontWeight: 600, fontSize: (u * 4.2) / s.zoom, letterSpacing: '0.42em', textTransform: 'uppercase', color: '#8d846f', opacity: 0.4, rotate: '-8deg'}}>{s.region.text}</div> : null}
 						<RouteLine pts={pts} headF={headF} head={head} color={c.lineColor} lw={(u * 0.9) / s.zoom + u * 0.22} dashed={s.dashed} w={W} h={H} headOpacity={1 - out} />
 						{s.stops.map((p, i) => {
 							const sp = spring({frame: frame - Math.round((times[i] - 0.12) * fps), fps, config: {damping: 13, stiffness: 160}});
 							if (sp <= 0.001) return null;
 							const k = 1 / cam.z;
-							const left = p.x > 0.58;
+							const left = (p.x * W - camX) * cam.z > width * 0.08; // decided on screen, so a label never runs off the frame edge
 							return (
 								<div key={`${i}-${p.label}`} style={{position: 'absolute', left: p.x * W, top: p.y * H, width: 0, height: 0, transformStyle: 'preserve-3d'}}>
 									<div style={{position: 'absolute', left: -u * 1.5 * k, top: -u * 1.5 * k, width: u * 3 * k, height: u * 3 * k, borderRadius: '50%', background: c.lineColor, border: `${u * 0.6 * k}px solid #fbf9f3`, boxSizing: 'border-box', scale: sp}} />
@@ -207,6 +253,10 @@ const MapScene: React.FC<P<'map'>> = ({s, c}) => {
 					</>
 				)}
 			</FollowCamera>
+			{/* a soft paper band so the spoken-word captions stay readable over map detail */}
+			<AbsoluteFill style={{background: land
+				? 'linear-gradient(180deg, transparent 66%, #e9e2d0d9 78%, #e9e2d0d9 100%)'
+				: 'linear-gradient(180deg, transparent 56%, #e9e2d0d9 63%, #e9e2d0d9 82%, transparent 90%)'}} />
 		</AbsoluteFill>
 	);
 };
@@ -214,11 +264,12 @@ const MapScene: React.FC<P<'map'>> = ({s, c}) => {
 const QuoteScene: React.FC<P<'quote'>> = ({s, c}) => {
 	const {pop} = useNow();
 	const u = useUnit();
+	const land = useLand();
 	const ink = PAPER[s.paper].ink;
 	const q = pop(0.1, 12, 160);
 	return (
 		<Frame tone={s.paper}>
-			<div style={{flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: u * 3, maxWidth: u * 80}}>
+			<div style={{flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: u * 3, maxWidth: u * (land ? 130 : 80)}}>
 				<div style={{fontFamily: F.serif, fontWeight: 900, fontSize: u * 30, lineHeight: 0.6, height: u * 13, color: c.accent, scale: q, opacity: q}}>“</div>
 				<Marked text={s.text} mark={s.mark} at={0.35} accent={c.accent} underline={s.paper === 'dark'} size={8.6} color={ink} italic lineHeight={1.16} />
 				<div style={{display: 'flex', alignItems: 'center', gap: u * 2, marginTop: u * 2}}>
@@ -233,19 +284,25 @@ const QuoteScene: React.FC<P<'quote'>> = ({s, c}) => {
 const EndScene: React.FC<P<'end'>> = ({s, c}) => {
 	const {t, pop} = useNow();
 	const u = useUnit();
+	const land = useLand();
 	const safe = useSafeArea();
 	const p = pop(0.15, 11, 120);
 	const tp = pop(0.7, 14, 150);
+	const al = land ? 'left' : 'center';
 	return (
 		<Frame>
-			<div style={{marginTop: u * 8, width: u * 44, height: u * 44, rotate: `${(1 - p) * -90 + Math.sin(t * 0.6) * 1.5}deg`, scale: p, filter: `drop-shadow(0 ${u * 1.4}px ${u * 2.4}px #0004)`}}>
-				{has(s.image) ? <Img src={staticFile(s.image)} style={{width: '100%', height: '100%', objectFit: 'contain'}} />
-					: <div style={{width: '100%', height: '100%', borderRadius: '50%', border: `${u * 0.5}px dashed #a59e8c`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: F.cond, fontSize: u * 3, color: '#7d7768'}}>Emblem</div>}
-			</div>
-			<div style={{marginTop: u * 6, fontFamily: F.display, fontSize: u * 15, lineHeight: 1, color: INK, opacity: tp, scale: interpolate(tp, [0, 1], [1.2, 1])}}>{s.title}</div>
-			{s.subtitle ? <div style={{marginTop: u * 1}}><Marked text={s.subtitle} at={1.1} accent={c.accent} size={4.4} italic weight={400} /></div> : null}
-			{s.line ? <div style={{marginTop: u * 5, maxWidth: u * 78}}><Marked text={s.line} mark={s.mark} at={rel(s, s.lineAt, 2.2)} accent={c.accent} size={6} /></div> : null}
-			{s.credits ? <div style={{position: 'absolute', left: 0, right: 0, top: safe.top * 0.96, textAlign: 'center', fontFamily: F.mono, fontSize: u * 2.05, color: '#5E5A4E',
+			<Split gap={4} media={(
+				<div style={{marginTop: land ? 0 : u * 5, width: u * (land ? 44 : 38), height: u * (land ? 44 : 38), rotate: `${(1 - p) * -90 + Math.sin(t * 0.6) * 1.5}deg`, scale: p, filter: `drop-shadow(0 ${u * 1.4}px ${u * 2.4}px #0004)`}}>
+					{has(s.image) ? <Img src={staticFile(s.image)} style={{width: '100%', height: '100%', objectFit: 'contain'}} />
+						: <div style={{width: '100%', height: '100%', borderRadius: '50%', border: `${u * 0.5}px dashed #a59e8c`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: F.cond, fontSize: u * 3, color: '#7d7768'}}>Emblem</div>}
+				</div>
+			)}>
+				<div style={{fontFamily: F.display, fontSize: u * 14, lineHeight: 1, color: INK, opacity: tp, scale: interpolate(tp, [0, 1], [1.2, 1]), transformOrigin: land ? 'left center' : 'center'}}>{s.title}</div>
+				{s.subtitle ? <div style={{marginTop: u * 1}}><Marked text={s.subtitle} at={1.1} accent={c.accent} size={4.2} italic weight={400} align={al} /></div> : null}
+				{s.line ? <div style={{marginTop: u * 3.5}}><Marked text={s.line} mark={s.mark} at={rel(s, s.lineAt, 2.2)} accent={c.accent} size={5.6} align={al} /></div> : null}
+				<EditCredit text={c.credit} from={1.4} color={INK} inline style={{marginTop: u * 3.2}} />
+			</Split>
+			{s.credits ? <div style={{position: 'absolute', left: 0, right: 0, top: safe.top * (land ? 0.5 : 0.96), textAlign: 'center', fontFamily: F.mono, fontSize: u * (land ? 1.8 : 2.05), color: '#5E5A4E',
 				opacity: interpolate(t, [1.6, 2.2], [0, 0.9], clamp), padding: `0 ${u * 8}px`}}>{s.credits}</div> : null}
 		</Frame>
 	);
@@ -296,12 +353,14 @@ export const DocStory: React.FC<DocStoryProps> = (p) => {
 				return (
 					<Sequence key={`${s.type}-${s.start}`} from={from} durationInFrames={Math.max(1, Math.round((len + 0.35) * fps))} name={`${s.type} @${s.start}s`}>
 						<AbsoluteFill style={{translate: `0 ${(1 - enter) * height * 0.06}px`, opacity: enter}}>
-							<Scene s={s} c={{accent: p.accent, stampColor: p.stampColor, lineColor: p.lineColor, len}} />
+							<Scene s={s} c={{accent: p.accent, stampColor: p.stampColor, lineColor: p.lineColor, len, credit: p.credit}} />
 						</AbsoluteFill>
 					</Sequence>
 				);
 			})}
-			<KaraokeCaptions words={p.captions} accent={p.accent} size={50} />
+			{p.captionStyle === 'karaoke' ? <KaraokeCaptions words={p.captions} accent={p.accent} size={50} />
+				: <DynamicCaptions words={p.captions} accent={p.accent} overrides={p.captionOverrides}
+					tone={(t) => { const cur = [...scenes].reverse().find((sc) => sc.start <= t); return cur?.type === 'quote' && cur.paper === 'dark' ? 'dark' : 'light'; }} />}
 			{has(p.narration) ? <Audio src={staticFile(p.narration)} /> : null}
 			{has(p.music) ? <Audio src={staticFile(p.music)} volume={(f) => p.musicVolume * interpolate(f, [0, fps, (p.duration - 2) * fps, p.duration * fps], [0, 1, 1, 0], clamp)} /> : null}
 			{p.sfx ? <SceneSfx scenes={scenes} ends={ends} /> : null}

@@ -2,6 +2,7 @@ import {AbsoluteFill, getStaticFiles, interpolate, spring, staticFile, useCurren
 import type {Brand} from '../theme/brand';
 import {FONT_FAMILY} from '../theme/fonts';
 import {useSafeArea, useUnit} from '../utils/layout';
+import {EditCredit} from './EditCredit';
 import {Burst, Kinetic, LightRays, Logo3D, Shapes3D, Shockwave, Sparkles, Text3D} from './fx';
 
 const has = (src: string) => src !== '' && getStaticFiles().some((f) => f.name === src);
@@ -15,8 +16,8 @@ export const END_LOGO_LANDS = 14;
  * Centred in the vertical safe area so the platform UI never covers it.
  */
 export const EndCard3D: React.FC<{
-	readonly brand: Brand; readonly title: string; readonly subtitle: string; readonly cta: string; readonly rays?: boolean;
-}> = ({brand, title, subtitle, cta, rays = true}) => {
+	readonly brand: Brand; readonly title: string; readonly subtitle: string; readonly cta: string; readonly rays?: boolean; readonly credit?: string;
+}> = ({brand, title, subtitle, cta, rays = true, credit}) => {
 	const f = useCurrentFrame();
 	const {fps} = useVideoConfig();
 	const u = useUnit();
@@ -57,6 +58,7 @@ export const EndCard3D: React.FC<{
 					</div>
 				) : null}
 			</AbsoluteFill>
+			<EditCredit text={credit} from={(L + 34) / fps} color={brand.text} />
 		</AbsoluteFill>
 	);
 };

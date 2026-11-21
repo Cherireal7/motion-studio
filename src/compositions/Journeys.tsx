@@ -1,4 +1,5 @@
 import {AbsoluteFill, type CalculateMetadataFunction, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
+import {EditCredit} from '../components/EditCredit';
 import {FollowCamera, RouteLine, boundsOf, spreadTimes, useRide} from '../components/FollowCamera';
 import {Music} from '../components/Music';
 import {graphRideSchema, imageTourSchema, pathStorySchema, type GraphRideProps, type ImageTourProps, type PathStoryProps} from '../schemas/Journeys';
@@ -13,7 +14,7 @@ export const calculateGraphRideMetadata = meta<GraphRideProps>();
 export const calculateImageTourMetadata = meta<ImageTourProps>();
 
 /** Steps or milestones along a curving line. Without x/y the stops zigzag downward on their own. */
-export const PathStory: React.FC<PathStoryProps> = ({title, duration, lineColor, tilt, zoom, overview, music, paper, items}) => {
+export const PathStory: React.FC<PathStoryProps> = ({title, duration, lineColor, tilt, zoom, overview, music, paper, items, credit}) => {
 	const frame = useCurrentFrame();
 	const {fps, width, height} = useVideoConfig();
 	const u = useUnit();
@@ -62,13 +63,14 @@ export const PathStory: React.FC<PathStoryProps> = ({title, duration, lineColor,
 				)}
 			</FollowCamera>
 			<RideTitle title={title} color={dark ? '#fff' : '#16171a'} until={Math.max(1.6, times[1] - 0.9)} />
+			<EditCredit text={credit} from={duration - 2.4} color={dark ? '#ffffff' : '#16171a'} />
 			<Music src={music} volume={0.6} />
 		</AbsoluteFill>
 	);
 };
 
 /** A chart line that draws itself while the camera rides its tip; the current value travels with it. */
-export const GraphRide: React.FC<GraphRideProps> = ({title, duration, lineColor, tilt, zoom, overview, music, values, labels, prefix, suffix, decimals}) => {
+export const GraphRide: React.FC<GraphRideProps> = ({title, duration, lineColor, tilt, zoom, overview, music, values, labels, prefix, suffix, decimals, credit}) => {
 	const frame = useCurrentFrame();
 	const {fps, width, height} = useVideoConfig();
 	const u = useUnit();
@@ -113,6 +115,7 @@ export const GraphRide: React.FC<GraphRideProps> = ({title, duration, lineColor,
 				)}
 			</FollowCamera>
 			<RideTitle title={title} />
+			<EditCredit text={credit} from={duration - 2.4} />
 			<Music src={music} volume={0.6} />
 		</AbsoluteFill>
 	);

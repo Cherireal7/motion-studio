@@ -20,6 +20,7 @@ export const brandSizzleSchema = z.object({
 	music: z.string().max(200),
 	bpm: z.number().min(60).max(180),
 	sfx: z.boolean(),
+	credit: z.string().max(40).optional().describe('Editor credit at the end. Default "Edit by Cheri"; empty string hides it'),
 });
 
 export type BrandSizzleProps = z.infer<typeof brandSizzleSchema>;

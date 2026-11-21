@@ -62,6 +62,7 @@ export const minimalStorySchema = z.object({
 	duration: z.number().min(3).max(600).describe('Total seconds'),
 	accent: zColor().describe('Line / ball / highlight colour (the style uses one blue)'),
 	sfx: z.boolean().describe('Quiet text ticks, graph swooshes and transition whooshes'),
+	credit: z.string().max(40).optional().describe('Editor credit at the end. Default "Edit by Cheri"; empty string hides it'),
 	scenes: z.array(scene).min(1).max(40),
 });
 

@@ -1,5 +1,6 @@
 import {zColor} from '@remotion/zod-types';
 import {z} from 'zod';
+import {CAPTION_ALIGNS, CAPTION_ENTRANCES, CAPTION_LOOKS} from '../utils/captionPlan';
 
 // Documentary short in an editorial collage style: paper, cut-out pictures with tape, date stamps,
 // highlighter marks, quote cards and camera-follow map rides, timed in seconds against a narration.
@@ -20,7 +21,10 @@ const documentScene = z.object({...base, type: z.literal('document'), image: img
 		.describe('Highlighter boxes on the document, as fractions of the image')});
 const mapScene = z.object({...base, type: z.literal('map'), map: img, mapWidth: z.number().min(100).max(20000), mapHeight: z.number().min(100).max(20000),
 	stops: z.array(z.object({x: z.number().min(0).max(1), y: z.number().min(0).max(1), label: z.string().max(30), date: z.string().max(30).optional(), at: at.optional()})).min(2).max(8),
-	dashed: z.boolean(), curve: z.number().min(0).max(0.5), zoom: z.number().min(1).max(6), tilt: z.number().min(0).max(65), overview: z.boolean()});
+	dashed: z.boolean(), curve: z.number().min(0).max(0.5), zoom: z.number().min(1).max(6), tilt: z.number().min(0).max(65), overview: z.boolean(),
+	follow: z.number().min(0).max(1).optional().describe('1 = camera glued to the route head, lower keeps more of the whole route in view (default 0.75)'),
+	places: z.array(z.object({x: z.number().min(0).max(1), y: z.number().min(0).max(1), label: z.string().max(24)})).max(24).optional().describe('Faint context towns drawn on the map'),
+	region: z.object({x: z.number().min(0).max(1), y: z.number().min(0).max(1), text: z.string().max(40)}).optional().describe('Large spaced label across the map')});
 const quoteScene = z.object({...base, type: z.literal('quote'), text: z.string().min(1).max(140), mark: z.string().max(40).optional(), attribution: z.string().max(70), paper: z.enum(['light', 'dark'])});
 const endScene = z.object({...base, type: z.literal('end'), image: img, title: z.string().max(40), subtitle: z.string().max(70), line: z.string().max(80), mark: z.string().max(40).optional(),
 	lineAt: at.optional(), credits: z.string().max(160)});
@@ -38,6 +42,10 @@ export const docStorySchema = z.object({
 	sfx: z.boolean(),
 	captions: z.array(z.object({text: z.string().min(1).max(40), start: at, end: at, cue: z.number().int().min(0)})).max(3000),
 	scenes: z.array(docSceneSchema).min(1).max(40),
+	captionStyle: z.enum(['dynamic', 'karaoke']).optional().describe('dynamic (default): size, look and entrance change per line'),
+	captionOverrides: z.record(z.string(), z.object({look: z.enum(CAPTION_LOOKS).optional(), entrance: z.enum(CAPTION_ENTRANCES).optional(), align: z.enum(CAPTION_ALIGNS).optional(), key: z.number().int().min(0).optional()})).optional()
+		.describe('Per caption line (key = line number from 0): force a look, entrance, alignment or key word'),
+	credit: z.string().max(40).optional().describe('Editor credit on the end card. Default "Edit by Cheri"; empty string hides it'),
 });
 
 export type DocStoryProps = z.infer<typeof docStorySchema>;

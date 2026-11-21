@@ -59,3 +59,10 @@ word times. Project media goes in `public/projects/<name>/` (git-ignored); the c
 rendered with `npm run make -- <path>/docstory.json`. Lessons from the first one: keep stamps off the pictures (solid background),
 leave the lower third free for the spoken-word captions, show map context (zoom about 2) and compute stop positions from
 coordinates, label later paintings as such, and say when a map uses modern borders.
+
+## Credit and captions
+- Every video ends with the editor credit: `EDIT_CREDIT` in `src/theme/credit.ts` ("Edit by Cheri"), drawn by `EditCredit`. Templates with an
+  ending take an optional `credit` prop (omit = default, `""` = hidden). New templates must do the same. Keep it small, inside the safe area.
+- Spoken-word captions: use `DynamicCaptions` (looks and entrances planned per line by `src/utils/captionPlan.ts`, deterministic, overridable
+  per line with `captionOverrides`). Do not go back to one size and one animation for every line. `KaraokeCaptions` stays for `captionStyle: "karaoke"`.
+- `DocStory` has 9x16 and 16x9: scenes use `Split` (stacked vs. side by side) and leave the caption band free (above the platform UI / lower third).

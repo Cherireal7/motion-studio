@@ -32,7 +32,7 @@ npm test                                      # typecheck + config validation te
 | `PathStory` | 9x16 | 3–120 s | Camera-follow: a line travels through steps or milestones (`items`: tag, label, detail; automatic zigzag or own x/y), cards appear as it arrives, pull-back at the end |
 | `GraphRide` | 9x16 | 3–120 s | Camera-follow: a chart line draws from `values` while the camera rides its tip and the current number travels with it |
 | `ImageTour` | 9x16 | 3–120 s | Camera-follow: glide between hotspots (`spots`) on any image with a glowing ring and label at each |
-| `DocStory` | 9x16 | 3–600 s | Documentary short in an editorial collage style, timed against a narration: scenes `title`, `photo`, `document` (highlighter marks), `map` (camera-follow route), `quote`, `end`; date stamps, handwritten notes, spoken-word captions, quiet SFX |
+| `DocStory` | 9x16, 16x9 | 3–600 s | Documentary short in an editorial collage style, timed against a narration: scenes `title`, `photo`, `document` (highlighter marks), `map` (camera-follow route), `quote`, `end`; date stamps, handwritten notes, quiet SFX, per-line dynamic captions (`captionOverrides` to force a look/entrance), editor credit on the end card (`credit`) |
 | `LowerThird` | 16x9, 9x16 | 6 s | **Transparent** name/role overlay (ProRes 4444) |
 | `TextOverlay` | 9x16 | 1.5–15 s | **Transparent** text overlay: pick a text type, a font style, a typeface and a motion (below) |
 | `MotionElement` | 9x16 | 1–6 s | **Transparent** generic animation: arrow/circle/underline draw-on, tap, swipe up, heart burst, follow button, checkmark, confetti, countdown, progress bar, REC, pin drop, notification |
