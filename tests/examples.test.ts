@@ -15,6 +15,7 @@ import {graphicSchema} from '../src/schemas/Graphic';
 import {motionElementSchema} from '../src/schemas/MotionElement';
 import {ILLUSTRATION_IDS, MINIMAL_SCENE_TYPES, minimalStorySchema} from '../src/schemas/MinimalStory';
 import {mapJourneySchema} from '../src/schemas/MapJourney';
+import {DOC_SCENE_TYPES, docStorySchema} from '../src/schemas/DocStory';
 import {graphRideSchema, imageTourSchema, pathStorySchema} from '../src/schemas/Journeys';
 import {routePoints} from '../src/utils/route';
 import {layoutLine, pickEmphasis} from '../src/utils/cinematic';
@@ -35,6 +36,7 @@ const SCHEMAS = {
 	VoxStory: voxStorySchema,
 	MinimalStory: minimalStorySchema,
 	MapJourney: mapJourneySchema,
+	DocStory: docStorySchema,
 	PathStory: pathStorySchema,
 	GraphRide: graphRideSchema,
 	ImageTour: imageTourSchema,
@@ -181,4 +183,12 @@ test('MapJourney: the route passes through every stop and bends between them', (
 	const straight = routePoints(stops, 0).pts;
 	assert.ok(straight.slice(0, stopIndex[1] / 2).every((p) => Math.abs(p.y) < 1), 'no bend when curve is 0');
 	assert.equal(mapJourneySchema.safeParse({stops: [{x: 2, y: 0, label: ''}]}).success, false);
+});
+
+test('DocStory: the demo uses every scene type and bad scenes are rejected', () => {
+	const cfg = JSON.parse(readFileSync(join('examples', 'doc-story-demo.json'), 'utf8'));
+	const used = new Set(cfg.props.scenes.map((s: {type: string}) => s.type));
+	for (const type of DOC_SCENE_TYPES) assert.ok(used.has(type), `demo is missing a ${type} scene`);
+	assert.equal(docStorySchema.safeParse({...cfg.props, scenes: [{type: 'map', start: 0, stops: []}]}).success, false);
+	assert.equal(docStorySchema.safeParse({...cfg.props, scenes: [{type: 'nope', start: 0}]}).success, false);
 });

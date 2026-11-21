@@ -18,6 +18,7 @@ const TEMPLATES = {
 	BrandSizzle: ['9x16'],
 	VoxStory: ['9x16'],
 	MinimalStory: ['9x16'],
+	DocStory: ['9x16'],
 	MapJourney: ['9x16'],
 	PathStory: ['9x16'],
 	GraphRide: ['9x16'],

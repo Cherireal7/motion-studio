@@ -11,3 +11,5 @@ public/brands/fida/
 public/videos/
 public/images/fida-*
 public/audio/fida-*
+# Per-project media copied in for a render (stays in the project folder, not in git)
+public/projects/

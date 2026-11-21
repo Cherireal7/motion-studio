@@ -52,3 +52,10 @@ point per frame: do not write another camera. Rules learned while building them:
 (sway/breathing are built in), look slightly ahead of the head, size labels with `cam.stand` and either
 `/ cam.z` (constant on screen) or `/ zoom` (shrinks in the pull-back; use this when there are many labels),
 flip labels near the right edge, and always check frames mid-ride and in the overview.
+
+## DocStory (documentary shorts)
+Scenes are absolute-timed (`start`, plus `stampAt` / `captionAt` / `noteAt` / stop `at`) so they can be driven from narration
+word times. Project media goes in `public/projects/<name>/` (git-ignored); the config lives in the video's project folder and is
+rendered with `npm run make -- <path>/docstory.json`. Lessons from the first one: keep stamps off the pictures (solid background),
+leave the lower third free for the spoken-word captions, show map context (zoom about 2) and compute stop positions from
+coordinates, label later paintings as such, and say when a map uses modern borders.

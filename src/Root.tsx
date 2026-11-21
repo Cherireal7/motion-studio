@@ -8,6 +8,7 @@ import {LogoReveal, logoRevealSchema} from './compositions/LogoReveal';
 import {LowerThird, lowerThirdSchema} from './compositions/LowerThird';
 import {ProductPromo, productPromoSchema} from './compositions/ProductPromo';
 import {Graphic, graphicSchema} from './compositions/Graphic';
+import {DocStory, calculateDocStoryMetadata, docStorySchema} from './compositions/DocStory';
 import {GraphRide, ImageTour, PathStory, calculateGraphRideMetadata, calculateImageTourMetadata, calculatePathStoryMetadata, graphRideSchema, imageTourSchema, pathStorySchema} from './compositions/Journeys';
 import {MapJourney, calculateMapJourneyMetadata, mapJourneySchema} from './compositions/MapJourney';
 import {MinimalStory, calculateMinimalMetadata, minimalStorySchema} from './compositions/MinimalStory';
@@ -262,6 +263,19 @@ export const RemotionRoot: React.FC = () => {
 					width={1080}
 					height={1920}
 					defaultProps={{title: 'Three things to notice', duration: 10, lineColor: '#FFB547', tilt: 30, zoom: 2.6, overview: true, music: '', image: '', imageWidth: 1600, imageHeight: 2000, labelColor: '#FFFFFF', spots: [{x: 0.3, y: 0.25, label: 'Start here'}, {x: 0.66, y: 0.5, label: 'Then this'}, {x: 0.38, y: 0.76, label: 'Finish'}]}}
+				/>
+			</Folder>
+			<Folder name="DocStory">
+				<Composition
+					id="DocStory-9x16"
+					component={DocStory}
+					schema={docStorySchema}
+					calculateMetadata={calculateDocStoryMetadata}
+					durationInFrames={780}
+					fps={30}
+					width={1080}
+					height={1920}
+					defaultProps={{narration: '', music: 'audio/ambient-76s.wav', musicVolume: 0.4, duration: 26, accent: '#F5D547', stampColor: '#B3261E', lineColor: '#B3261E', sfx: true, captions: [], scenes: [{type: 'title', start: 0, image: '', title: 'The Printer', subtitle: 'How one workshop changed a city', stamp: '1450 · Riverside'}, {type: 'map', start: 4, map: '', mapWidth: 1600, mapHeight: 1840, stops: [{x: 0.3, y: 0.7, label: 'Riverside', date: 'born 1420'}, {x: 0.55, y: 0.5, label: 'Hilltown', date: 'apprentice 1438'}, {x: 0.68, y: 0.3, label: 'Northgate', date: 'workshop 1450'}], dashed: false, curve: 0.22, zoom: 2.6, tilt: 42, overview: true}, {type: 'document', start: 11, image: '', imageAspect: 0.75, stamp: 'First edition', caption: 'Two hundred copies in a month', mark: 'Two hundred', marks: [{x: 0.1, y: 0.12, w: 0.6, h: 0.05}, {x: 0.1, y: 0.3, w: 0.45, h: 0.05}]}, {type: 'photo', start: 15, image: '', imageAspect: 1.3, stamp: 'Northgate · 1451', caption: 'The workshop that never slept', mark: 'never slept', note: 'painted later'}, {type: 'quote', start: 19, text: 'Ink is cheaper than silence.', mark: 'cheaper', attribution: 'Workshop ledger, 1452', paper: 'dark'}, {type: 'end', start: 22, image: '', title: '1420 – 1468', subtitle: 'Riverside to Northgate', line: 'Still read, centuries later.', mark: 'Still read', credits: 'Images: your sources here'}]}}
 				/>
 			</Folder>
 			<Folder name="MinimalStory">
