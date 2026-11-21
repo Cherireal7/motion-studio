@@ -394,7 +394,7 @@ export const isVisible = (p: Placed, cam: Pick<Pose, 'x' | 'y' | 'zoom'>, f: Siz
 	return Math.hypot(ex, ey) <= (Math.hypot(f.w, f.h) / 2 / cam.zoom) * 1.15 + margin * Math.max(f.w, f.h);
 };
 
-const BACKDROP: Record<DeskTile['type'], 'dark' | 'ink' | 'paper' | 'none'> = {photo: 'dark', quote: 'ink', wall: 'paper', cluster: 'paper', map: 'none', title: 'none', stats: 'none', end: 'none'};
+const BACKDROP: Record<DeskTile['type'], 'dark' | 'ink' | 'paper' | 'none'> = {photo: 'dark', quote: 'ink', wall: 'paper', cluster: 'paper', map: 'none', title: 'none', stats: 'none', words: 'none', end: 'none'};
 
 /**
  * What the spoken-word captions need behind them at second `t`: a dark scrim over photo tiles, a soft paper
@@ -436,6 +436,7 @@ export const deskCues = (placed: readonly Placed[]): DeskCue[] => {
 			if (it.stamp && it.vignette === 'translate') add(p.times[k] + 0.55 + 0.8 * Math.max(1, it.from?.length ?? 2), 'stamp', 0.22);
 		});
 		if (s.type === 'stats') s.items.forEach((it, k) => add(it.at ?? s.at + DESK_AT.stat + k * DESK_AT.statStep, 'stamp', 0.24));
+		if (s.type === 'words') s.items.forEach((it, k) => add(it.at ?? s.at + DESK_AT.stat + k * 0.6, k % 3 === 1 ? 'stamp' : 'highlight', 0.24));
 		if (s.type === 'quote' && s.mark) add(s.at + 0.35, 'highlight', 0.16);
 		if (s.type === 'end') add(s.at + 0.2, 'end', 0.24);
 		(s.stickers ?? []).forEach((st) => add(st.at ?? s.at + DESK_AT.sticker, 'pin', 0.12));

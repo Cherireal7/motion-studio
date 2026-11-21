@@ -9,7 +9,8 @@ const sec = z.number().min(0).max(900);
 const img = z.string().max(200).describe('Image in public/, e.g. "projects/<slug>/cat.jpg". Empty or a missing file = drawn placeholder');
 const frac = z.number().min(-0.3).max(1.3);
 
-export const DESK_TILE_TYPES = ['title', 'photo', 'wall', 'cluster', 'stats', 'quote', 'map', 'end'] as const;
+export const DESK_TILE_TYPES = ['title', 'photo', 'wall', 'cluster', 'stats', 'words', 'quote', 'map', 'end'] as const;
+export const DESK_PEEK_SIDES = ['bottom-left', 'bottom-right', 'left', 'right'] as const;
 export const DESK_TREATMENTS = ['plain', 'mono', 'duotone', 'grain'] as const;
 export const DESK_VIGNETTES = ['translate', 'read', 'sketch', 'code', 'think', 'none'] as const;
 export const DESK_FRAMES = ['browser', 'phone', 'print', 'card'] as const;
@@ -88,6 +89,10 @@ const clusterTile = z.object({...base, type: z.literal('cluster'), heading: z.st
 const statsTile = z.object({...base, type: z.literal('stats'), heading: z.string().max(60).optional(), mark: z.string().max(40).optional(),
 	items: z.array(z.object({value: z.string().min(1).max(12), label: z.string().max(40), at: sec.optional()})).min(1).max(6)});
 
+const wordsTile = z.object({...base, type: z.literal('words'), heading: z.string().max(60).optional(), mark: z.string().max(40).optional(),
+	items: z.array(z.object({text: z.string().min(1).max(16).describe('One or two big words'), note: z.string().max(48).optional().describe('Small handwritten line under it'), at: sec.optional()})).min(1).max(5)
+		.describe('Big words that slam onto the sheet one after another and fill it (highlighter, stamp box, underline in turn)')});
+
 const quoteTile = z.object({...base, type: z.literal('quote'), text: z.string().min(1).max(140), mark: z.string().max(40).optional(), attribution: z.string().max(70).optional()});
 
 const mapTile = z.object({...base, type: z.literal('map'), map: img, mapWidth: z.number().min(100).max(20000), mapHeight: z.number().min(100).max(20000),
@@ -102,7 +107,18 @@ const endTile = z.object({...base, type: z.literal('end'), heading: z.string().m
 	links: z.array(z.string().max(60)).max(4).optional(), picture: picture.optional(), ...note,
 	credits: z.string().max(220).optional().describe('Small picture-credit line')});
 
-export const deskTileSchema = z.discriminatedUnion('type', [titleTile, photoTile, wallTile, clusterTile, statsTile, quoteTile, mapTile, endTile]);
+export const deskTileSchema = z.discriminatedUnion('type', [titleTile, photoTile, wallTile, clusterTile, statsTile, wordsTile, quoteTile, mapTile, endTile]);
+
+const peek = z.object({
+	src: img.describe('Transparent cut-out PNG in public/'),
+	at: sec.describe('Second it leans in'), until: sec.describe('Second it ducks out again'),
+	side: z.enum(DESK_PEEK_SIDES).optional().describe('Edge it comes from (default bottom-right)'),
+	w: z.number().min(0.1).max(0.9).optional().describe('Width as a share of the frame width (default 0.4)'),
+	y: z.number().min(0).max(1).optional().describe('left / right: height of its centre as a share of the frame (default 0.5)'),
+	sink: z.number().min(0).max(0.8).optional().describe('Share of it that stays outside the frame while it is in (default 0.2): a bigger value shows only the head'),
+	rot: z.number().min(-45).max(45).optional(),
+	outline: z.boolean().optional().describe('White die-cut edge like a sticker (default true)'),
+});
 
 export const deskStorySchema = z.object({
 	narration: z.string().max(200).describe('Voice file in public/. Empty = none'),
@@ -120,6 +136,7 @@ export const deskStorySchema = z.object({
 	captionOverrides: z.record(z.string(), z.object({look: z.enum(CAPTION_LOOKS).optional(), entrance: z.enum(CAPTION_ENTRANCES).optional(), align: z.enum(CAPTION_ALIGNS).optional(), key: z.number().int().min(0).optional()})).optional()
 		.describe('Per caption line (key = line number from 0): force a look, entrance, alignment or key word'),
 	tiles: z.array(deskTileSchema).min(1).max(40).describe('Visited in order of `at`'),
+	peeks: z.array(peek).max(12).optional().describe('Cut-outs that lean in from an edge of the screen for a moment (screen space, under the captions): a running gag outside the desk'),
 	credit: z.string().max(40).optional().describe('Editor credit on the end tile. Default "Edit by Cheri"; empty string hides it'),
 });
 
@@ -128,5 +145,6 @@ export type DeskTile = z.infer<typeof deskTileSchema>;
 export type DeskTileOf<T extends DeskTile['type']> = Extract<DeskTile, {type: T}>;
 export type DeskPicture = z.infer<typeof picture>;
 export type DeskSticker = z.infer<typeof sticker>;
+export type DeskPeek = z.infer<typeof peek>;
 export type DeskWallItem = z.infer<typeof wallItem>;
 export type DeskClusterItem = z.infer<typeof clusterItem>;

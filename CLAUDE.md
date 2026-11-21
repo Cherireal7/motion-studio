@@ -98,6 +98,11 @@ never cuts. Field reference: README "DeskStory tiles". Where things live: geomet
   edge or an empty frame would show. The demo must stay fictional and use placeholders (a test enforces it).
 - Timing from a narration: tile `at` = when the camera has arrived, so set it on the word that names the thing; wall items about
   0.7 to 1.5 s apart; cluster panels need at least 1.2 s each.
+- Lessons from the first real cut (2026-11-21): a small quote on a dark sheet left half the frame empty, so short lists of values
+  go on a `words` tile (one item per spoken word); a landscape map must be tall enough to cover a 9:16 frame at the chosen `zoom`
+  (about 4 for a 1.6:1 map); put the first stat on the tile's arrival so the sheet is never bare; move a face up or down in its
+  plate until the caption band (63 to 80 % of the height) falls on the nose or chin, never the eyes; `peeks` fill the strip under
+  the captions with something alive.
 
 ## Personal and story pieces: use DocStory, not glossy 3D
 The user rejected the dark/neon IntroReel look for his own intro ("don't do generic 3d, follow VOX style"). For first-person

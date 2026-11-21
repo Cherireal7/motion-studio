@@ -1,12 +1,13 @@
 import {Audio} from '@remotion/media';
 import {useMemo} from 'react';
-import {AbsoluteFill, type CalculateMetadataFunction, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import type {CSSProperties} from 'react';
+import {AbsoluteFill, type CalculateMetadataFunction, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {DynamicCaptions} from '../components/DynamicCaptions';
 import {DeskSurface} from '../components/desk/dressing';
 import {DeskFilters, DeskProvider, P3D, type Desk} from '../components/desk/kit';
 import {DeskTileView} from '../components/desk/tiles';
 import {has} from '../components/minimal/textures';
-import {deskStorySchema, type DeskStoryProps} from '../schemas/DeskStory';
+import {deskStorySchema, type DeskPeek, type DeskStoryProps} from '../schemas/DeskStory';
 import {sfxPicker} from '../theme/sfx';
 import type {CaptionOverride} from '../utils/captionPlan';
 import {cameraAt, captionBackdrop, deskCues, deskDressing, isVisible, layoutDesk, type Doodle, type Placed} from '../utils/desk';
@@ -68,9 +69,40 @@ const CaptionBackdrop: React.FC<{readonly placed: readonly Placed[]}> = ({placed
 	);
 };
 
-const Sound: React.FC<{readonly placed: readonly Placed[]; readonly gain: number}> = ({placed, gain}) => {
+/**
+ * Cut-outs that lean in from an edge of the screen for a moment and duck out again. They live outside the
+ * desk (screen space, under the captions), so they read as someone watching the film with you: a running gag.
+ */
+const Peeks: React.FC<{readonly peeks: readonly DeskPeek[]}> = ({peeks}) => {
+	const frame = useCurrentFrame();
+	const {fps, width: W, height: H} = useVideoConfig();
+	const t = frame / fps, u = Math.min(W, H) / 100;
+	return (
+		<AbsoluteFill style={{pointerEvents: 'none'}}>
+			{peeks.map((pk, k) => {
+				if (!has(pk.src) || t < pk.at - 0.05 || t > pk.until + 0.7) return null;
+				const comeIn = spring({frame: frame - Math.round(pk.at * fps), fps, config: {damping: 11, stiffness: 150}});
+				const goOut = spring({frame: frame - Math.round(pk.until * fps), fps, config: {damping: 200, stiffness: 170}});
+				const show = comeIn * (1 - goOut);
+				if (show <= 0.001) return null;
+				const side = pk.side ?? 'bottom-right', w = (pk.w ?? 0.4) * W, sink = (pk.sink ?? 0.2) * 100;
+				const wiggle = Math.sin(t * 2.1 + k * 1.7) * 2.2, e = u * 0.4;
+				const edge = pk.outline === false ? '' : `drop-shadow(${e}px 0 0 #fff) drop-shadow(${-e}px 0 0 #fff) drop-shadow(0 ${e}px 0 #fff) drop-shadow(0 ${-e}px 0 #fff) `;
+				// hidden = pushed right past its edge; in = all of it inside the frame except the part that stays sunk
+				const away = (1 - show) * (104 - sink) + sink;
+				const place: CSSProperties = side === 'left' ? {left: 0, top: (pk.y ?? 0.5) * H, translate: `${-away}% -50%`, transformOrigin: '0% 50%'}
+					: side === 'right' ? {right: 0, top: (pk.y ?? 0.5) * H, translate: `${away}% -50%`, transformOrigin: '100% 50%'}
+						: {bottom: 0, ...(side === 'bottom-left' ? {left: W * 0.03} : {right: W * 0.03}), translate: `0 ${away}%`, transformOrigin: '50% 100%'};
+				return <Img key={k} src={staticFile(pk.src)} style={{position: 'absolute', width: w, ...place, rotate: `${(pk.rot ?? 0) + wiggle}deg`, filter: `${edge}drop-shadow(0 ${u * 0.9}px ${u * 1.6}px #0007)`}} />;
+			})}
+		</AbsoluteFill>
+	);
+};
+
+const Sound: React.FC<{readonly placed: readonly Placed[]; readonly peeks: readonly DeskPeek[]; readonly gain: number}> = ({placed, peeks, gain}) => {
 	const pick = sfxPicker();
-	return <>{deskCues(placed).map((c, k) => <FxRaw key={k} at={c.at} name={pick(c.role)} volume={c.volume * gain} />)}</>;
+	const cues = [...deskCues(placed), ...peeks.map((pk) => ({at: pk.at, role: 'pin' as const, volume: 0.14}))].sort((a, b) => a.at - b.at);
+	return <>{cues.map((c, k) => <FxRaw key={k} at={c.at} name={pick(c.role)} volume={c.volume * gain} />)}</>;
 };
 
 /**
@@ -106,10 +138,11 @@ export const DeskStory: React.FC<DeskStoryProps> = (p) => {
 			</DeskProvider>
 			<AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 46%, transparent 58%, #00000026 100%)', pointerEvents: 'none'}} />
 			{p.captions.length > 0 ? <CaptionBackdrop placed={placed} /> : null}
+			{p.peeks?.length ? <Peeks peeks={p.peeks} /> : null}
 			<DynamicCaptions words={p.captions} accent={p.accent} overrides={overrides} tone={(t) => captionBackdrop(placed, t).tone} />
 			{has(p.narration) ? <Audio src={staticFile(p.narration)} /> : null}
 			{has(p.music) ? <Audio src={staticFile(p.music as string)} volume={(fr) => musicVolume * interpolate(fr, [0, fps, (p.duration - 2) * fps, p.duration * fps], [0, 1, 1, 0], clamp)} /> : null}
-			{p.sfx ? <Sound placed={placed} gain={p.sfxVolume ?? 1} /> : null}
+			{p.sfx ? <Sound placed={placed} peeks={p.peeks ?? []} gain={p.sfxVolume ?? 1} /> : null}
 		</AbsoluteFill>
 	);
 };

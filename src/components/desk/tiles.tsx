@@ -189,8 +189,8 @@ const WallItem: React.FC<{readonly item: DeskWallItem; readonly box: Box; readon
 				{item.frame === 'card' ? null : <div style={tagStyle}><Tag title={item.title} sub={item.sub} maxW={beside ? tagW : Math.max(box.w * 0.92, u * 30)} size={beside ? 7 : 6} rot={k % 2 === 0 ? -1.6 : 1.4} align={tag === 'left' ? 'right' : 'left'} /></div>}
 			</Depth>
 			{item.stamp ? (
-				<Depth z={70} style={{left: box.x + box.w / 2 - u * 15, top: box.y - box.h / 2 - u * 2.6}}>
-					<Stamp text={item.stamp} at={landAt + 0.3} color={stamp} rotate={k % 2 === 0 ? 6 : -6} size={3.5} />
+				<Depth z={70} style={{left: box.x + box.w / 2 + u * 2, top: box.y - box.h / 2 - u * 2.6, width: 0, height: 0}}>
+					<div style={{position: 'absolute', right: 0, top: 0}}><Stamp text={item.stamp} at={landAt + 0.3} color={stamp} rotate={k % 2 === 0 ? 6 : -6} size={3.5} /></div>
 				</Depth>
 			) : null}
 		</>
@@ -334,6 +334,63 @@ const StatsTile: React.FC<TP<'stats'>> = ({tile, p}) => {
 	);
 };
 
+/**
+ * A few big words that slam onto the sheet one after another and fill it. Every word is as wide as the sheet
+ * allows (short words are capped so they do not eat the whole height), and they take turns: highlighter,
+ * stamp box, underline. A small handwritten line can sit under each.
+ */
+const WordsTile: React.FC<TP<'words'>> = ({tile, p}) => {
+	const {W, H, u, land, accent, stamp} = useDesk();
+	const {t, pop} = useClock();
+	const top = H * (tile.heading ? (land ? 0.215 : 0.19) : land ? 0.1 : 0.105), bottom = H * (land ? 0.765 : 0.622);
+	const x0 = W * (land ? 0.09 : 0.07), gw = W * (land ? 0.82 : 0.86), avail = bottom - top, gap = u * 1.6;
+	const wordW = land ? gw * 0.56 : gw;
+	const noteOf = (fs: number) => Math.min(u * 6.2, Math.max(u * 4.4, fs * 0.25));
+	const boxed = (k: number) => k % 3 === 1;
+	// pass 1: as wide as the sheet, capped; pass 2: shrink everything together until the stack fits the height
+	const raw = tile.items.map((it, k) => Math.min(u * 32, (wordW * (boxed(k) ? 0.88 : 0.97)) / Math.max(1.2, emsOf(it.text.toUpperCase()))));
+	// a short word leaves room beside it: its note goes there (in a tall frame) instead of underneath
+	const beside = tile.items.map((it, k) => land || (Boolean(it.note) && emsOf(it.text.toUpperCase()) * raw[k] < gw * 0.6));
+	const rowH = (fs: number, k: number) => fs * (boxed(k) ? 1.06 : 0.92) + (!beside[k] && tile.items[k].note ? noteOf(fs) * 1.2 : 0) + gap;
+	const total = raw.reduce((sum, fs, k) => sum + rowH(fs, k), 0);
+	const shrink = Math.min(1, avail / total);
+	const sizes = raw.map((fs) => fs * shrink);
+	const slack = (avail - sizes.reduce((sum, fs, k) => sum + rowH(fs, k), 0)) / Math.max(1, tile.items.length);
+	let y = top;
+	return (
+		<View p={p}>
+			{tile.heading ? (
+				<Depth z={30} style={{left: x0, top: H * (land ? 0.095 : 0.112), width: gw}}>
+					<Marked text={tile.heading} mark={tile.mark} at={tile.at - 1.1} accent={accent} size={land ? 6.2 : 6.6} align="left" />
+				</Depth>
+			) : null}
+			{tile.items.map((it, k) => {
+				const fs = sizes[k], h = rowH(fs, k) + slack, rowTop = y;
+				y += h;
+				const at = it.at ?? tile.at + DESK_AT.stat + k * 0.6;
+				const sp = pop(at, 11, 200), np = pop(at + 0.22, 200, 150);
+				if (sp <= 0.001) return null;
+				const kind = k % 3, right = !land && k % 2 === 1;
+				const sweep = interpolate(t, [at + 0.04, at + 0.4], [0, 1], ease);
+				const side = beside[k];
+				const note = it.note ? <div style={{fontFamily: F.hand, fontWeight: 700, fontSize: side ? u * (land ? 5.4 : 6) : noteOf(fs), lineHeight: 1.04, color: '#3d3a31', opacity: np, translate: `0 ${(1 - np) * u}px`, rotate: '-1.5deg', margin: `0 ${u * 1.2}px`, whiteSpace: side ? 'normal' : 'nowrap', textWrap: 'balance', maxWidth: land ? gw * 0.36 : gw}}>{it.note}</div> : null;
+				return (
+					<Depth key={k} z={40 + k * 8} style={{left: x0, top: rowTop, width: gw, height: h, display: 'flex', flexDirection: side ? (right ? 'row-reverse' : 'row') : 'column', justifyContent: side ? 'flex-start' : 'center', alignItems: side ? 'center' : right ? 'flex-end' : 'flex-start', gap: side ? u * (land ? 4 : 3) : u * 0.5}}>
+						<div style={{position: 'relative', flexShrink: 0, fontFamily: F.display, fontSize: fs, lineHeight: 0.92, letterSpacing: '0.01em', whiteSpace: 'nowrap', textTransform: 'uppercase', color: kind === 1 ? stamp : INK,
+							rotate: `${right ? 1.5 : -1.7}deg`, scale: interpolate(sp, [0, 1], [1.7, 1]), opacity: Math.min(1, sp * 1.8), transformOrigin: right ? 'right center' : 'left center',
+							...(kind === 1 ? {border: `${Math.max(u * 0.6, fs * 0.045)}px solid ${stamp}`, borderRadius: fs * 0.08, padding: `${fs * 0.07}px ${fs * 0.13}px 0`, background: '#f6f1e4', boxShadow: `0 ${u * 0.5}px ${u * 1.4}px #0003`} : {})}}>
+							{kind === 0 ? <div style={{position: 'absolute', left: '-2.5%', top: '13%', width: `${105 * sweep}%`, height: '68%', background: accent, rotate: '-0.8deg', borderRadius: fs * 0.04}} /> : null}
+							<span style={{position: 'relative'}}>{it.text}</span>
+							{kind === 2 ? <div style={{position: 'absolute', left: 0, bottom: -fs * 0.05, width: `${100 * sweep}%`, height: Math.max(u * 0.9, fs * 0.07), background: stamp, borderRadius: u, rotate: '-0.6deg'}} /> : null}
+						</div>
+						{note}
+					</Depth>
+				);
+			})}
+		</View>
+	);
+};
+
 const QuoteTile: React.FC<TP<'quote'>> = ({tile, p}) => {
 	const {W, H, u, land, accent} = useDesk();
 	const {pop} = useClock();
@@ -378,8 +435,8 @@ const EndTile: React.FC<TP<'end'> & {readonly credit?: string}> = ({tile, p, cre
 	const {t, pop} = useClock();
 	const at = tile.at;
 	const pic = tile.picture;
-	const box = !pic ? null : land ? {x: W * 0.08, y: H * 0.15, w: W * 0.33, h: H * 0.56} : {x: W * 0.24, y: H * 0.115, w: W * 0.52, h: H * 0.2};
-	const col = land ? {x: pic ? W * 0.47 : W * 0.12, w: pic ? W * 0.46 : W * 0.76, y: H * 0.1, h: H * 0.65} : {x: W * 0.08, w: W * 0.84, y: pic ? H * 0.335 : H * 0.14, h: pic ? H * 0.28 : H * 0.46};
+	const box = !pic ? null : land ? {x: W * 0.08, y: H * 0.15, w: W * 0.33, h: H * 0.56} : {x: W * 0.15, y: H * 0.095, w: W * 0.7, h: H * 0.22};
+	const col = land ? {x: pic ? W * 0.47 : W * 0.12, w: pic ? W * 0.46 : W * 0.76, y: H * 0.1, h: H * 0.65} : {x: W * 0.07, w: W * 0.86, y: pic ? H * 0.335 : H * 0.14, h: pic ? H * 0.4 : H * 0.46};
 	const hp = pop(at - 0.05, 14, 150);
 	const lineAt = tile.lineAt ?? at + DESK_AT.line;
 	const align = land ? 'left' : 'center';
@@ -390,19 +447,19 @@ const EndTile: React.FC<TP<'end'> & {readonly credit?: string}> = ({tile, p, cre
 					<Cutout src={pic?.src ?? ''} w={box.w} h={box.h} rotate={3} at={at - 0.5} focus={pic?.focus} label="Picture" treatment={pic?.treatment} tint={stamp} />
 				</Depth>
 			) : null}
-			<Depth z={40} style={{left: col.x, top: col.y, width: col.w, height: col.h, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: land ? 'flex-start' : 'center'}}>
-				<div style={{fontFamily: F.display, fontSize: fitSize(tile.heading, col.w, u * (land ? 15 : 14.5)), lineHeight: 1, color: INK, whiteSpace: 'nowrap', opacity: Math.min(1, hp * 1.5), scale: interpolate(hp, [0, 1], [1.2, 1]), transformOrigin: land ? 'left center' : 'center'}}>{tile.heading}</div>
-				{tile.sub ? <div style={{marginTop: u * 0.9}}><Marked text={tile.sub} at={at + 0.35} accent={accent} size={4.2} italic weight={400} align={align} /></div> : null}
-				{tile.line ? <div style={{marginTop: u * 2.8}}><Marked text={tile.line} mark={tile.mark} at={lineAt} accent={accent} size={5.4} align={align} /></div> : null}
+			<Depth z={40} style={{left: col.x, top: col.y, width: col.w, height: col.h, display: 'flex', flexDirection: 'column', justifyContent: pic && !land ? 'flex-start' : 'center', alignItems: land ? 'flex-start' : 'center'}}>
+				<div style={{fontFamily: F.display, fontSize: fitSize(tile.heading, col.w, u * (land ? 17 : pic ? 18 : 26)), lineHeight: 1, color: INK, whiteSpace: 'nowrap', opacity: Math.min(1, hp * 1.5), scale: interpolate(hp, [0, 1], [1.2, 1]), transformOrigin: land ? 'left center' : 'center'}}>{tile.heading}</div>
+				{tile.sub ? <div style={{marginTop: u * 0.9}}><Marked text={tile.sub} at={at + 0.35} accent={accent} size={land ? 4.4 : 5} italic weight={400} align={align} /></div> : null}
+				{tile.line ? <div style={{marginTop: u * 2.8}}><Marked text={tile.line} mark={tile.mark} at={lineAt} accent={accent} size={land ? 5.6 : 6.4} align={align} /></div> : null}
 				{(tile.links ?? []).length ? (
 					<div style={{display: 'flex', flexDirection: 'column', gap: u * 1.1, marginTop: u * 2.8, alignItems: land ? 'flex-start' : 'center'}}>
 						{(tile.links ?? []).map((link, i) => {
 							const lp = pop(lineAt + 0.45 + i * 0.25, 200, 150);
-							return <div key={link} style={{fontFamily: F.mono, fontWeight: 700, fontSize: Math.min(u * 3.6, col.w / (Math.max(18, link.length) * 0.62)), color: INK, whiteSpace: 'nowrap', borderBottom: `${u * 0.35}px solid ${accent}`, paddingBottom: u * 0.3, opacity: lp, translate: `0 ${(1 - lp) * u * 1.5}px`}}>{link}</div>;
+							return <div key={link} style={{fontFamily: F.mono, fontWeight: 700, fontSize: Math.min(u * (land ? 3.6 : 4.3), col.w / (Math.max(18, link.length) * 0.62)), color: INK, whiteSpace: 'nowrap', borderBottom: `${u * 0.35}px solid ${accent}`, paddingBottom: u * 0.3, opacity: lp, translate: `0 ${(1 - lp) * u * 1.5}px`}}>{link}</div>;
 						})}
 					</div>
 				) : null}
-				<EditCredit text={credit} from={at + 1.1} color={INK} inline style={{marginTop: u * 2.6}} />
+				<EditCredit text={credit} from={at + 1.1} color={INK} inline style={{marginTop: u * 2.6, fontSize: u * (land ? 2.6 : 3.2)}} />
 				{tile.credits ? <div style={{marginTop: u * 1.3, maxWidth: col.w, fontFamily: F.mono, fontSize: u * (land ? 1.7 : 1.85), lineHeight: 1.25, color: '#5E5A4E', textAlign: align, textWrap: 'balance', opacity: interpolate(t, [at + 1.3, at + 1.9], [0, 0.9], clamp)}}>{tile.credits}</div> : null}
 			</Depth>
 			{tile.note ? (
@@ -418,7 +475,7 @@ const EndTile: React.FC<TP<'end'> & {readonly credit?: string}> = ({tile, p, cre
 // the tile on the desk
 // ---------------------------------------------------------------------------------------------------
 
-const PAPER: Record<DeskTile['type'], Pattern> = {title: 'plain', photo: 'plain', wall: 'grid', cluster: 'dots', stats: 'ruled', quote: 'plain', map: 'plain', end: 'plain'};
+const PAPER: Record<DeskTile['type'], Pattern> = {title: 'plain', photo: 'plain', wall: 'grid', cluster: 'dots', stats: 'ruled', words: 'grid', quote: 'plain', map: 'plain', end: 'plain'};
 
 /** A paperclip over the top edge of a sheet. */
 const Clip: React.FC<{readonly x: number}> = ({x}) => {
@@ -476,12 +533,13 @@ export const DeskTileView: React.FC<{readonly p: Placed; readonly credit?: strin
 					{p.i % 2 === 0 ? <Clip x={p.w * 0.14} /> : <Tape w={13} rot={-38} style={{left: -u * 4.4, top: u * 1.2}} />}
 				</Depth>
 			)}
-			{tile.type === 'title' || tile.type === 'stats' || tile.type === 'end' || tile.type === 'quote' ? <SheetDecor p={p} dark={tile.type === 'quote'} /> : null}
+			{tile.type === 'title' || tile.type === 'stats' || tile.type === 'words' || tile.type === 'end' || tile.type === 'quote' ? <SheetDecor p={p} dark={tile.type === 'quote'} /> : null}
 			{tile.type === 'title' ? <TitleTile tile={tile} p={p} />
 				: tile.type === 'photo' ? <PhotoTile tile={tile} p={p} />
 					: tile.type === 'wall' ? <WallTile tile={tile} p={p} />
 						: tile.type === 'cluster' ? <ClusterTile tile={tile} p={p} />
 							: tile.type === 'stats' ? <StatsTile tile={tile} p={p} />
+								: tile.type === 'words' ? <WordsTile tile={tile} p={p} />
 								: tile.type === 'quote' ? <QuoteTile tile={tile} p={p} />
 									: tile.type === 'map' ? <MapTile tile={tile} p={p} />
 										: <EndTile tile={tile} p={p} credit={credit} />}

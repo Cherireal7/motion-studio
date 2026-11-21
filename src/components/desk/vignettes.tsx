@@ -111,7 +111,7 @@ export const VRead: React.FC<VignetteProps> = ({w, h, s, item}) => {
 				);
 			})}
 			{item.picture ? (
-				<div style={{position: 'absolute', left: w * 0.5, top: h * 0.05, width: w * 0.4, height: h * 0.66, background: CARD, padding: u * 0.9, boxSizing: 'border-box', rotate: `${4 + (1 - settle) * 3}deg`, scale: interpolate(settle, [0, 1], [0.94, 1]), boxShadow: `0 ${u}px ${u * 3}px #0005`}}>
+				<div style={{position: 'absolute', left: w * 0.34, top: h * 0.04, width: w * 0.62, height: h * 0.64, background: CARD, padding: u * 0.9, boxSizing: 'border-box', rotate: `${4 + (1 - settle) * 3}deg`, scale: interpolate(settle, [0, 1], [0.94, 1]), boxShadow: `0 ${u}px ${u * 3}px #0005`}}>
 					<div style={{position: 'relative', width: '100%', height: '100%', overflow: 'hidden'}}><Pic src={item.picture} focus={item.focus} label="Cover" /></div>
 					<Tape w={8} rot={-5} style={{left: '30%', top: -u * 1.4}} />
 				</div>
@@ -129,7 +129,7 @@ export const VRead: React.FC<VignetteProps> = ({w, h, s, item}) => {
 					</g>
 				)}
 				{/* ribbon bookmark */}
-				<path d={item.picture ? `M${w * 0.78} ${h * 0.04} q${u * 1.5 + sway} ${h * 0.4} ${-u + sway * 2} ${h * 0.78} l${u * 1.6} ${-u * 1.6} l${u * 1.6} ${u * 1.8} q${u * 2} ${-h * 0.4} ${-u * 0.4 - sway} ${-h * 0.78} Z`
+				<path d={item.picture ? `M${w * 0.86} ${h * 0.03} q${u * 1.5 + sway} ${h * 0.4} ${-u + sway * 2} ${h * 0.78} l${u * 1.6} ${-u * 1.6} l${u * 1.6} ${u * 1.8} q${u * 2} ${-h * 0.4} ${-u * 0.4 - sway} ${-h * 0.78} Z`
 					: `M${bx - u * 0.6} ${by + ph * 0.3} q${sway} ${ph * 0.28} ${-u * 2 + sway * 2} ${ph * 0.5} l${u * 1.4} ${-u * 1.2} l${u * 1.6} ${u * 1.6} q${u * 1.6} ${-ph * 0.26} ${u * 1.4 - sway} ${-ph * 0.5} Z`}
 					fill={stamp} />
 			</svg>
