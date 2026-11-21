@@ -1,0 +1,69 @@
+import {zColor} from '@remotion/zod-types';
+import {z} from 'zod';
+import {TEXT_MOTIONS, TEXT_STYLE_IDS} from '../theme/textStyles';
+import {TYPEFACE_IDS} from '../theme/typefaces';
+
+// The edit document (edit.json): one neutral timeline that the Tibeb editor, the assistant and the
+// renderer all read and write. Times are seconds. Tracks are listed top layer first.
+const base = {
+	id: z.string().min(1).max(40),
+	start: z.number().min(0).max(3600).describe('When the clip begins on the timeline'),
+	length: z.number().min(0.1).max(3600).describe('How long it stays'),
+};
+const src = z.string().min(1).max(300).describe('File in public/ (project files: projects/<slug>/…) or a full URL');
+
+export const mediaClipSchema = z.object({
+	...base,
+	kind: z.enum(['video', 'image']),
+	src,
+	in: z.number().min(0).max(36000).describe('Seconds skipped at the start of the source (videos)'),
+	volume: z.number().min(0).max(2).describe('Sound of a video clip: 0 = muted, 1 = as recorded'),
+	fit: z.enum(['cover', 'contain']),
+	scale: z.number().min(0.1).max(8),
+	x: z.number().min(-100).max(100).describe('Shift right, in % of the frame'),
+	y: z.number().min(-100).max(100).describe('Shift down, in % of the frame'),
+	opacity: z.number().min(0).max(1),
+	zoom: z.number().min(-0.5).max(0.5).describe('Slow push in (+) or pull out (-) over the clip'),
+});
+export const textClipSchema = z.object({
+	...base,
+	kind: z.literal('text'),
+	text: z.string().min(1).max(200),
+	style: z.enum(TEXT_STYLE_IDS),
+	typeface: z.enum(TYPEFACE_IDS).optional(),
+	motion: z.enum(TEXT_MOTIONS),
+	size: z.number().min(1).max(30).describe('Text size in % of the shorter side'),
+	color: zColor(),
+	accent: zColor(),
+	x: z.number().min(0).max(100).describe('Centre of the text, % from the left'),
+	y: z.number().min(0).max(100).describe('Centre of the text, % from the top'),
+	align: z.enum(['left', 'center', 'right']),
+});
+export const audioClipSchema = z.object({
+	...base,
+	kind: z.literal('audio'),
+	src,
+	in: z.number().min(0).max(36000),
+	volume: z.number().min(0).max(2),
+	fadeIn: z.number().min(0).max(20),
+	fadeOut: z.number().min(0).max(20),
+});
+export const clipSchema = z.discriminatedUnion('kind', [mediaClipSchema, textClipSchema, audioClipSchema]);
+export const trackSchema = z.object({
+	id: z.string().min(1).max(40),
+	name: z.string().max(40),
+	kind: z.enum(['video', 'text', 'audio']),
+	muted: z.boolean().optional(),
+	clips: z.array(clipSchema).max(400),
+});
+export const timelineSchema = z.object({
+	version: z.literal(1),
+	duration: z.number().min(1).max(3600),
+	background: zColor(),
+	credit: z.string().max(40).optional().describe('Editor credit at the end. Default "Edit by Cheri"; empty string hides it'),
+	tracks: z.array(trackSchema).min(1).max(24),
+});
+
+export type TimelineProps = z.infer<typeof timelineSchema>;
+export type TimelineClip = z.infer<typeof clipSchema>;
+export type TimelineTrack = z.infer<typeof trackSchema>;

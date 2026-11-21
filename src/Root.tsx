@@ -12,6 +12,7 @@ import {DocStory, calculateDocStoryMetadata, docStorySchema} from './composition
 import {GraphRide, ImageTour, PathStory, calculateGraphRideMetadata, calculateImageTourMetadata, calculatePathStoryMetadata, graphRideSchema, imageTourSchema, pathStorySchema} from './compositions/Journeys';
 import {MapJourney, calculateMapJourneyMetadata, mapJourneySchema} from './compositions/MapJourney';
 import {MinimalStory, calculateMinimalMetadata, minimalStorySchema} from './compositions/MinimalStory';
+import {Timeline, calculateTimelineMetadata, timelineSchema} from './compositions/Timeline';
 import {MotionElement, calculateMotionElementMetadata, motionElementSchema} from './compositions/MotionElement';
 import {SmokeTest} from './compositions/SmokeTest';
 import {Specimen} from './compositions/Specimen';
@@ -287,6 +288,30 @@ export const RemotionRoot: React.FC = () => {
 					width={1920}
 					height={1080}
 					defaultProps={{narration: '', music: 'audio/ambient-76s.wav', musicVolume: 0.4, duration: 26, accent: '#F5D547', stampColor: '#B3261E', lineColor: '#B3261E', sfx: true, captions: [], scenes: [{type: 'title', start: 0, image: '', title: 'The Printer', subtitle: 'How one workshop changed a city', stamp: '1450 · Riverside'}, {type: 'map', start: 4, map: '', mapWidth: 1600, mapHeight: 1840, stops: [{x: 0.3, y: 0.7, label: 'Riverside', date: 'born 1420'}, {x: 0.55, y: 0.5, label: 'Hilltown', date: 'apprentice 1438'}, {x: 0.68, y: 0.3, label: 'Northgate', date: 'workshop 1450'}], dashed: false, curve: 0.22, zoom: 2.6, tilt: 42, overview: true}, {type: 'document', start: 11, image: '', imageAspect: 0.75, stamp: 'First edition', caption: 'Two hundred copies in a month', mark: 'Two hundred', marks: [{x: 0.1, y: 0.12, w: 0.6, h: 0.05}, {x: 0.1, y: 0.3, w: 0.45, h: 0.05}]}, {type: 'photo', start: 15, image: '', imageAspect: 1.3, stamp: 'Northgate · 1451', caption: 'The workshop that never slept', mark: 'never slept', note: 'painted later'}, {type: 'quote', start: 19, text: 'Ink is cheaper than silence.', mark: 'cheaper', attribution: 'Workshop ledger, 1452', paper: 'dark'}, {type: 'end', start: 22, image: '', title: '1420 – 1468', subtitle: 'Riverside to Northgate', line: 'Still read, centuries later.', mark: 'Still read', credits: 'Images: your sources here'}]}}
+				/>
+			</Folder>
+			<Folder name="Timeline">
+				<Composition
+					id="Timeline-9x16"
+					component={Timeline}
+					schema={timelineSchema}
+					calculateMetadata={calculateTimelineMetadata}
+					durationInFrames={240}
+					fps={30}
+					width={1080}
+					height={1920}
+					defaultProps={{version: 1, duration: 8, background: '#101014', tracks: [{id: 'text', name: 'Text', kind: 'text', clips: [{id: 't1', start: 0.4, length: 3, kind: 'text', text: 'A timeline you can edit', style: 'headline', motion: 'slam', size: 9, color: '#FFFFFF', accent: '#FB7A3C', x: 50, y: 30, align: 'center'}, {id: 't2', start: 4, length: 3.4, kind: 'text', text: 'ጥበብ · Tibeb', style: 'editorial', typeface: 'noto-serif-ethiopic', motion: 'rise', size: 10, color: '#FFFFFF', accent: '#33CDB4', x: 50, y: 62, align: 'center'}]}, {id: 'video', name: 'Video', kind: 'video', clips: [{id: 'v1', start: 0, length: 4, kind: 'image', src: 'textures/paper-rough-dark.png', in: 0, volume: 1, fit: 'cover', scale: 1, x: 0, y: 0, opacity: 1, zoom: 0.15}, {id: 'v2', start: 4, length: 4, kind: 'image', src: 'textures/canvas-paint.png', in: 0, volume: 1, fit: 'cover', scale: 1, x: 0, y: 0, opacity: 1, zoom: -0.1}]}, {id: 'music', name: 'Music', kind: 'audio', clips: [{id: 'm1', start: 0, length: 8, kind: 'audio', src: 'audio/calm-lofi-30s.wav', in: 0, volume: 0.6, fadeIn: 0.4, fadeOut: 1.2}]}, {id: 'sfx', name: 'SFX', kind: 'audio', clips: [{id: 's1', start: 0.4, length: 0.6, kind: 'audio', src: 'audio/sfx/impact-thud.wav', in: 0, volume: 0.3, fadeIn: 0, fadeOut: 0}]}]}}
+				/>
+				<Composition
+					id="Timeline-16x9"
+					component={Timeline}
+					schema={timelineSchema}
+					calculateMetadata={calculateTimelineMetadata}
+					durationInFrames={240}
+					fps={30}
+					width={1920}
+					height={1080}
+					defaultProps={{version: 1, duration: 8, background: '#101014', tracks: [{id: 'text', name: 'Text', kind: 'text', clips: [{id: 't1', start: 0.4, length: 3, kind: 'text', text: 'A timeline you can edit', style: 'headline', motion: 'slam', size: 9, color: '#FFFFFF', accent: '#FB7A3C', x: 50, y: 30, align: 'center'}, {id: 't2', start: 4, length: 3.4, kind: 'text', text: 'ጥበብ · Tibeb', style: 'editorial', typeface: 'noto-serif-ethiopic', motion: 'rise', size: 10, color: '#FFFFFF', accent: '#33CDB4', x: 50, y: 62, align: 'center'}]}, {id: 'video', name: 'Video', kind: 'video', clips: [{id: 'v1', start: 0, length: 4, kind: 'image', src: 'textures/paper-rough-dark.png', in: 0, volume: 1, fit: 'cover', scale: 1, x: 0, y: 0, opacity: 1, zoom: 0.15}, {id: 'v2', start: 4, length: 4, kind: 'image', src: 'textures/canvas-paint.png', in: 0, volume: 1, fit: 'cover', scale: 1, x: 0, y: 0, opacity: 1, zoom: -0.1}]}, {id: 'music', name: 'Music', kind: 'audio', clips: [{id: 'm1', start: 0, length: 8, kind: 'audio', src: 'audio/calm-lofi-30s.wav', in: 0, volume: 0.6, fadeIn: 0.4, fadeOut: 1.2}]}, {id: 'sfx', name: 'SFX', kind: 'audio', clips: [{id: 's1', start: 0.4, length: 0.6, kind: 'audio', src: 'audio/sfx/impact-thud.wav', in: 0, volume: 0.3, fadeIn: 0, fadeOut: 0}]}]}}
 				/>
 			</Folder>
 			<Folder name="MinimalStory">

@@ -15,6 +15,7 @@ import {graphicSchema} from '../src/schemas/Graphic';
 import {motionElementSchema} from '../src/schemas/MotionElement';
 import {ILLUSTRATION_IDS, MINIMAL_SCENE_TYPES, minimalStorySchema} from '../src/schemas/MinimalStory';
 import {mapJourneySchema} from '../src/schemas/MapJourney';
+import {timelineSchema} from '../src/schemas/Timeline';
 import {DOC_SCENE_TYPES, docStorySchema} from '../src/schemas/DocStory';
 import {CAPTION_ENTRANCES, CAPTION_LOOKS, planCaptions} from '../src/utils/captionPlan';
 import {EDIT_CREDIT} from '../src/theme/credit';
@@ -38,6 +39,7 @@ const SCHEMAS = {
 	VoxStory: voxStorySchema,
 	MinimalStory: minimalStorySchema,
 	MapJourney: mapJourneySchema,
+	Timeline: timelineSchema,
 	DocStory: docStorySchema,
 	PathStory: pathStorySchema,
 	GraphRide: graphRideSchema,
@@ -218,4 +220,15 @@ test('credit: the default text is set and templates accept an override or an emp
 	assert.ok(docStorySchema.safeParse({...cfg.props, credit: ''}).success);
 	assert.ok(docStorySchema.safeParse({...cfg.props, captionOverrides: {'0': {look: 'serif'}}}).success);
 	assert.equal(docStorySchema.safeParse({...cfg.props, captionOverrides: {'0': {look: 'nope'}}}).success, false);
+});
+
+test('Timeline: clips are checked by kind and bad edits are rejected', () => {
+	const ok = JSON.parse(readFileSync('examples/timeline-demo.json', 'utf8')).props;
+	assert.ok(timelineSchema.safeParse(ok).success);
+	const bad = structuredClone(ok);
+	bad.tracks[0].clips[0].motion = 'teleport';
+	assert.equal(timelineSchema.safeParse(bad).success, false);
+	const neg = structuredClone(ok);
+	neg.tracks[1].clips[0].start = -1;
+	assert.equal(timelineSchema.safeParse(neg).success, false);
 });

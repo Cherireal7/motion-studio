@@ -1,0 +1,75 @@
+import {AbsoluteFill, Audio, type CalculateMetadataFunction, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AnimatedText} from '../components/AnimatedText';
+import {EditCredit} from '../components/EditCredit';
+import {timelineSchema, type TimelineClip, type TimelineProps} from '../schemas/Timeline';
+import {useUnit} from '../utils/layout';
+
+export const calculateTimelineMetadata: CalculateMetadataFunction<TimelineProps> = ({props}) => ({
+	fps: 30,
+	durationInFrames: Math.max(1, Math.round(props.duration * 30)),
+});
+
+/** Full URLs (the app's preview) are used as they are; anything else is a file in public/. */
+const url = (src: string) => (/^[a-z][a-z0-9+.-]*:/i.test(src) ? src : staticFile(src));
+const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
+
+const Media: React.FC<{readonly c: Extract<TimelineClip, {kind: 'video' | 'image'}>; readonly muted: boolean}> = ({c, muted}) => {
+	const frame = useCurrentFrame();
+	const {durationInFrames, fps} = useVideoConfig();
+	const scale = c.scale * (1 + c.zoom * (frame / Math.max(1, durationInFrames)));
+	const style = {width: '100%', height: '100%', objectFit: c.fit, opacity: c.opacity, transform: `translate(${c.x}%, ${c.y}%) scale(${scale})`} as const;
+	return (
+		<AbsoluteFill>
+			{c.kind === 'image' ? <Img src={url(c.src)} style={style} />
+				: <OffthreadVideo src={url(c.src)} startFrom={Math.round(c.in * fps)} volume={muted ? 0 : c.volume} muted={muted || c.volume === 0} style={style} />}
+		</AbsoluteFill>
+	);
+};
+
+const Text: React.FC<{readonly c: Extract<TimelineClip, {kind: 'text'}>}> = ({c}) => {
+	const frame = useCurrentFrame();
+	const {durationInFrames, fps, width} = useVideoConfig();
+	const u = useUnit();
+	const out = interpolate(frame, [durationInFrames - 0.25 * fps, durationInFrames], [1, 0], clamp);
+	const box = width * 0.86;
+	return (
+		<div style={{position: 'absolute', left: `${c.x}%`, top: `${c.y}%`, width: box, transform: 'translate(-50%, -50%)', opacity: out}}>
+			<AnimatedText text={c.text} fontSize={u * c.size} color={c.color} accent={c.accent} motion={c.motion} textStyle={c.style} typeface={c.typeface} align={c.align} />
+		</div>
+	);
+};
+
+const Sound: React.FC<{readonly c: Extract<TimelineClip, {kind: 'audio'}>}> = ({c}) => {
+	const {durationInFrames, fps} = useVideoConfig();
+	return (
+		<Audio src={url(c.src)} startFrom={Math.round(c.in * fps)}
+			volume={(f) => c.volume
+				* (c.fadeIn > 0 ? interpolate(f, [0, c.fadeIn * fps], [0, 1], clamp) : 1)
+				* (c.fadeOut > 0 ? interpolate(f, [durationInFrames - c.fadeOut * fps, durationInFrames], [1, 0], clamp) : 1)} />
+	);
+};
+
+/**
+ * Plays an edit document: every clip is a Sequence at its start time. The same component drives the
+ * preview inside the Tibeb app and the final render, so what is previewed is what is exported.
+ */
+export const Timeline: React.FC<TimelineProps> = ({duration, background, credit, tracks}) => {
+	const {fps} = useVideoConfig();
+	return (
+		<AbsoluteFill style={{backgroundColor: background}}>
+			{[...tracks].reverse().map((track) => track.clips.map((c) => {
+				const from = Math.round(c.start * fps);
+				const len = Math.max(1, Math.round(Math.min(c.length, duration - c.start) * fps));
+				if (c.start >= duration) return null;
+				return (
+					<Sequence key={`${track.id}-${c.id}`} from={from} durationInFrames={len} name={`${track.name}: ${c.id}`} layout={c.kind === 'audio' ? 'none' : 'absolute-fill'}>
+						{c.kind === 'audio' ? (track.muted ? null : <Sound c={c} />) : c.kind === 'text' ? <Text c={c} /> : <Media c={c} muted={Boolean(track.muted)} />}
+					</Sequence>
+				);
+			}))}
+			<Sequence from={Math.max(0, Math.round((duration - 2.2) * fps))} layout="none"><EditCredit text={credit} /></Sequence>
+		</AbsoluteFill>
+	);
+};
+
+export {timelineSchema};

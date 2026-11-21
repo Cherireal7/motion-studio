@@ -4351,6 +4351,517 @@
    ]
   },
   {
+   "id": "Timeline",
+   "formats": [
+    "9x16",
+    "16x9"
+   ],
+   "inputs": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+     "version": {
+      "type": "number",
+      "const": 1
+     },
+     "duration": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 3600
+     },
+     "background": {
+      "type": "string",
+      "description": "__remotion-color"
+     },
+     "credit": {
+      "description": "Editor credit at the end. Default \"Edit by Cheri\"; empty string hides it",
+      "type": "string",
+      "maxLength": 40
+     },
+     "tracks": {
+      "minItems": 1,
+      "maxItems": 24,
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 40
+        },
+        "name": {
+         "type": "string",
+         "maxLength": 40
+        },
+        "kind": {
+         "type": "string",
+         "enum": [
+          "video",
+          "text",
+          "audio"
+         ]
+        },
+        "muted": {
+         "type": "boolean"
+        },
+        "clips": {
+         "maxItems": 400,
+         "type": "array",
+         "items": {
+          "oneOf": [
+           {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+             },
+             "start": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3600,
+              "description": "When the clip begins on the timeline"
+             },
+             "length": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 3600,
+              "description": "How long it stays"
+             },
+             "kind": {
+              "type": "string",
+              "enum": [
+               "video",
+               "image"
+              ]
+             },
+             "src": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "description": "File in public/ (project files: projects/<slug>/…) or a full URL"
+             },
+             "in": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 36000,
+              "description": "Seconds skipped at the start of the source (videos)"
+             },
+             "volume": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2,
+              "description": "Sound of a video clip: 0 = muted, 1 = as recorded"
+             },
+             "fit": {
+              "type": "string",
+              "enum": [
+               "cover",
+               "contain"
+              ]
+             },
+             "scale": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 8
+             },
+             "x": {
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100,
+              "description": "Shift right, in % of the frame"
+             },
+             "y": {
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100,
+              "description": "Shift down, in % of the frame"
+             },
+             "opacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+             },
+             "zoom": {
+              "type": "number",
+              "minimum": -0.5,
+              "maximum": 0.5,
+              "description": "Slow push in (+) or pull out (-) over the clip"
+             }
+            },
+            "required": [
+             "id",
+             "start",
+             "length",
+             "kind",
+             "src",
+             "in",
+             "volume",
+             "fit",
+             "scale",
+             "x",
+             "y",
+             "opacity",
+             "zoom"
+            ],
+            "additionalProperties": false
+           },
+           {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+             },
+             "start": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3600,
+              "description": "When the clip begins on the timeline"
+             },
+             "length": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 3600,
+              "description": "How long it stays"
+             },
+             "kind": {
+              "type": "string",
+              "const": "text"
+             },
+             "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+             },
+             "style": {
+              "type": "string",
+              "enum": [
+               "headline",
+               "rounded",
+               "impact",
+               "condensed",
+               "editorial",
+               "elegant",
+               "handwritten",
+               "marker",
+               "mono",
+               "outline",
+               "gradient",
+               "neon",
+               "shadow3d",
+               "highlight",
+               "caption",
+               "subtitle-bar",
+               "price-tag",
+               "amharic-serif"
+              ]
+             },
+             "typeface": {
+              "type": "string",
+              "enum": [
+               "inter",
+               "poppins",
+               "bebas",
+               "oswald",
+               "playfair",
+               "mono",
+               "caveat",
+               "kalam",
+               "noto-sans-ethiopic",
+               "noto-serif-ethiopic",
+               "abyssinica"
+              ]
+             },
+             "motion": {
+              "type": "string",
+              "enum": [
+               "rise",
+               "fade",
+               "pop",
+               "blur",
+               "slide-left",
+               "slide-right",
+               "drop",
+               "slam",
+               "letters",
+               "wave",
+               "tracking",
+               "flip",
+               "mask",
+               "glitch",
+               "typewriter"
+              ]
+             },
+             "size": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 30,
+              "description": "Text size in % of the shorter side"
+             },
+             "color": {
+              "type": "string",
+              "description": "__remotion-color"
+             },
+             "accent": {
+              "type": "string",
+              "description": "__remotion-color"
+             },
+             "x": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "Centre of the text, % from the left"
+             },
+             "y": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "Centre of the text, % from the top"
+             },
+             "align": {
+              "type": "string",
+              "enum": [
+               "left",
+               "center",
+               "right"
+              ]
+             }
+            },
+            "required": [
+             "id",
+             "start",
+             "length",
+             "kind",
+             "text",
+             "style",
+             "motion",
+             "size",
+             "color",
+             "accent",
+             "x",
+             "y",
+             "align"
+            ],
+            "additionalProperties": false
+           },
+           {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+             },
+             "start": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3600,
+              "description": "When the clip begins on the timeline"
+             },
+             "length": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 3600,
+              "description": "How long it stays"
+             },
+             "kind": {
+              "type": "string",
+              "const": "audio"
+             },
+             "src": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "description": "File in public/ (project files: projects/<slug>/…) or a full URL"
+             },
+             "in": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 36000
+             },
+             "volume": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2
+             },
+             "fadeIn": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 20
+             },
+             "fadeOut": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 20
+             }
+            },
+            "required": [
+             "id",
+             "start",
+             "length",
+             "kind",
+             "src",
+             "in",
+             "volume",
+             "fadeIn",
+             "fadeOut"
+            ],
+            "additionalProperties": false
+           }
+          ]
+         }
+        }
+       },
+       "required": [
+        "id",
+        "name",
+        "kind",
+        "clips"
+       ],
+       "additionalProperties": false
+      }
+     }
+    },
+    "required": [
+     "version",
+     "duration",
+     "background",
+     "tracks"
+    ],
+    "additionalProperties": false
+   },
+   "examples": [
+    {
+     "file": "timeline-demo.json",
+     "name": "timeline-demo",
+     "format": "9x16",
+     "alpha": false,
+     "props": {
+      "version": 1,
+      "duration": 8,
+      "background": "#101014",
+      "tracks": [
+       {
+        "id": "text",
+        "name": "Text",
+        "kind": "text",
+        "clips": [
+         {
+          "id": "t1",
+          "start": 0.4,
+          "length": 3,
+          "kind": "text",
+          "text": "A timeline you can edit",
+          "style": "headline",
+          "motion": "slam",
+          "size": 9,
+          "color": "#FFFFFF",
+          "accent": "#FB7A3C",
+          "x": 50,
+          "y": 30,
+          "align": "center"
+         },
+         {
+          "id": "t2",
+          "start": 4,
+          "length": 3.4,
+          "kind": "text",
+          "text": "ጥበብ · Tibeb",
+          "style": "editorial",
+          "typeface": "noto-serif-ethiopic",
+          "motion": "rise",
+          "size": 10,
+          "color": "#FFFFFF",
+          "accent": "#33CDB4",
+          "x": 50,
+          "y": 62,
+          "align": "center"
+         }
+        ]
+       },
+       {
+        "id": "video",
+        "name": "Video",
+        "kind": "video",
+        "clips": [
+         {
+          "id": "v1",
+          "start": 0,
+          "length": 4,
+          "kind": "image",
+          "src": "textures/paper-rough-dark.png",
+          "in": 0,
+          "volume": 1,
+          "fit": "cover",
+          "scale": 1,
+          "x": 0,
+          "y": 0,
+          "opacity": 1,
+          "zoom": 0.15
+         },
+         {
+          "id": "v2",
+          "start": 4,
+          "length": 4,
+          "kind": "image",
+          "src": "textures/canvas-paint.png",
+          "in": 0,
+          "volume": 1,
+          "fit": "cover",
+          "scale": 1,
+          "x": 0,
+          "y": 0,
+          "opacity": 1,
+          "zoom": -0.1
+         }
+        ]
+       },
+       {
+        "id": "music",
+        "name": "Music",
+        "kind": "audio",
+        "clips": [
+         {
+          "id": "m1",
+          "start": 0,
+          "length": 8,
+          "kind": "audio",
+          "src": "audio/calm-lofi-30s.wav",
+          "in": 0,
+          "volume": 0.6,
+          "fadeIn": 0.4,
+          "fadeOut": 1.2
+         }
+        ]
+       },
+       {
+        "id": "sfx",
+        "name": "SFX",
+        "kind": "audio",
+        "clips": [
+         {
+          "id": "s1",
+          "start": 0.4,
+          "length": 0.6,
+          "kind": "audio",
+          "src": "audio/sfx/impact-thud.wav",
+          "in": 0,
+          "volume": 0.3,
+          "fadeIn": 0,
+          "fadeOut": 0
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
    "id": "VoxStory",
    "formats": [
     "9x16"

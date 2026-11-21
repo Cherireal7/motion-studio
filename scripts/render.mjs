@@ -20,6 +20,7 @@ const TEMPLATES = {
 	MinimalStory: ['9x16'],
 	DocStory: ['9x16', '16x9'],
 	MapJourney: ['9x16'],
+	Timeline: ['9x16', '16x9'],
 	PathStory: ['9x16'],
 	GraphRide: ['9x16'],
 	ImageTour: ['9x16'],

@@ -1,0 +1,123 @@
+{
+  "template": "Timeline",
+  "format": "9x16",
+  "name": "timeline-demo",
+  "props": {
+    "version": 1,
+    "duration": 8,
+    "background": "#101014",
+    "tracks": [
+      {
+        "id": "text",
+        "name": "Text",
+        "kind": "text",
+        "clips": [
+          {
+            "id": "t1",
+            "start": 0.4,
+            "length": 3,
+            "kind": "text",
+            "text": "A timeline you can edit",
+            "style": "headline",
+            "motion": "slam",
+            "size": 9,
+            "color": "#FFFFFF",
+            "accent": "#FB7A3C",
+            "x": 50,
+            "y": 30,
+            "align": "center"
+          },
+          {
+            "id": "t2",
+            "start": 4,
+            "length": 3.4,
+            "kind": "text",
+            "text": "ጥበብ · Tibeb",
+            "style": "editorial",
+            "typeface": "noto-serif-ethiopic",
+            "motion": "rise",
+            "size": 10,
+            "color": "#FFFFFF",
+            "accent": "#33CDB4",
+            "x": 50,
+            "y": 62,
+            "align": "center"
+          }
+        ]
+      },
+      {
+        "id": "video",
+        "name": "Video",
+        "kind": "video",
+        "clips": [
+          {
+            "id": "v1",
+            "start": 0,
+            "length": 4,
+            "kind": "image",
+            "src": "textures/paper-rough-dark.png",
+            "in": 0,
+            "volume": 1,
+            "fit": "cover",
+            "scale": 1,
+            "x": 0,
+            "y": 0,
+            "opacity": 1,
+            "zoom": 0.15
+          },
+          {
+            "id": "v2",
+            "start": 4,
+            "length": 4,
+            "kind": "image",
+            "src": "textures/canvas-paint.png",
+            "in": 0,
+            "volume": 1,
+            "fit": "cover",
+            "scale": 1,
+            "x": 0,
+            "y": 0,
+            "opacity": 1,
+            "zoom": -0.1
+          }
+        ]
+      },
+      {
+        "id": "music",
+        "name": "Music",
+        "kind": "audio",
+        "clips": [
+          {
+            "id": "m1",
+            "start": 0,
+            "length": 8,
+            "kind": "audio",
+            "src": "audio/calm-lofi-30s.wav",
+            "in": 0,
+            "volume": 0.6,
+            "fadeIn": 0.4,
+            "fadeOut": 1.2
+          }
+        ]
+      },
+      {
+        "id": "sfx",
+        "name": "SFX",
+        "kind": "audio",
+        "clips": [
+          {
+            "id": "s1",
+            "start": 0.4,
+            "length": 0.6,
+            "kind": "audio",
+            "src": "audio/sfx/impact-thud.wav",
+            "in": 0,
+            "volume": 0.3,
+            "fadeIn": 0,
+            "fadeOut": 0
+          }
+        ]
+      }
+    ]
+  }
+}

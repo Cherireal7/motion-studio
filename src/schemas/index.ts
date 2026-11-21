@@ -11,6 +11,7 @@ export {graphRideSchema, imageTourSchema, pathStorySchema} from './Journeys';
 export {docStorySchema} from './DocStory';
 export {mapJourneySchema} from './MapJourney';
 export {minimalStorySchema} from './MinimalStory';
+export {timelineSchema} from './Timeline';
 export {textOverlaySchema} from './TextOverlay';
 export {graphicSchema} from './Graphic';
 export {motionElementSchema} from './MotionElement';
