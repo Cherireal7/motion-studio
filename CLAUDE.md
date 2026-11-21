@@ -80,3 +80,11 @@ library tracks use the preset's tempo, the beat detector can misread syncopated 
 config and media live in the workspace project and `public/projects/<name>/`; `examples/intro-reel-demo.json` stays fictional (a
 test enforces it). Picture beats (`photo`) are punctuation between facts: one bar each, always treated (grain, crop, frame),
 faces inside the crop, punchline below or above the face. `render.mjs` now limits peaks when a linear gain would exceed -1 dBTP.
+
+## Personal and story pieces: use DocStory, not glossy 3D
+The user rejected the dark/neon IntroReel look for his own intro ("don't do generic 3d, follow VOX style"). For first-person
+stories use `DocStory`: paper, cut-outs with tape, highlighter, red stamps, handwritten notes, one dark quote card at most,
+camera-follow only as a flat route on paper. Tell it as a story with connective lines, narrate it (cue markers drive the scenes),
+no music unless a track is clearly good: sound effects only at `sfxVolume` about 0.4 under a voice (about 0.3 without one, and
+then set `loudness: null` so quiet SFX are not normalised up). Fun pictures are welcome as beats: always treated (`treatment`),
+always with a note or caption, faces never cropped.

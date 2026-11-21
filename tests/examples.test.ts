@@ -301,3 +301,15 @@ test('IntroReel: the demo uses every scene type, has no personal data, and bad s
 	assert.equal(introReelSchema.safeParse({...cfg.props, scenes: [{type: 'stats', start: 0, items: []}]}).success, false);
 	assert.ok(introReelSchema.safeParse({...cfg.props, credit: ''}).success);
 });
+
+test('Timeline accepts the paper kit: cut-outs, stamps, notes and spoken captions', () => {
+	const ok = JSON.parse(readFileSync('examples/timeline-demo.json', 'utf8')).props;
+	const doc = structuredClone(ok);
+	doc.paper = 'light';
+	Object.assign(doc.tracks[1].clips[0], {frame: 'tape', frameWidth: 64, rotate: -4, treatment: 'mono'});
+	Object.assign(doc.tracks[0].clips[0], {box: 'stamp', rotate: 6});
+	doc.tracks[0].clips.push({id: 'cap', kind: 'captions', start: 0, length: 3, accent: '#F5C451', tone: 'light', words: [{text: 'Hi,', start: 0.2, end: 0.5, cue: 0}, {text: 'there', start: 0.5, end: 0.9, cue: 0}]});
+	assert.ok(timelineSchema.safeParse(doc).success, JSON.stringify(timelineSchema.safeParse(doc).error?.issues));
+	doc.tracks[1].clips[0].frame = 'gold';
+	assert.equal(timelineSchema.safeParse(doc).success, false);
+});

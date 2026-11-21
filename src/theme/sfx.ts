@@ -1,9 +1,8 @@
 // Sound-design palette. Each role has several different sounds; `pickSfx` rotates through them so two
-// cues in a row never sound the same. Whooshes are rare on purpose: one option among the transitions,
-// and never for text. Files live in public/audio/sfx (copied from the resolve-assist library).
+// cues in a row never sound the same. No whooshes at all: the user asked for clicks and tactile sounds. Files live in public/audio/sfx (copied from the resolve-assist library).
 export const SFX_PALETTE = {
 	/** scene changes */
-	transition: ['click-switch', 'paper-slide', 'tap-wood', 'page-turn', 'click-mechanical', 'swipe-short', 'shutter-soft'],
+	transition: ['click-switch', 'paper-slide', 'tap-wood', 'page-turn', 'click-mechanical', 'shutter-soft'],
 	/** a caption or text line appearing */
 	text: ['click-soft', 'tap-wood-high', 'pencil-tick', 'typewriter-key', 'wood-block', 'ui-tick'],
 	/** stamps, titles and other things that land */
