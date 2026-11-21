@@ -264,3 +264,13 @@ test('grade tables: neutral by default, looks and sliders move them the right wa
 	assert.ok(gradeTables({balance: [1.2, 1, 0.9]}).r[8] > gradeTables({balance: [1.2, 1, 0.9]}).b[8]);
 	assert.ok(isGraded({saturation: 0.5}) && !isGraded({saturation: 1}));
 });
+
+test('ducking: full volume away from speech, lowered inside it, ramped at the edges', async () => {
+	const {duckGain} = await import('../src/utils/duck');
+	const ranges: [number, number][] = [[2, 4], [6, 7]];
+	assert.equal(duckGain(0.5, ranges, 0.3), 1);
+	assert.ok(Math.abs(duckGain(3, ranges, 0.3) - 0.3) < 1e-9);
+	const edge = duckGain(1.825, ranges, 0.3);
+	assert.ok(edge > 0.3 && edge < 1);
+	assert.equal(duckGain(5, ranges, 0.3), 1);
+});

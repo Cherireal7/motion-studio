@@ -63,6 +63,11 @@ export const trackSchema = z.object({
 	name: z.string().max(40),
 	kind: z.enum(['video', 'text', 'audio']),
 	muted: z.boolean().optional(),
+	duck: z.object({
+		under: z.string().min(1).max(40).describe('Track that should stay clear, usually the voice track'),
+		amount: z.number().min(0).max(1).describe('Volume while ducked: 0.3 = 30 %'),
+		ranges: z.array(z.tuple([z.number().min(0), z.number().min(0)])).max(400).optional().describe('Seconds where speech was found; without it the whole length of the other track\'s clips is used'),
+	}).optional(),
 	clips: z.array(clipSchema).max(400),
 });
 export const timelineSchema = z.object({

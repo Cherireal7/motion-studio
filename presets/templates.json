@@ -4405,6 +4405,49 @@
         "muted": {
          "type": "boolean"
         },
+        "duck": {
+         "type": "object",
+         "properties": {
+          "under": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 40,
+           "description": "Track that should stay clear, usually the voice track"
+          },
+          "amount": {
+           "type": "number",
+           "minimum": 0,
+           "maximum": 1,
+           "description": "Volume while ducked: 0.3 = 30 %"
+          },
+          "ranges": {
+           "description": "Seconds where speech was found; without it the whole length of the other track's clips is used",
+           "maxItems": 400,
+           "type": "array",
+           "items": {
+            "type": "array",
+            "prefixItems": [
+             {
+              "type": "number",
+              "minimum": 0
+             },
+             {
+              "type": "number",
+              "minimum": 0
+             }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2
+           }
+          }
+         },
+         "required": [
+          "under",
+          "amount"
+         ],
+         "additionalProperties": false
+        },
         "clips": {
          "maxItems": 400,
          "type": "array",

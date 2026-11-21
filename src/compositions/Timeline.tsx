@@ -2,6 +2,7 @@ import {AbsoluteFill, Audio, type CalculateMetadataFunction, Img, OffthreadVideo
 import {AnimatedText} from '../components/AnimatedText';
 import {EditCredit} from '../components/EditCredit';
 import {timelineSchema, type TimelineClip, type TimelineProps} from '../schemas/Timeline';
+import {duckGain} from '../utils/duck';
 import {gradeTables, isGraded} from '../utils/grade';
 import {useUnit} from '../utils/layout';
 
@@ -55,11 +56,11 @@ const Text: React.FC<{readonly c: Extract<TimelineClip, {kind: 'text'}>}> = ({c}
 	);
 };
 
-const Sound: React.FC<{readonly c: Extract<TimelineClip, {kind: 'audio'}>}> = ({c}) => {
+const Sound: React.FC<{readonly c: Extract<TimelineClip, {kind: 'audio'}>; readonly duck?: {amount: number; ranges: [number, number][]}}> = ({c, duck}) => {
 	const {durationInFrames, fps} = useVideoConfig();
 	return (
 		<Audio src={url(c.src)} startFrom={Math.round(c.in * fps)}
-			volume={(f) => c.volume
+			volume={(f) => c.volume * (duck ? duckGain(c.start + f / fps, duck.ranges, duck.amount) : 1)
 				* (c.fadeIn > 0 ? interpolate(f, [0, c.fadeIn * fps], [0, 1], clamp) : 1)
 				* (c.fadeOut > 0 ? interpolate(f, [durationInFrames - c.fadeOut * fps, durationInFrames], [1, 0], clamp) : 1)} />
 	);
@@ -71,6 +72,11 @@ const Sound: React.FC<{readonly c: Extract<TimelineClip, {kind: 'audio'}>}> = ({
  */
 export const Timeline: React.FC<TimelineProps> = ({duration, background, credit, tracks}) => {
 	const {fps} = useVideoConfig();
+	const ducks = new Map(tracks.filter((t) => t.duck).map((t) => {
+		const other = tracks.find((x) => x.id === t.duck!.under);
+		const ranges = (t.duck!.ranges ?? (other && !other.muted ? other.clips.map((c) => [c.start, c.start + c.length] as [number, number]) : [])) as [number, number][];
+		return [t.id, {amount: t.duck!.amount, ranges}] as const;
+	}));
 	return (
 		<AbsoluteFill style={{backgroundColor: background}}>
 			{[...tracks].reverse().map((track) => track.clips.map((c) => {
@@ -79,7 +85,7 @@ export const Timeline: React.FC<TimelineProps> = ({duration, background, credit,
 				if (c.start >= duration) return null;
 				return (
 					<Sequence key={`${track.id}-${c.id}`} from={from} durationInFrames={len} name={`${track.name}: ${c.id}`} layout={c.kind === 'audio' ? 'none' : 'absolute-fill'}>
-						{c.kind === 'audio' ? (track.muted ? null : <Sound c={c} />) : c.kind === 'text' ? <Text c={c} /> : <Media c={c} muted={Boolean(track.muted)} />}
+						{c.kind === 'audio' ? (track.muted ? null : <Sound c={c} duck={ducks.get(track.id)} />) : c.kind === 'text' ? <Text c={c} /> : <Media c={c} muted={Boolean(track.muted)} />}
 					</Sequence>
 				);
 			}))}
