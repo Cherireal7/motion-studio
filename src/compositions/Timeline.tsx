@@ -2,6 +2,7 @@ import {AbsoluteFill, Audio, type CalculateMetadataFunction, Img, OffthreadVideo
 import {AnimatedText} from '../components/AnimatedText';
 import {EditCredit} from '../components/EditCredit';
 import {timelineSchema, type TimelineClip, type TimelineProps} from '../schemas/Timeline';
+import {gradeTables, isGraded} from '../utils/grade';
 import {useUnit} from '../utils/layout';
 
 export const calculateTimelineMetadata: CalculateMetadataFunction<TimelineProps> = ({props}) => ({
@@ -17,9 +18,24 @@ const Media: React.FC<{readonly c: Extract<TimelineClip, {kind: 'video' | 'image
 	const frame = useCurrentFrame();
 	const {durationInFrames, fps} = useVideoConfig();
 	const scale = c.scale * (1 + c.zoom * (frame / Math.max(1, durationInFrames)));
-	const style = {width: '100%', height: '100%', objectFit: c.fit, opacity: c.opacity, transform: `translate(${c.x}%, ${c.y}%) scale(${scale})`} as const;
+	const graded = isGraded(c);
+	const fid = `grade-${c.id.replace(/[^A-Za-z0-9_-]/g, '')}`;
+	const tables = graded ? gradeTables(c) : null;
+	const style = {width: '100%', height: '100%', objectFit: c.fit, opacity: c.opacity, transform: `translate(${c.x}%, ${c.y}%) scale(${scale})`, filter: graded ? `url(#${fid})` : undefined} as const;
 	return (
 		<AbsoluteFill>
+			{tables ? (
+				<svg width={0} height={0} style={{position: 'absolute'}} aria-hidden>
+					<filter id={fid} colorInterpolationFilters="sRGB" x="0" y="0" width="1" height="1">
+						<feComponentTransfer>
+							<feFuncR type="table" tableValues={tables.r.join(' ')} />
+							<feFuncG type="table" tableValues={tables.g.join(' ')} />
+							<feFuncB type="table" tableValues={tables.b.join(' ')} />
+						</feComponentTransfer>
+						<feColorMatrix type="saturate" values={String(tables.saturate)} />
+					</filter>
+				</svg>
+			) : null}
 			{c.kind === 'image' ? <Img src={url(c.src)} style={style} />
 				: <OffthreadVideo src={url(c.src)} startFrom={Math.round(c.in * fps)} volume={muted ? 0 : c.volume} muted={muted || c.volume === 0} style={style} />}
 		</AbsoluteFill>

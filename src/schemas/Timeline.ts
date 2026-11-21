@@ -2,6 +2,7 @@ import {zColor} from '@remotion/zod-types';
 import {z} from 'zod';
 import {TEXT_MOTIONS, TEXT_STYLE_IDS} from '../theme/textStyles';
 import {TYPEFACE_IDS} from '../theme/typefaces';
+import {LOOK_IDS} from '../utils/grade';
 
 // The edit document (edit.json): one neutral timeline that the Tibeb editor, the assistant and the
 // renderer all read and write. Times are seconds. Tracks are listed top layer first.
@@ -24,6 +25,14 @@ export const mediaClipSchema = z.object({
 	y: z.number().min(-100).max(100).describe('Shift down, in % of the frame'),
 	opacity: z.number().min(0).max(1),
 	zoom: z.number().min(-0.5).max(0.5).describe('Slow push in (+) or pull out (-) over the clip'),
+	look: z.enum(LOOK_IDS).optional().describe('Colour look'),
+	lookStrength: z.number().min(0).max(1).optional().describe('How much of the look: 0 to 1'),
+	exposure: z.number().min(-2).max(2).optional().describe('Brighter (+) or darker (-), in stops'),
+	contrast: z.number().min(-1).max(1).optional(),
+	saturation: z.number().min(0).max(2).optional().describe('1 = unchanged, 0 = black and white'),
+	temperature: z.number().min(-1).max(1).optional().describe('Cooler (-) or warmer (+)'),
+	tint: z.number().min(-1).max(1).optional().describe('Greener (-) or more magenta (+)'),
+	balance: z.array(z.number().min(0.2).max(5)).length(3).optional().describe('Auto balance result (red, green, blue gain)'),
 });
 export const textClipSchema = z.object({
 	...base,

@@ -78,7 +78,10 @@
             "x": 0,
             "y": 0,
             "opacity": 1,
-            "zoom": -0.1
+            "zoom": -0.1,
+            "look": "golden-hour",
+            "lookStrength": 0.8,
+            "contrast": 0.1
           }
         ]
       },

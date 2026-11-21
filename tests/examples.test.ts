@@ -16,6 +16,7 @@ import {motionElementSchema} from '../src/schemas/MotionElement';
 import {ILLUSTRATION_IDS, MINIMAL_SCENE_TYPES, minimalStorySchema} from '../src/schemas/MinimalStory';
 import {mapJourneySchema} from '../src/schemas/MapJourney';
 import {SFX_PALETTE, pickSfx, sfxPicker} from '../src/theme/sfx';
+import {LOOK_IDS, gradeTables, isGraded} from '../src/utils/grade';
 import {existsSync} from 'node:fs';
 import {timelineSchema} from '../src/schemas/Timeline';
 import {DOC_SCENE_TYPES, docStorySchema} from '../src/schemas/DocStory';
@@ -244,4 +245,22 @@ test('sound palette: every sound exists, cues rotate, whooshes stay rare', () =>
 	const run = Array.from({length: 12}, () => pick('transition'));
 	assert.ok(run.every((n, i) => i === 0 || n !== run[i - 1]));
 	assert.ok(new Set(run).size >= 5);
+});
+
+test('grade tables: neutral by default, looks and sliders move them the right way', () => {
+	assert.equal(isGraded({}), false);
+	const flat = gradeTables({});
+	assert.deepEqual([flat.r[0], flat.r[8], flat.r[16], flat.saturate], [0, 0.5, 1, 1]);
+	assert.ok(LOOK_IDS.includes('golden-hour'));
+	const warm = gradeTables({look: 'golden-hour'});
+	assert.ok(warm.r[12] > warm.b[12], 'golden hour is warmer in the highlights');
+	const half = gradeTables({look: 'golden-hour', lookStrength: 0.5});
+	assert.ok(Math.abs(half.r[12] - (flat.r[12] + warm.r[12]) / 2) < 0.01, 'strength mixes look and original');
+	assert.equal(gradeTables({look: 'bw-contrast'}).saturate, 0);
+	assert.ok(gradeTables({exposure: 1}).g[6] > flat.g[6]);
+	assert.ok(gradeTables({contrast: 0.5}).g[2] < flat.g[2] && gradeTables({contrast: 0.5}).g[14] > flat.g[14]);
+	const cool = gradeTables({temperature: -1});
+	assert.ok(cool.b[8] > cool.r[8]);
+	assert.ok(gradeTables({balance: [1.2, 1, 0.9]}).r[8] > gradeTables({balance: [1.2, 1, 0.9]}).b[8]);
+	assert.ok(isGraded({saturation: 0.5}) && !isGraded({saturation: 1}));
 });

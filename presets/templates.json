@@ -4489,6 +4489,68 @@
               "minimum": -0.5,
               "maximum": 0.5,
               "description": "Slow push in (+) or pull out (-) over the clip"
+             },
+             "look": {
+              "description": "Colour look",
+              "type": "string",
+              "enum": [
+               "warm-film",
+               "teal-orange",
+               "cool-night",
+               "bleach-bypass",
+               "clean-commercial",
+               "bw-contrast",
+               "golden-hour",
+               "vintage-fade",
+               "moody-teal",
+               "pastel-dream"
+              ]
+             },
+             "lookStrength": {
+              "description": "How much of the look: 0 to 1",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+             },
+             "exposure": {
+              "description": "Brighter (+) or darker (-), in stops",
+              "type": "number",
+              "minimum": -2,
+              "maximum": 2
+             },
+             "contrast": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1
+             },
+             "saturation": {
+              "description": "1 = unchanged, 0 = black and white",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2
+             },
+             "temperature": {
+              "description": "Cooler (-) or warmer (+)",
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1
+             },
+             "tint": {
+              "description": "Greener (-) or more magenta (+)",
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1
+             },
+             "balance": {
+              "description": "Auto balance result (red, green, blue gain)",
+              "minItems": 3,
+              "maxItems": 3,
+              "type": "array",
+              "items": {
+               "type": "number",
+               "minimum": 0.2,
+               "maximum": 5
+              }
              }
             },
             "required": [
@@ -4816,7 +4878,10 @@
           "x": 0,
           "y": 0,
           "opacity": 1,
-          "zoom": -0.1
+          "zoom": -0.1,
+          "look": "golden-hour",
+          "lookStrength": 0.8,
+          "contrast": 0.1
          }
         ]
        },
