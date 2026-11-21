@@ -344,11 +344,13 @@ const WordsTile: React.FC<TP<'words'>> = ({tile, p}) => {
 	const {t, pop} = useClock();
 	const top = H * (tile.heading ? (land ? 0.215 : 0.19) : land ? 0.1 : 0.105), bottom = H * (land ? 0.765 : 0.622);
 	const x0 = W * (land ? 0.09 : 0.07), gw = W * (land ? 0.82 : 0.86), avail = bottom - top, gap = u * 1.6;
-	const wordW = land ? gw * 0.56 : gw;
+	const wordW = land ? gw * 0.6 : gw;
 	const noteOf = (fs: number) => Math.min(u * 6.2, Math.max(u * 4.4, fs * 0.25));
 	const boxed = (k: number) => k % 3 === 1;
 	// pass 1: as wide as the sheet, capped; pass 2: shrink everything together until the stack fits the height
-	const raw = tile.items.map((it, k) => Math.min(u * 32, (wordW * (boxed(k) ? 0.88 : 0.97)) / Math.max(1.2, emsOf(it.text.toUpperCase()))));
+	// in a wide frame every word gets the same share of the height, so a short word cannot crowd out the others
+	const cap = land ? (avail / tile.items.length - gap) * 0.9 : u * 32;
+	const raw = tile.items.map((it, k) => Math.min(cap, (wordW * (boxed(k) ? 0.88 : 0.97)) / Math.max(1.2, emsOf(it.text.toUpperCase()))));
 	// a short word leaves room beside it: its note goes there (in a tall frame) instead of underneath
 	const beside = tile.items.map((it, k) => land || (Boolean(it.note) && emsOf(it.text.toUpperCase()) * raw[k] < gw * 0.6));
 	const rowH = (fs: number, k: number) => fs * (boxed(k) ? 1.06 : 0.92) + (!beside[k] && tile.items[k].note ? noteOf(fs) * 1.2 : 0) + gap;
