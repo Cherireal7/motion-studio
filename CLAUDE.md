@@ -110,6 +110,11 @@ never cuts. Field reference: README "DeskStory tiles". Where things live: geomet
   hook), `terminal` (typed prompt, render bar), `kit` (a short "what you need" card grid), `clip` (a film print that plays and holds,
   with handwritten name labels), `kickerStyle: "labels"` (cut-paper words), `bubbles` (a friend reacting from the screen edge).
   Use new pictures every time; never reuse the cats or screenshots of an earlier video unless asked.
+- Pacing (the user's call, 2026-11-22): fast. Do not add pauses before scenes or topics; cut the voice's own silences down to about
+  a quarter of a second (the trimming code is in the workspace project `How I Make Videos/build2_am.py`). Hold only where something
+  must be read or screenshotted.
+- Amharic alternatives (2026-11-22): the same video with the short on-screen words in Amharic, `captions: []`, `narration: ""`,
+  `loudness: null`: he records his own voice over the export. No Amharic subtitles ("it could be wrong often").
 
 ## Personal and story pieces: use DocStory, not glossy 3D
 The user rejected the dark/neon IntroReel look for his own intro ("don't do generic 3d, follow VOX style"). For first-person

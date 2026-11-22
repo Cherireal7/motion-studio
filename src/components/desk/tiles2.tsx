@@ -43,7 +43,7 @@ export const ChatTile: React.FC<TP<'chat'>> = ({tile, p}) => {
 					<div style={{fontFamily: F.display, fontSize: fitSize(tile.name, colW - av - u * 4, u * (land ? 6.6 : 9.2)), lineHeight: 1, color: INK, whiteSpace: 'nowrap', letterSpacing: '0.01em'}}>{tile.name}</div>
 					<div style={{display: 'flex', alignItems: 'center', gap: u * 0.9, marginTop: u * 0.5, fontFamily: F.hand, fontWeight: 700, fontSize: u * (land ? 3.8 : 4.8), lineHeight: 1, color: stamp}}>
 						<span style={{width: u * 1.5, height: u * 1.5, borderRadius: '50%', background: stamp, opacity: 0.55 + 0.45 * Math.sin(t * 5)}} />
-						{typing >= 0 ? 'typing…' : tile.status ?? 'online'}
+						{typing >= 0 ? tile.typing ?? 'typing…' : tile.status ?? 'online'}
 					</div>
 				</div>
 			</Depth>
@@ -62,7 +62,18 @@ export const ChatTile: React.FC<TP<'chat'>> = ({tile, p}) => {
 							{[0, 1, 2].map((d) => <span key={d} style={{width: u * 1.5, height: u * 1.5, borderRadius: '50%', background: INK, opacity: 0.45, translate: `0 ${Math.sin(t * 11 - d * 0.9) * u * 0.5}px`}} />)}
 						</div>
 					);
-					return <div key={k} style={{...bubble, fontFamily: F.sans, fontWeight: 600, fontSize: size, lineHeight: 1.16, color: INK, textWrap: 'balance', scale: interpolate(mp, [0, 1], [0.55, 1]), opacity: Math.min(1, mp * 2)}}>{m.text}</div>;
+					const body = <div style={{...bubble, alignSelf: undefined, fontFamily: F.sans, fontWeight: 600, fontSize: size, lineHeight: 1.16, color: INK, textWrap: 'balance'}}>{m.text}</div>;
+					// your own messages can carry your picture, on the outside edge
+					return (
+						<div key={k} style={{alignSelf: mine ? 'flex-end' : 'flex-start', display: 'flex', alignItems: 'flex-end', gap: u * 1.4, maxWidth: colW, scale: interpolate(mp, [0, 1], [0.55, 1]), opacity: Math.min(1, mp * 2), transformOrigin: mine ? '100% 100%' : '0% 100%'}}>
+							{body}
+							{mine && has(tile.avatarMe) ? (
+								<div style={{position: 'relative', width: av * 0.78, height: av * 0.78, flexShrink: 0, borderRadius: '50%', overflow: 'hidden', border: `${u * 0.45}px solid ${INK}`, boxSizing: 'border-box', background: '#d9d2c2'}}>
+									<Pic src={tile.avatarMe} label="" focus={tile.avatarMeFocus ?? '50% 30%'} />
+								</div>
+							) : null}
+						</div>
+					);
 				})}
 			</Depth>
 			{tile.stamp ? (
@@ -99,7 +110,8 @@ export const TerminalTile: React.FC<TP<'terminal'>> = ({tile, p}) => {
 	const wp = pop(tile.at - 0.75, 15, 150);
 	const pad = u * 3, bar = u * 5;
 	const pr = tile.progress;
-	const longest = Math.max(16, ...tile.lines.map((l) => l.text.length + 2), pr ? Math.max(pr.label.length, 20) : 0);
+	const wide = (s: string) => Array.from(s).reduce((n, ch) => n + (/[ሀ-᎟ⶀ-⷟]/u.test(ch) ? 1.75 : 1), 0);
+	const longest = Math.max(16, ...tile.lines.map((l) => wide(l.text) + 2), pr ? Math.max(wide(pr.label), 20) : 0);
 	const fs = Math.min(u * (land ? 3.8 : 5.4), (zone.w - pad * 2) / (longest * 0.602));
 	const lh = fs * 1.55;
 	// the window is as tall as what it will show (never taller than its zone) and sits a little above the middle

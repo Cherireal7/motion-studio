@@ -108,6 +108,8 @@ const listTile = z.object({...base, type: z.literal('list'),
 const chatTile = z.object({...base, type: z.literal('chat'),
 	name: z.string().min(1).max(30).describe('Who is writing, shown in the header'), status: z.string().max(30).optional().describe('Small line under the name (default "online")'),
 	avatar: img.optional(), avatarFocus: z.string().max(30).optional(),
+	avatarMe: img.optional().describe('Your own picture, shown beside your messages'), avatarMeFocus: z.string().max(30).optional(),
+	typing: z.string().max(24).optional().describe('Status text while they are typing (default "typing…")'),
 	messages: z.array(z.object({from: z.enum(['them', 'me']), text: z.string().min(1).max(90), at: sec.optional()})).min(1).max(7)
 		.describe('A message thread on a note pad: their messages on the left (typing dots first), yours on the right'),
 	...stamp});
