@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-21",
+ "generated": "2026-11-22",
  "templates": [
   {
    "id": "Announcement",
@@ -2366,6 +2366,182 @@
           },
           "type": {
            "type": "string",
+           "const": "list"
+          },
+          "heading": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 40
+          },
+          "mark": {
+           "type": "string",
+           "maxLength": 40
+          },
+          "sub": {
+           "description": "Small handwritten line beside the heading, e.g. \"screenshot this\"",
+           "type": "string",
+           "maxLength": 40
+          },
+          "items": {
+           "minItems": 2,
+           "maxItems": 18,
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 36
+             },
+             "note": {
+              "description": "One short line under the name",
+              "type": "string",
+              "maxLength": 56
+             },
+             "group": {
+              "description": "Starts a new group: a small label beside this row",
+              "type": "string",
+              "maxLength": 14
+             }
+            },
+            "required": [
+             "name"
+            ],
+            "additionalProperties": false
+           },
+           "description": "A checklist that is ticked off row by row and fills the sheet, made to be paused and screenshotted"
+          },
+          "rowsAt": {
+           "description": "Second the first row is ticked (default: on arrival). The rest follow 0.15 s apart",
+           "type": "number",
+           "minimum": 0,
+           "maximum": 900
+          },
+          "credit": {
+           "description": "Show the editor credit under the list: set it when this is the last tile",
+           "type": "boolean"
+          },
+          "footer": {
+           "description": "Small line under the list",
+           "type": "string",
+           "maxLength": 80
+          }
+         },
+         "required": [
+          "at",
+          "type",
+          "heading",
+          "items"
+         ],
+         "additionalProperties": false
+        },
+        {
+         "type": "object",
+         "properties": {
+          "at": {
+           "type": "number",
+           "minimum": 0,
+           "maximum": 900,
+           "description": "Second the camera has ARRIVED on this tile. It stays the current tile until the camera leaves for the next one"
+          },
+          "travel": {
+           "description": "Seconds of the camera move into this tile (default 0.8). The previous tile is left at at - travel",
+           "type": "number",
+           "minimum": 0.15,
+           "maximum": 4
+          },
+          "x": {
+           "description": "Tile centre in frame widths. Give x and y together; omit both for the automatic meander",
+           "type": "number",
+           "minimum": -60,
+           "maximum": 60
+          },
+          "y": {
+           "description": "Tile centre in frame heights",
+           "type": "number",
+           "minimum": -60,
+           "maximum": 60
+          },
+          "rot": {
+           "description": "Degrees the tile is turned on the desk; the camera rolls to match while it is current",
+           "type": "number",
+           "minimum": -10,
+           "maximum": 10
+          },
+          "paper": {
+           "description": "Pattern printed on the sheet (default: grid on walls, dots on clusters, plain elsewhere)",
+           "type": "string",
+           "enum": [
+            "plain",
+            "grid",
+            "ruled",
+            "dots"
+           ]
+          },
+          "stickers": {
+           "description": "Cut-outs that pop in and float above the tile",
+           "maxItems": 8,
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "src": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "Transparent cut-out PNG in public/"
+             },
+             "x": {
+              "type": "number",
+              "minimum": -40,
+              "maximum": 40,
+              "description": "Centre, in frame widths from the left edge of the tile view (0 to 1 is on screen; on a wall or cluster, the view at its first stop)"
+             },
+             "y": {
+              "type": "number",
+              "minimum": -40,
+              "maximum": 40,
+              "description": "Centre, in frame heights from the top edge of the tile view"
+             },
+             "w": {
+              "type": "number",
+              "minimum": 0.04,
+              "maximum": 1.2,
+              "description": "Width as a share of the frame width"
+             },
+             "rot": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+             },
+             "at": {
+              "description": "Second it pops in (default: 0.35 s after the camera arrives)",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 900
+             },
+             "z": {
+              "description": "Height above the paper in pixels (default 120): higher = stronger parallax",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 300
+             },
+             "outline": {
+              "description": "White die-cut edge like a sticker (default true)",
+              "type": "boolean"
+             }
+            },
+            "required": [
+             "src",
+             "x",
+             "y",
+             "w"
+            ],
+            "additionalProperties": false
+           }
+          },
+          "type": {
+           "type": "string",
            "const": "quote"
           },
           "text": {
@@ -2937,7 +3113,7 @@
      "alpha": false,
      "props": {
       "narration": "",
-      "duration": 51.2,
+      "duration": 55.4,
       "accent": "#F5D547",
       "stampColor": "#B3261E",
       "sfx": true,
@@ -3161,26 +3337,26 @@
        },
        {
         "text": "Come",
-        "start": 47.1,
-        "end": 47.4,
+        "start": 51.3,
+        "end": 51.6,
         "cue": 13
        },
        {
         "text": "fly",
-        "start": 47.44,
-        "end": 47.74,
+        "start": 51.64,
+        "end": 51.94,
         "cue": 13
        },
        {
         "text": "with",
-        "start": 47.78,
-        "end": 48.08,
+        "start": 51.98,
+        "end": 52.28,
         "cue": 13
        },
        {
         "text": "us",
-        "start": 48.12,
-        "end": 48.42,
+        "start": 52.32,
+        "end": 52.62,
         "cue": 13
        }
       ],
@@ -3426,8 +3602,46 @@
         ]
        },
        {
-        "type": "end",
+        "type": "list",
         "at": 46.8,
+        "heading": "The kite kit",
+        "mark": "kite kit",
+        "sub": "copy this",
+        "items": [
+         {
+          "group": "Frame",
+          "name": "Two bamboo sticks",
+          "note": "one long, one short"
+         },
+         {
+          "name": "Kitchen string",
+          "note": "to tie the cross"
+         },
+         {
+          "group": "Sail",
+          "name": "Brown paper",
+          "note": "a grocery bag is perfect"
+         },
+         {
+          "name": "Paper tape",
+          "note": "along every edge"
+         },
+         {
+          "group": "Flight",
+          "name": "A long tail",
+          "note": "old ribbon works"
+         },
+         {
+          "name": "Thirty metres of line"
+         },
+         {
+          "name": "A windy Saturday"
+         }
+        ]
+       },
+       {
+        "type": "end",
+        "at": 51,
         "heading": "Come fly with us",
         "sub": "Saturdays at the field",
         "line": "Bring string. We have paper.",

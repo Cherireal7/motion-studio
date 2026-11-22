@@ -338,6 +338,8 @@ test('DeskStory: the demo uses every tile type and vignette, stays fictional, an
 	assert.equal(withTiles([{type: 'stats', at: 0, items: Array.from({length: 7}, () => ({value: '1', label: 'x'}))}]), false);
 	assert.ok(withTiles([{type: 'stats', at: 0, items: Array.from({length: 6}, () => ({value: '1', label: 'x'}))}]), 'six stats are allowed');
 	assert.equal(withTiles([{type: 'words', at: 0, items: []}]), false, 'a words tile needs a word');
+	assert.equal(withTiles([{type: 'list', at: 0, heading: 'Kit', items: [{name: 'One'}]}]), false, 'a list needs two rows');
+	assert.ok(withTiles([{type: 'list', at: 0, heading: 'Kit', credit: true, items: [{group: 'Frame', name: 'One', note: 'a'}, {name: 'Two'}]}]));
 	assert.ok(withTiles([{type: 'words', at: 0, items: [{text: 'Light', note: 'paper beats plastic'}]}]));
 	assert.ok(deskStorySchema.safeParse({...props, peeks: [{src: 'cat.png', at: 1, until: 3, side: 'left', y: 0.4}]}).success);
 	assert.equal(deskStorySchema.safeParse({...props, peeks: [{src: 'cat.png', at: 1, until: 3, side: 'top'}]}).success, false);

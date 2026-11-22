@@ -9,7 +9,7 @@ const sec = z.number().min(0).max(900);
 const img = z.string().max(200).describe('Image in public/, e.g. "projects/<slug>/cat.jpg". Empty or a missing file = drawn placeholder');
 const frac = z.number().min(-0.3).max(1.3);
 
-export const DESK_TILE_TYPES = ['title', 'photo', 'wall', 'cluster', 'stats', 'words', 'quote', 'map', 'end'] as const;
+export const DESK_TILE_TYPES = ['title', 'photo', 'wall', 'cluster', 'stats', 'words', 'list', 'quote', 'map', 'end'] as const;
 export const DESK_PEEK_SIDES = ['bottom-left', 'bottom-right', 'left', 'right'] as const;
 export const DESK_TREATMENTS = ['plain', 'mono', 'duotone', 'grain'] as const;
 export const DESK_VIGNETTES = ['translate', 'read', 'sketch', 'code', 'think', 'none'] as const;
@@ -93,6 +93,16 @@ const wordsTile = z.object({...base, type: z.literal('words'), heading: z.string
 	items: z.array(z.object({text: z.string().min(1).max(16).describe('One or two big words'), note: z.string().max(48).optional().describe('Small handwritten line under it'), at: sec.optional()})).min(1).max(5)
 		.describe('Big words that slam onto the sheet one after another and fill it (highlighter, stamp box, underline in turn)')});
 
+const listTile = z.object({...base, type: z.literal('list'),
+	heading: z.string().min(1).max(40), mark: z.string().max(40).optional(), sub: z.string().max(40).optional().describe('Small handwritten line beside the heading, e.g. "screenshot this"'),
+	items: z.array(z.object({
+		name: z.string().min(1).max(36), note: z.string().max(56).optional().describe('One short line under the name'),
+		group: z.string().max(14).optional().describe('Starts a new group: a small label beside this row'),
+	})).min(2).max(18).describe('A checklist that is ticked off row by row and fills the sheet, made to be paused and screenshotted'),
+	rowsAt: sec.optional().describe('Second the first row is ticked (default: on arrival). The rest follow 0.15 s apart'),
+	credit: z.boolean().optional().describe('Show the editor credit under the list: set it when this is the last tile'),
+	footer: z.string().max(80).optional().describe('Small line under the list')});
+
 const quoteTile = z.object({...base, type: z.literal('quote'), text: z.string().min(1).max(140), mark: z.string().max(40).optional(), attribution: z.string().max(70).optional()});
 
 const mapTile = z.object({...base, type: z.literal('map'), map: img, mapWidth: z.number().min(100).max(20000), mapHeight: z.number().min(100).max(20000),
@@ -107,7 +117,7 @@ const endTile = z.object({...base, type: z.literal('end'), heading: z.string().m
 	links: z.array(z.string().max(60)).max(4).optional(), picture: picture.optional(), ...note,
 	credits: z.string().max(220).optional().describe('Small picture-credit line')});
 
-export const deskTileSchema = z.discriminatedUnion('type', [titleTile, photoTile, wallTile, clusterTile, statsTile, wordsTile, quoteTile, mapTile, endTile]);
+export const deskTileSchema = z.discriminatedUnion('type', [titleTile, photoTile, wallTile, clusterTile, statsTile, wordsTile, listTile, quoteTile, mapTile, endTile]);
 
 const peek = z.object({
 	src: img.describe('Transparent cut-out PNG in public/'),

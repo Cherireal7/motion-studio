@@ -5,7 +5,7 @@
  "loudness": null,
  "props": {
   "narration": "",
-  "duration": 51.2,
+  "duration": 55.4,
   "accent": "#F5D547",
   "stampColor": "#B3261E",
   "sfx": true,
@@ -229,26 +229,26 @@
    },
    {
     "text": "Come",
-    "start": 47.1,
-    "end": 47.4,
+    "start": 51.3,
+    "end": 51.6,
     "cue": 13
    },
    {
     "text": "fly",
-    "start": 47.44,
-    "end": 47.74,
+    "start": 51.64,
+    "end": 51.94,
     "cue": 13
    },
    {
     "text": "with",
-    "start": 47.78,
-    "end": 48.08,
+    "start": 51.98,
+    "end": 52.28,
     "cue": 13
    },
    {
     "text": "us",
-    "start": 48.12,
-    "end": 48.42,
+    "start": 52.32,
+    "end": 52.62,
     "cue": 13
    }
   ],
@@ -494,8 +494,46 @@
     ]
    },
    {
-    "type": "end",
+    "type": "list",
     "at": 46.8,
+    "heading": "The kite kit",
+    "mark": "kite kit",
+    "sub": "copy this",
+    "items": [
+     {
+      "group": "Frame",
+      "name": "Two bamboo sticks",
+      "note": "one long, one short"
+     },
+     {
+      "name": "Kitchen string",
+      "note": "to tie the cross"
+     },
+     {
+      "group": "Sail",
+      "name": "Brown paper",
+      "note": "a grocery bag is perfect"
+     },
+     {
+      "name": "Paper tape",
+      "note": "along every edge"
+     },
+     {
+      "group": "Flight",
+      "name": "A long tail",
+      "note": "old ribbon works"
+     },
+     {
+      "name": "Thirty metres of line"
+     },
+     {
+      "name": "A windy Saturday"
+     }
+    ]
+   },
+   {
+    "type": "end",
+    "at": 51.0,
     "heading": "Come fly with us",
     "sub": "Saturdays at the field",
     "line": "Bring string. We have paper.",

@@ -393,6 +393,63 @@ const WordsTile: React.FC<TP<'words'>> = ({tile, p}) => {
 	);
 };
 
+/**
+ * A checklist that is ticked off row by row and then holds: made to be paused and screenshotted, so it may
+ * use the whole sheet (bring the camera here when the voice is nearly done; captions would sit on its rows).
+ */
+const ListTile: React.FC<TP<'list'> & {readonly credit?: string}> = ({tile, p, credit}) => {
+	const {W, H, u, land, accent, stamp} = useDesk();
+	const {pop} = useClock();
+	const n = tile.items.length, cols = land ? 2 : 1, per = Math.ceil(n / cols);
+	const top = H * (land ? 0.215 : 0.158), bottom = H * (land ? 0.85 : tile.credit || tile.footer ? 0.842 : 0.868);
+	const rowH = Math.min(u * 11, (bottom - top) / per);
+	const x0 = W * 0.045, colW = (W * 0.91) / cols;
+	const tagW = colW * (land ? 0.2 : 0.205), tick = rowH * 0.44, textW = colW - tagW - tick - u * 3;
+	const start = tile.rowsAt ?? tile.at + 0.1;
+	const nameFs = Math.min(u * 5, rowH * 0.48), noteFs = Math.min(u * 3.3, rowH * 0.33);
+	// a thin line runs down beside every group, from its label to its last row
+	const groups = tile.items.map((it, k) => ({k, has: Boolean(it.group) || k % per === 0})).filter((g) => g.has).map((g, i, all) => ({from: g.k, to: Math.min((all[i + 1]?.k ?? n) - 1, (Math.floor(g.k / per) + 1) * per - 1)}));
+	const done = start + n * 0.15 + 0.3;
+	return (
+		<View p={p}>
+			<Depth z={30} style={{left: x0, top: H * (land ? 0.075 : 0.068), width: W * 0.91, display: 'flex', alignItems: 'flex-end', gap: u * 3}}>
+				<Marked text={tile.heading} mark={tile.mark} at={tile.at - 0.9} accent={accent} font={F.display} weight={400} lineHeight={0.98} size={Math.min(land ? 9 : 9.6, (W * 0.62) / (u * Math.max(3, emsOf(tile.heading))))} align="left" />
+				{tile.sub ? <div style={{marginBottom: u * 1.2}}><Scrawl text={tile.sub} at={tile.at + 0.2} arrow="right-down" size={land ? 4.4 : 4.8} /></div> : null}
+			</Depth>
+			{groups.map((g) => {
+				const gp = pop(start + g.from * 0.15, 200, 120);
+				const col = Math.floor(g.from / per);
+				return gp <= 0.001 ? null : <Depth key={`g${g.from}`} z={33} style={{left: x0 + col * colW + tagW - u * 0.2, top: top + (g.from % per) * rowH + rowH * 0.16, width: u * 0.34, height: ((g.to - g.from + 1) * rowH - rowH * 0.32) * gp, background: stamp, borderRadius: u, opacity: 0.85}} />;
+			})}
+			{tile.items.map((it, k) => {
+				const at = start + k * 0.15;
+				const rp = pop(at, 16, 190), cp = pop(at + 0.08, 200, 170);
+				if (rp <= 0.001) return null;
+				const col = Math.floor(k / per), r = k % per;
+				return (
+					<Depth key={k} z={40} style={{left: x0 + col * colW, top: top + r * rowH, width: colW, height: rowH, display: 'flex', alignItems: 'center', opacity: Math.min(1, rp * 1.6), translate: `${(1 - rp) * u * 2.5}px 0`}}>
+						<div style={{width: tagW, flexShrink: 0, textAlign: 'right', paddingRight: u * 1.7, boxSizing: 'border-box', fontFamily: F.cond, fontWeight: 700, fontSize: Math.min(u * 2.7, rowH * 0.28), letterSpacing: '0.1em', textTransform: 'uppercase', color: stamp, whiteSpace: 'nowrap'}}>{it.group ?? ''}</div>
+						<svg width={tick} height={tick} viewBox="0 0 40 40" style={{flexShrink: 0, margin: `0 ${u * 1.5}px 0 ${u * 1.3}px`, overflow: 'visible'}}>
+							<rect x={4} y={4} width={32} height={32} rx={5} fill="#fbf8f0" stroke={INK} strokeWidth={3} />
+							<path d="M10 21 L18 29 L34 8" fill="none" stroke={stamp} strokeWidth={5.5} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={42} strokeDashoffset={42 * (1 - cp)} />
+						</svg>
+						<div style={{minWidth: 0}}>
+							<div style={{fontFamily: F.cond, fontWeight: 700, fontSize: fitSize(it.name, textW, nameFs, 0.5), lineHeight: 1.08, color: INK, whiteSpace: 'nowrap'}}>{it.name}</div>
+							{it.note ? <div style={{fontFamily: F.sans, fontWeight: 500, fontSize: fitSize(it.note, textW, noteFs, 0.53), lineHeight: 1.18, color: '#4a463b', whiteSpace: 'nowrap'}}>{it.note}</div> : null}
+						</div>
+					</Depth>
+				);
+			})}
+			{tile.credit || tile.footer ? (
+				<Depth z={36} style={{left: 0, top: bottom + u * 1.2, width: W, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: u * 0.8}}>
+					{tile.footer ? <div style={{fontFamily: F.hand, fontWeight: 700, fontSize: u * 4.2, lineHeight: 1, color: '#3d3a31', rotate: '-1.2deg', opacity: pop(done - 0.2, 200, 150)}}>{tile.footer}</div> : null}
+					{tile.credit ? <EditCredit text={credit} from={done} color={INK} inline style={{fontSize: u * (land ? 2.6 : 3.2)}} /> : null}
+				</Depth>
+			) : null}
+		</View>
+	);
+};
+
 const QuoteTile: React.FC<TP<'quote'>> = ({tile, p}) => {
 	const {W, H, u, land, accent} = useDesk();
 	const {pop} = useClock();
@@ -477,7 +534,7 @@ const EndTile: React.FC<TP<'end'> & {readonly credit?: string}> = ({tile, p, cre
 // the tile on the desk
 // ---------------------------------------------------------------------------------------------------
 
-const PAPER: Record<DeskTile['type'], Pattern> = {title: 'plain', photo: 'plain', wall: 'grid', cluster: 'dots', stats: 'ruled', words: 'grid', quote: 'plain', map: 'plain', end: 'plain'};
+const PAPER: Record<DeskTile['type'], Pattern> = {title: 'plain', photo: 'plain', wall: 'grid', cluster: 'dots', stats: 'ruled', words: 'grid', list: 'plain', quote: 'plain', map: 'plain', end: 'plain'};
 
 /** A paperclip over the top edge of a sheet. */
 const Clip: React.FC<{readonly x: number}> = ({x}) => {
@@ -542,6 +599,7 @@ export const DeskTileView: React.FC<{readonly p: Placed; readonly credit?: strin
 						: tile.type === 'cluster' ? <ClusterTile tile={tile} p={p} />
 							: tile.type === 'stats' ? <StatsTile tile={tile} p={p} />
 								: tile.type === 'words' ? <WordsTile tile={tile} p={p} />
+									: tile.type === 'list' ? <ListTile tile={tile} p={p} credit={credit} />
 								: tile.type === 'quote' ? <QuoteTile tile={tile} p={p} />
 									: tile.type === 'map' ? <MapTile tile={tile} p={p} />
 										: <EndTile tile={tile} p={p} credit={credit} />}
