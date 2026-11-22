@@ -339,6 +339,12 @@ test('DeskStory: the demo uses every tile type and vignette, stays fictional, an
 	assert.ok(withTiles([{type: 'stats', at: 0, items: Array.from({length: 6}, () => ({value: '1', label: 'x'}))}]), 'six stats are allowed');
 	assert.equal(withTiles([{type: 'words', at: 0, items: []}]), false, 'a words tile needs a word');
 	assert.equal(withTiles([{type: 'list', at: 0, heading: 'Kit', items: [{name: 'One'}]}]), false, 'a list needs two rows');
+	assert.equal(withTiles([{type: 'chat', at: 0, name: 'A', messages: []}]), false, 'a chat needs a message');
+	assert.equal(withTiles([{type: 'chat', at: 0, name: 'A', messages: [{from: 'robot', text: 'hi'}]}]), false);
+	assert.equal(withTiles([{type: 'terminal', at: 0, lines: [{text: 'x', kind: 'shout'}]}]), false);
+	assert.equal(withTiles([{type: 'kit', at: 0, heading: 'Kit', items: [{name: 'One', icon: 'unicorn'}, {name: 'Two'}]}]), false);
+	assert.equal(withTiles([{type: 'clip', at: 0}]), false, 'a clip needs a video path');
+	assert.ok(deskStorySchema.safeParse({...props, bubbles: [{text: 'wait what', at: 1, until: 3, side: 'left'}]}).success);
 	assert.ok(withTiles([{type: 'list', at: 0, heading: 'Kit', credit: true, items: [{group: 'Frame', name: 'One', note: 'a'}, {name: 'Two'}]}]));
 	assert.ok(withTiles([{type: 'words', at: 0, items: [{text: 'Light', note: 'paper beats plastic'}]}]));
 	assert.ok(deskStorySchema.safeParse({...props, peeks: [{src: 'cat.png', at: 1, until: 3, side: 'left', y: 0.4}]}).success);

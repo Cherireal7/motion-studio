@@ -4,10 +4,10 @@ import type {CSSProperties} from 'react';
 import {AbsoluteFill, type CalculateMetadataFunction, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {DynamicCaptions} from '../components/DynamicCaptions';
 import {DeskSurface} from '../components/desk/dressing';
-import {DeskFilters, DeskProvider, P3D, type Desk} from '../components/desk/kit';
+import {CARD, DeskFilters, DeskProvider, F, INK, P3D, type Desk} from '../components/desk/kit';
 import {DeskTileView} from '../components/desk/tiles';
 import {has} from '../components/minimal/textures';
-import {deskStorySchema, type DeskPeek, type DeskStoryProps} from '../schemas/DeskStory';
+import {deskStorySchema, type DeskBubble, type DeskPeek, type DeskStoryProps} from '../schemas/DeskStory';
 import {sfxPicker} from '../theme/sfx';
 import type {CaptionOverride} from '../utils/captionPlan';
 import {cameraAt, captionBackdrop, deskCues, deskDressing, isVisible, layoutDesk, type Doodle, type Placed} from '../utils/desk';
@@ -99,9 +99,46 @@ const Peeks: React.FC<{readonly peeks: readonly DeskPeek[]}> = ({peeks}) => {
 	);
 };
 
-const Sound: React.FC<{readonly placed: readonly Placed[]; readonly peeks: readonly DeskPeek[]; readonly gain: number}> = ({placed, peeks, gain}) => {
+/**
+ * Message bubbles that slide in from the side of the screen and leave again: someone reacting to the film
+ * while it plays. Screen space, like the peeks, so they do not move with the camera.
+ */
+const Bubbles: React.FC<{readonly bubbles: readonly DeskBubble[]}> = ({bubbles}) => {
+	const frame = useCurrentFrame();
+	const {fps, width: W, height: H} = useVideoConfig();
+	const t = frame / fps, u = Math.min(W, H) / 100;
+	return (
+		<AbsoluteFill style={{pointerEvents: 'none'}}>
+			{bubbles.map((b, k) => {
+				if (t < b.at - 0.05 || t > b.until + 0.7) return null;
+				const comeIn = spring({frame: frame - Math.round(b.at * fps), fps, config: {damping: 12, stiffness: 170}});
+				const goOut = spring({frame: frame - Math.round(b.until * fps), fps, config: {damping: 200, stiffness: 170}});
+				const show = comeIn * (1 - goOut);
+				if (show <= 0.001) return null;
+				const right = (b.side ?? 'right') === 'right', av = u * 9.5;
+				return (
+					<div key={k} style={{position: 'absolute', top: (b.y ?? 0.5) * H, ...(right ? {right: W * 0.035} : {left: W * 0.035}), translate: `${(right ? 1 : -1) * (1 - show) * 125}% -50%`, display: 'flex', flexDirection: right ? 'row-reverse' : 'row',
+						alignItems: 'flex-end', gap: u * 1.3, rotate: `${(right ? -1.5 : 1.5) + Math.sin(t * 2 + k) * 0.8}deg`, filter: `drop-shadow(0 ${u * 0.8}px ${u * 1.6}px #0006)`}}>
+						{has(b.avatar) ? (
+							<div style={{position: 'relative', width: av, height: av, flexShrink: 0, borderRadius: '50%', overflow: 'hidden', border: `${u * 0.45}px solid ${INK}`, boxSizing: 'border-box', background: '#d9d2c2'}}>
+								<Img src={staticFile(b.avatar as string)} style={{position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 35%'}} />
+							</div>
+						) : null}
+						<div style={{display: 'flex', flexDirection: 'column', alignItems: right ? 'flex-end' : 'flex-start', gap: u * 0.3}}>
+							{b.name ? <div style={{fontFamily: F.hand, fontWeight: 700, fontSize: u * 3.4, lineHeight: 1, color: '#FFF9EC', textShadow: '0 0 8px #000, 0 0 3px #000', margin: `0 ${u * 1.2}px`}}>{b.name}</div> : null}
+							<div style={{background: CARD, border: `${u * 0.4}px solid ${INK}`, boxShadow: `${u * 0.7}px ${u * 0.7}px 0 ${INK}`, borderRadius: right ? `${u * 2.4}px ${u * 2.4}px ${u * 0.5}px ${u * 2.4}px` : `${u * 2.4}px ${u * 2.4}px ${u * 2.4}px ${u * 0.5}px`,
+								padding: `${u * 1.1}px ${u * 2.1}px ${u * 1.3}px`, fontFamily: F.sans, fontWeight: 700, fontSize: u * 4.4, lineHeight: 1.1, color: INK, whiteSpace: 'nowrap'}}>{b.text}</div>
+						</div>
+					</div>
+				);
+			})}
+		</AbsoluteFill>
+	);
+};
+
+const Sound: React.FC<{readonly placed: readonly Placed[]; readonly peeks: readonly DeskPeek[]; readonly bubbles: readonly DeskBubble[]; readonly gain: number}> = ({placed, peeks, bubbles, gain}) => {
 	const pick = sfxPicker();
-	const cues = [...deskCues(placed), ...peeks.map((pk) => ({at: pk.at, role: 'pin' as const, volume: 0.14}))].sort((a, b) => a.at - b.at);
+	const cues = [...deskCues(placed), ...peeks.map((pk) => ({at: pk.at, role: 'pin' as const, volume: 0.14})), ...bubbles.map((b) => ({at: b.at, role: 'text' as const, volume: 0.15}))].sort((a, b) => a.at - b.at);
 	return <>{cues.map((c, k) => <FxRaw key={k} at={c.at} name={pick(c.role)} volume={c.volume * gain} />)}</>;
 };
 
@@ -139,10 +176,11 @@ export const DeskStory: React.FC<DeskStoryProps> = (p) => {
 			<AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 46%, transparent 58%, #00000026 100%)', pointerEvents: 'none'}} />
 			{p.captions.length > 0 ? <CaptionBackdrop placed={placed} /> : null}
 			{p.peeks?.length ? <Peeks peeks={p.peeks} /> : null}
+			{p.bubbles?.length ? <Bubbles bubbles={p.bubbles} /> : null}
 			<DynamicCaptions words={p.captions} accent={p.accent} overrides={overrides} tone={(t) => captionBackdrop(placed, t).tone} />
 			{has(p.narration) ? <Audio src={staticFile(p.narration)} /> : null}
 			{has(p.music) ? <Audio src={staticFile(p.music as string)} volume={(fr) => musicVolume * interpolate(fr, [0, fps, (p.duration - 2) * fps, p.duration * fps], [0, 1, 1, 0], clamp)} /> : null}
-			{p.sfx ? <Sound placed={placed} peeks={p.peeks ?? []} gain={p.sfxVolume ?? 1} /> : null}
+			{p.sfx ? <Sound placed={placed} peeks={p.peeks ?? []} bubbles={p.bubbles ?? []} gain={p.sfxVolume ?? 1} /> : null}
 		</AbsoluteFill>
 	);
 };

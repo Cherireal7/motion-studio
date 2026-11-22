@@ -105,6 +105,11 @@ never cuts. Field reference: README "DeskStory tiles". Where things live: geomet
   (about 4 for a 1.6:1 map); put the first stat on the tile's arrival so the sheet is never bare; move a face up or down in its
   plate until the caption band (63 to 80 % of the height) falls on the nose or chin, never the eyes; `peeks` fill the strip under
   the captions with something alive.
+- Second real cut (2026-11-22): the user did not want the same scenes and pictures twice ("use more unique and different ones than
+  previous video, same style but a little different"). So vary the furniture from video to video: `chat` (a friend's messages as the
+  hook), `terminal` (typed prompt, render bar), `kit` (a short "what you need" card grid), `clip` (a film print that plays and holds,
+  with handwritten name labels), `kickerStyle: "labels"` (cut-paper words), `bubbles` (a friend reacting from the screen edge).
+  Use new pictures every time; never reuse the cats or screenshots of an earlier video unless asked.
 
 ## Personal and story pieces: use DocStory, not glossy 3D
 The user rejected the dark/neon IntroReel look for his own intro ("don't do generic 3d, follow VOX style"). For first-person

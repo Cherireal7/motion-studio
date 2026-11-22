@@ -150,7 +150,7 @@ export const tileBox = (tile: DeskTile, f: Size): TileBox => {
 		const cluster = clusterLayout(tile, f);
 		return {w: cluster.w, h: cluster.h, stops: cluster.stops, cluster};
 	}
-	const bleed = tile.type === 'photo' ? DESK.photoBleed : DESK.bleed;
+	const bleed = tile.type === 'photo' || tile.type === 'clip' ? DESK.photoBleed : DESK.bleed;
 	return {w: f.w * (1 + 2 * bleed), h: f.h * (1 + 2 * bleed), stops: [{x: 0, y: 0}]};
 };
 
@@ -394,7 +394,7 @@ export const isVisible = (p: Placed, cam: Pick<Pose, 'x' | 'y' | 'zoom'>, f: Siz
 	return Math.hypot(ex, ey) <= (Math.hypot(f.w, f.h) / 2 / cam.zoom) * 1.15 + margin * Math.max(f.w, f.h);
 };
 
-const BACKDROP: Record<DeskTile['type'], 'dark' | 'ink' | 'paper' | 'none'> = {photo: 'dark', quote: 'ink', wall: 'paper', cluster: 'paper', map: 'none', title: 'none', stats: 'none', words: 'none', list: 'none', end: 'none'};
+const BACKDROP: Record<DeskTile['type'], 'dark' | 'ink' | 'paper' | 'none'> = {photo: 'dark', quote: 'ink', wall: 'paper', cluster: 'paper', map: 'none', title: 'none', stats: 'none', words: 'none', list: 'none', chat: 'none', terminal: 'none', kit: 'none', clip: 'dark', end: 'none'};
 
 /**
  * What the spoken-word captions need behind them at second `t`: a dark scrim over photo tiles, a soft paper
@@ -423,10 +423,22 @@ export const deskCues = (placed: readonly Placed[]): DeskCue[] => {
 	};
 	for (const p of placed) {
 		const s = p.tile;
-		if (p.i > 0) add(s.at - 0.12, s.type === 'photo' ? 'picture' : 'transition', 0.2);
+		if (p.i > 0) add(s.at - 0.12, s.type === 'photo' || s.type === 'clip' ? 'picture' : 'transition', 0.2);
 		if ('stamp' in s && s.stamp) add(s.stampAt ?? s.at + DESK_AT.stamp, 'stamp', 0.26);
 		if (s.type === 'title') add(s.headingAt ?? s.at + DESK_AT.heading, 'text', 0.16);
-		if (s.type === 'photo' && s.kicker) add(s.kickerAt ?? s.at + DESK_AT.kicker, 'text', 0.18);
+		if ((s.type === 'photo' || s.type === 'clip') && s.kicker) add(s.kickerAt ?? s.at + DESK_AT.kicker, 'text', 0.18);
+		if (s.type === 'chat') s.messages.forEach((m, k) => add(m.at ?? s.at + 0.25 + k * 0.95, m.from === 'me' ? 'highlight' : 'text', 0.17));
+		if (s.type === 'terminal') {
+			let next = s.at + 0.15;
+			s.lines.forEach((l) => {
+				const at = l.at ?? next, typedLine = (l.kind ?? 'cmd') === 'cmd' || l.kind === 'say';
+				next = at + (typedLine ? l.text.length * 0.028 + 0.3 : 0.22);
+				if (typedLine) add(at, 'text', 0.13);
+			});
+			if (s.progress) add(s.progress.at + s.progress.seconds, 'stamp', 0.22);
+		}
+		if (s.type === 'kit') s.items.forEach((it, k) => add(it.at ?? s.at + 0.1 + k * 0.5, 'stamp', 0.22));
+		if ((s.type === 'kit' || s.type === 'clip') && s.credit) add(s.at + 1.4, 'end', 0.18);
 		if (s.type === 'wall') s.items.forEach((it, k) => {
 			add(wallLandAt(p, k), it.frame === 'card' ? 'stamp' : 'picture', 0.2);
 		});

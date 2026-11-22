@@ -86,6 +86,10 @@ the previous one, in a direction that changes from move to move), `rot` (degrees
 | `stats` | **`items`** (1 to 6) of `{`**`value`**`, `**`label`**`, at?}`; `heading`, `mark` |
 | `words` | **`items`** (1 to 5) of `{`**`text`**`, note?, at?}`: big words that slam onto the sheet one after another and fill it, taking turns (highlighter, stamp box, underline), each with an optional handwritten line; `heading`, `mark` |
 | `list` | **`heading`**, **`items`** (2 to 18) of `{`**`name`**`, note?, group?}`: a checklist ticked off row by row that fills the sheet and holds, made to be screenshotted (`group` starts a labelled group); `mark`, `sub` (handwritten, e.g. "screenshot this"), `rowsAt`, `footer`, `credit: true` when it is the last tile. Bring the camera here when the voice is nearly done: captions would sit on its rows |
+| `chat` | **`name`**, **`messages`** (1 to 7) of `{`**`from`**`: them / me, `**`text`**`, at?}`: a message thread on a note pad, their messages on the left with typing dots first, yours on the right; `status`, `avatar`, `avatarFocus`, `stamp`, `stampAt` |
+| `terminal` | **`lines`** (1 to 9) of `{`**`text`**`, kind?: cmd / say / out / ok, at?}`: a big terminal window that types commands (`$`), what you ask for (`>`), and prints output; `progress` `{label, total, unit?, at, seconds, done?}` (a bar that fills with a counter), `title`, `note`, `stamp` |
+| `kit` | **`heading`**, **`items`** (2 to 8) of `{`**`name`**`, icon? (spark, hex, film, laptop, wand, tools, terminal, mic, image, heart) or image?, note?, tag?, at?}`: big labelled cards dealt onto the sheet, a short "what you need" list; `mark`, `sub`, `credit: true` when it is the last tile |
+| `clip` | **`video`** (plays without sound, fills the frame like a photo), `length` (seconds to play; then the last frame is held), `from`, `loops`, `focus`, `treatment`, `kicker`, `kickerAt`, `kickerPosition`, `kickerStyle`, `labels` of `{text, x, y, at?, arrow?}` (handwritten names with arrows), `stamp`, `credit: true` when it is the last tile |
 | `quote` | **`text`**, `mark`, `attribution` (the one dark sheet) |
 | `map` | **`map`**, **`mapWidth`**, **`mapHeight`**, **`stops`** (2 to 8) of `{x, y, label, date?, at?}`; `dashed`, `curve`, `zoom`, `tilt`, `overview`, `follow`, `places`, `region` (the DocStory map ride on a tile) |
 | `end` | **`heading`**, `sub`, `line`, `mark` (part of `line`), `lineAt`, `links[]`, `picture`, `note`, `noteAt`, `credits` (picture credits) |
@@ -93,6 +97,11 @@ the previous one, in a direction that changes from move to move), `rot` (degrees
 **Stickers** (any tile): `{src, x, y, w, rot?, at?, z?, outline?}`: a transparent PNG that pops in and keeps wiggling. `x` / `y` are
 the centre in frame widths / heights from the top-left of the tile's view (0 to 1 is on screen; on a wall or cluster, the view at its
 first stop), `w` the width as a share of the frame width, `z` the height above the paper in pixels (default 120).
+
+**Kicker styles** (`photo`, `clip`): `kickerStyle: "labels"` puts every word on its own strip of cut paper instead of white words on a dark scrim.
+
+**Bubbles** (top level): `{text, at, until, side?, y?, avatar?, name?}`: a message bubble that slides in from the side of the screen and leaves again,
+for someone reacting to the film while it plays. Screen space, like the peeks.
 
 **Peeks** (top level): `{src, at, until, side?, w?, y?, sink?, rot?, outline?}`: a transparent PNG that leans in from an edge of the
 screen at `at` and ducks out at `until` (`side`: `bottom-left`, `bottom-right`, `left`, `right`; `sink` = the share of it that

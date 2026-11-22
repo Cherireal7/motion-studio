@@ -1451,6 +1451,14 @@
             "bottom"
            ]
           },
+          "kickerStyle": {
+           "description": "plain (default): white words on a dark scrim. labels: every word on its own strip of cut paper",
+           "type": "string",
+           "enum": [
+            "plain",
+            "labels"
+           ]
+          },
           "enter": {
            "description": "punch (default): the picture lands with a quick 1.15 to 1 scale and a two-frame shake. calm: a slow push. none: still",
            "type": "string",
@@ -2542,6 +2550,838 @@
           },
           "type": {
            "type": "string",
+           "const": "chat"
+          },
+          "name": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 30,
+           "description": "Who is writing, shown in the header"
+          },
+          "status": {
+           "description": "Small line under the name (default \"online\")",
+           "type": "string",
+           "maxLength": 30
+          },
+          "avatar": {
+           "type": "string",
+           "maxLength": 200,
+           "description": "Image in public/, e.g. \"projects/<slug>/cat.jpg\". Empty or a missing file = drawn placeholder"
+          },
+          "avatarFocus": {
+           "type": "string",
+           "maxLength": 30
+          },
+          "messages": {
+           "minItems": 1,
+           "maxItems": 7,
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "from": {
+              "type": "string",
+              "enum": [
+               "them",
+               "me"
+              ]
+             },
+             "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 90
+             },
+             "at": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 900
+             }
+            },
+            "required": [
+             "from",
+             "text"
+            ],
+            "additionalProperties": false
+           },
+           "description": "A message thread on a note pad: their messages on the left (typing dots first), yours on the right"
+          },
+          "stamp": {
+           "description": "Rubber stamp, e.g. \"SINCE 2019\"",
+           "type": "string",
+           "maxLength": 28
+          },
+          "stampAt": {
+           "type": "number",
+           "minimum": 0,
+           "maximum": 900
+          }
+         },
+         "required": [
+          "at",
+          "type",
+          "name",
+          "messages"
+         ],
+         "additionalProperties": false
+        },
+        {
+         "type": "object",
+         "properties": {
+          "at": {
+           "type": "number",
+           "minimum": 0,
+           "maximum": 900,
+           "description": "Second the camera has ARRIVED on this tile. It stays the current tile until the camera leaves for the next one"
+          },
+          "travel": {
+           "description": "Seconds of the camera move into this tile (default 0.8). The previous tile is left at at - travel",
+           "type": "number",
+           "minimum": 0.15,
+           "maximum": 4
+          },
+          "x": {
+           "description": "Tile centre in frame widths. Give x and y together; omit both for the automatic meander",
+           "type": "number",
+           "minimum": -60,
+           "maximum": 60
+          },
+          "y": {
+           "description": "Tile centre in frame heights",
+           "type": "number",
+           "minimum": -60,
+           "maximum": 60
+          },
+          "rot": {
+           "description": "Degrees the tile is turned on the desk; the camera rolls to match while it is current",
+           "type": "number",
+           "minimum": -10,
+           "maximum": 10
+          },
+          "paper": {
+           "description": "Pattern printed on the sheet (default: grid on walls, dots on clusters, plain elsewhere)",
+           "type": "string",
+           "enum": [
+            "plain",
+            "grid",
+            "ruled",
+            "dots"
+           ]
+          },
+          "stickers": {
+           "description": "Cut-outs that pop in and float above the tile",
+           "maxItems": 8,
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "src": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "Transparent cut-out PNG in public/"
+             },
+             "x": {
+              "type": "number",
+              "minimum": -40,
+              "maximum": 40,
+              "description": "Centre, in frame widths from the left edge of the tile view (0 to 1 is on screen; on a wall or cluster, the view at its first stop)"
+             },
+             "y": {
+              "type": "number",
+              "minimum": -40,
+              "maximum": 40,
+              "description": "Centre, in frame heights from the top edge of the tile view"
+             },
+             "w": {
+              "type": "number",
+              "minimum": 0.04,
+              "maximum": 1.2,
+              "description": "Width as a share of the frame width"
+             },
+             "rot": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+             },
+             "at": {
+              "description": "Second it pops in (default: 0.35 s after the camera arrives)",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 900
+             },
+             "z": {
+              "description": "Height above the paper in pixels (default 120): higher = stronger parallax",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 300
+             },
+             "outline": {
+              "description": "White die-cut edge like a sticker (default true)",
+              "type": "boolean"
+             }
+            },
+            "required": [
+             "src",
+             "x",
+             "y",
+             "w"
+            ],
+            "additionalProperties": false
+           }
+          },
+          "type": {
+           "type": "string",
+           "const": "terminal"
+          },
+          "title": {
+           "description": "Text in the window bar",
+           "type": "string",
+           "maxLength": 40
+          },
+          "lines": {
+           "minItems": 1,
+           "maxItems": 9,
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "text": {
+              "type": "string",
+              "maxLength": 60
+             },
+             "kind": {
+              "description": "cmd (default): typed after a $. say: typed after a >, in the highlight colour. out: plain output. ok: output with a tick",
+              "type": "string",
+              "enum": [
+               "cmd",
+               "say",
+               "out",
+               "ok"
+              ]
+             },
+             "at": {
+              "description": "Second it starts (default: right after the line before)",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 900
+             }
+            },
+            "required": [
+             "text"
+            ],
+            "additionalProperties": false
+           }
+          },
+          "progress": {
+           "description": "A progress bar that fills under the lines: label, a counter up to total, and a final line when it is done",
+           "type": "object",
+           "properties": {
+            "label": {
+             "type": "string",
+             "maxLength": 30
+            },
+            "total": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 999999
+            },
+            "unit": {
+             "type": "string",
+             "maxLength": 12
+            },
+            "at": {
+             "type": "number",
+             "minimum": 0,
+             "maximum": 900
+            },
+            "seconds": {
+             "type": "number",
+             "minimum": 0.3,
+             "maximum": 20
+            },
+            "done": {
+             "type": "string",
+             "maxLength": 40
+            }
+           },
+           "required": [
+            "label",
+            "total",
+            "at",
+            "seconds"
+           ],
+           "additionalProperties": false
+          },
+          "note": {
+           "description": "Small handwritten note with an arrow",
+           "type": "string",
+           "maxLength": 40
+          },
+          "noteAt": {
+           "type": "number",
+           "minimum": 0,
+           "maximum": 900
+          },
+          "stamp": {
+           "description": "Rubber stamp, e.g. \"SINCE 2019\"",
+           "type": "string",
+           "maxLength": 28
+          },
+          "stampAt": {
+           "type": "number",
+           "minimum": 0,
+           "maximum": 900
+          }
+         },
+         "required": [
+          "at",
+          "type",
+          "lines"
+         ],
+         "additionalProperties": false
+        },
+        {
+         "type": "object",
+         "properties": {
+          "at": {
+           "type": "number",
+           "minimum": 0,
+           "maximum": 900,
+           "description": "Second the camera has ARRIVED on this tile. It stays the current tile until the camera leaves for the next one"
+          },
+          "travel": {
+           "description": "Seconds of the camera move into this tile (default 0.8). The previous tile is left at at - travel",
+           "type": "number",
+           "minimum": 0.15,
+           "maximum": 4
+          },
+          "x": {
+           "description": "Tile centre in frame widths. Give x and y together; omit both for the automatic meander",
+           "type": "number",
+           "minimum": -60,
+           "maximum": 60
+          },
+          "y": {
+           "description": "Tile centre in frame heights",
+           "type": "number",
+           "minimum": -60,
+           "maximum": 60
+          },
+          "rot": {
+           "description": "Degrees the tile is turned on the desk; the camera rolls to match while it is current",
+           "type": "number",
+           "minimum": -10,
+           "maximum": 10
+          },
+          "paper": {
+           "description": "Pattern printed on the sheet (default: grid on walls, dots on clusters, plain elsewhere)",
+           "type": "string",
+           "enum": [
+            "plain",
+            "grid",
+            "ruled",
+            "dots"
+           ]
+          },
+          "stickers": {
+           "description": "Cut-outs that pop in and float above the tile",
+           "maxItems": 8,
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "src": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "Transparent cut-out PNG in public/"
+             },
+             "x": {
+              "type": "number",
+              "minimum": -40,
+              "maximum": 40,
+              "description": "Centre, in frame widths from the left edge of the tile view (0 to 1 is on screen; on a wall or cluster, the view at its first stop)"
+             },
+             "y": {
+              "type": "number",
+              "minimum": -40,
+              "maximum": 40,
+              "description": "Centre, in frame heights from the top edge of the tile view"
+             },
+             "w": {
+              "type": "number",
+              "minimum": 0.04,
+              "maximum": 1.2,
+              "description": "Width as a share of the frame width"
+             },
+             "rot": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+             },
+             "at": {
+              "description": "Second it pops in (default: 0.35 s after the camera arrives)",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 900
+             },
+             "z": {
+              "description": "Height above the paper in pixels (default 120): higher = stronger parallax",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 300
+             },
+             "outline": {
+              "description": "White die-cut edge like a sticker (default true)",
+              "type": "boolean"
+             }
+            },
+            "required": [
+             "src",
+             "x",
+             "y",
+             "w"
+            ],
+            "additionalProperties": false
+           }
+          },
+          "type": {
+           "type": "string",
+           "const": "kit"
+          },
+          "heading": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 40
+          },
+          "mark": {
+           "type": "string",
+           "maxLength": 40
+          },
+          "sub": {
+           "type": "string",
+           "maxLength": 40
+          },
+          "items": {
+           "minItems": 2,
+           "maxItems": 8,
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "icon": {
+              "description": "Drawn icon (default spark)",
+              "type": "string",
+              "enum": [
+               "spark",
+               "hex",
+               "film",
+               "laptop",
+               "wand",
+               "tools",
+               "terminal",
+               "mic",
+               "image",
+               "heart"
+              ]
+             },
+             "image": {
+              "description": "A picture instead of the icon",
+              "type": "string",
+              "maxLength": 200
+             },
+             "focus": {
+              "type": "string",
+              "maxLength": 30
+             },
+             "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 22
+             },
+             "note": {
+              "type": "string",
+              "maxLength": 44
+             },
+             "tag": {
+              "description": "Small stamp on the corner, e.g. \"optional\"",
+              "type": "string",
+              "maxLength": 12
+             },
+             "at": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 900
+             }
+            },
+            "required": [
+             "name"
+            ],
+            "additionalProperties": false
+           },
+           "description": "A few big labelled cards dealt onto the sheet: a short \"what you need\" list"
+          },
+          "credit": {
+           "description": "Show the editor credit under the cards (when this is the last tile)",
+           "type": "boolean"
+          }
+         },
+         "required": [
+          "at",
+          "type",
+          "heading",
+          "items"
+         ],
+         "additionalProperties": false
+        },
+        {
+         "type": "object",
+         "properties": {
+          "at": {
+           "type": "number",
+           "minimum": 0,
+           "maximum": 900,
+           "description": "Second the camera has ARRIVED on this tile. It stays the current tile until the camera leaves for the next one"
+          },
+          "travel": {
+           "description": "Seconds of the camera move into this tile (default 0.8). The previous tile is left at at - travel",
+           "type": "number",
+           "minimum": 0.15,
+           "maximum": 4
+          },
+          "x": {
+           "description": "Tile centre in frame widths. Give x and y together; omit both for the automatic meander",
+           "type": "number",
+           "minimum": -60,
+           "maximum": 60
+          },
+          "y": {
+           "description": "Tile centre in frame heights",
+           "type": "number",
+           "minimum": -60,
+           "maximum": 60
+          },
+          "rot": {
+           "description": "Degrees the tile is turned on the desk; the camera rolls to match while it is current",
+           "type": "number",
+           "minimum": -10,
+           "maximum": 10
+          },
+          "paper": {
+           "description": "Pattern printed on the sheet (default: grid on walls, dots on clusters, plain elsewhere)",
+           "type": "string",
+           "enum": [
+            "plain",
+            "grid",
+            "ruled",
+            "dots"
+           ]
+          },
+          "stickers": {
+           "description": "Cut-outs that pop in and float above the tile",
+           "maxItems": 8,
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "src": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "Transparent cut-out PNG in public/"
+             },
+             "x": {
+              "type": "number",
+              "minimum": -40,
+              "maximum": 40,
+              "description": "Centre, in frame widths from the left edge of the tile view (0 to 1 is on screen; on a wall or cluster, the view at its first stop)"
+             },
+             "y": {
+              "type": "number",
+              "minimum": -40,
+              "maximum": 40,
+              "description": "Centre, in frame heights from the top edge of the tile view"
+             },
+             "w": {
+              "type": "number",
+              "minimum": 0.04,
+              "maximum": 1.2,
+              "description": "Width as a share of the frame width"
+             },
+             "rot": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+             },
+             "at": {
+              "description": "Second it pops in (default: 0.35 s after the camera arrives)",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 900
+             },
+             "z": {
+              "description": "Height above the paper in pixels (default 120): higher = stronger parallax",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 300
+             },
+             "outline": {
+              "description": "White die-cut edge like a sticker (default true)",
+              "type": "boolean"
+             }
+            },
+            "required": [
+             "src",
+             "x",
+             "y",
+             "w"
+            ],
+            "additionalProperties": false
+           }
+          },
+          "type": {
+           "type": "string",
+           "const": "clip"
+          },
+          "video": {
+           "type": "string",
+           "maxLength": 200,
+           "description": "Video file in public/. It plays without sound"
+          },
+          "focus": {
+           "type": "string",
+           "maxLength": 30
+          },
+          "treatment": {
+           "type": "string",
+           "enum": [
+            "plain",
+            "mono",
+            "duotone",
+            "grain"
+           ],
+           "description": "How the picture is printed: plain, grainy black-and-white, two-colour, or colour with grain"
+          },
+          "from": {
+           "description": "Seconds into the file to start from",
+           "type": "number",
+           "minimum": 0,
+           "maximum": 600
+          },
+          "length": {
+           "description": "Seconds of the file to play. Give it: after that the last frame is held",
+           "type": "number",
+           "minimum": 0.2,
+           "maximum": 600
+          },
+          "loops": {
+           "description": "Times it plays before holding its last frame (default 1)",
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 12
+          },
+          "kicker": {
+           "type": "string",
+           "maxLength": 60
+          },
+          "kickerAt": {
+           "type": "number",
+           "minimum": 0,
+           "maximum": 900
+          },
+          "kickerPosition": {
+           "type": "string",
+           "enum": [
+            "top",
+            "bottom"
+           ]
+          },
+          "kickerStyle": {
+           "type": "string",
+           "enum": [
+            "plain",
+            "labels"
+           ]
+          },
+          "labels": {
+           "description": "Handwritten names with an arrow, placed as shares of the frame",
+           "maxItems": 5,
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 24
+             },
+             "x": {
+              "type": "number",
+              "minimum": -0.3,
+              "maximum": 1.3
+             },
+             "y": {
+              "type": "number",
+              "minimum": -0.3,
+              "maximum": 1.3
+             },
+             "at": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 900
+             },
+             "arrow": {
+              "type": "string",
+              "enum": [
+               "right-down",
+               "left-down",
+               "none"
+              ]
+             }
+            },
+            "required": [
+             "text",
+             "x",
+             "y"
+            ],
+            "additionalProperties": false
+           }
+          },
+          "stamp": {
+           "description": "Rubber stamp, e.g. \"SINCE 2019\"",
+           "type": "string",
+           "maxLength": 28
+          },
+          "stampAt": {
+           "type": "number",
+           "minimum": 0,
+           "maximum": 900
+          },
+          "stampX": {
+           "type": "number",
+           "minimum": -0.3,
+           "maximum": 1.3
+          },
+          "stampY": {
+           "type": "number",
+           "minimum": -0.3,
+           "maximum": 1.3
+          },
+          "credit": {
+           "description": "Show the editor credit at the bottom (when this is the last tile)",
+           "type": "boolean"
+          }
+         },
+         "required": [
+          "at",
+          "type",
+          "video"
+         ],
+         "additionalProperties": false
+        },
+        {
+         "type": "object",
+         "properties": {
+          "at": {
+           "type": "number",
+           "minimum": 0,
+           "maximum": 900,
+           "description": "Second the camera has ARRIVED on this tile. It stays the current tile until the camera leaves for the next one"
+          },
+          "travel": {
+           "description": "Seconds of the camera move into this tile (default 0.8). The previous tile is left at at - travel",
+           "type": "number",
+           "minimum": 0.15,
+           "maximum": 4
+          },
+          "x": {
+           "description": "Tile centre in frame widths. Give x and y together; omit both for the automatic meander",
+           "type": "number",
+           "minimum": -60,
+           "maximum": 60
+          },
+          "y": {
+           "description": "Tile centre in frame heights",
+           "type": "number",
+           "minimum": -60,
+           "maximum": 60
+          },
+          "rot": {
+           "description": "Degrees the tile is turned on the desk; the camera rolls to match while it is current",
+           "type": "number",
+           "minimum": -10,
+           "maximum": 10
+          },
+          "paper": {
+           "description": "Pattern printed on the sheet (default: grid on walls, dots on clusters, plain elsewhere)",
+           "type": "string",
+           "enum": [
+            "plain",
+            "grid",
+            "ruled",
+            "dots"
+           ]
+          },
+          "stickers": {
+           "description": "Cut-outs that pop in and float above the tile",
+           "maxItems": 8,
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "src": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "Transparent cut-out PNG in public/"
+             },
+             "x": {
+              "type": "number",
+              "minimum": -40,
+              "maximum": 40,
+              "description": "Centre, in frame widths from the left edge of the tile view (0 to 1 is on screen; on a wall or cluster, the view at its first stop)"
+             },
+             "y": {
+              "type": "number",
+              "minimum": -40,
+              "maximum": 40,
+              "description": "Centre, in frame heights from the top edge of the tile view"
+             },
+             "w": {
+              "type": "number",
+              "minimum": 0.04,
+              "maximum": 1.2,
+              "description": "Width as a share of the frame width"
+             },
+             "rot": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+             },
+             "at": {
+              "description": "Second it pops in (default: 0.35 s after the camera arrives)",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 900
+             },
+             "z": {
+              "description": "Height above the paper in pixels (default 120): higher = stronger parallax",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 300
+             },
+             "outline": {
+              "description": "White die-cut edge like a sticker (default true)",
+              "type": "boolean"
+             }
+            },
+            "required": [
+             "src",
+             "x",
+             "y",
+             "w"
+            ],
+            "additionalProperties": false
+           }
+          },
+          "type": {
+           "type": "string",
            "const": "quote"
           },
           "text": {
@@ -3018,6 +3858,59 @@
       },
       "description": "Visited in order of `at`"
      },
+     "bubbles": {
+      "description": "Message bubbles that slide in from the side of the screen for a moment: someone reacting to the film (screen space, under the captions)",
+      "maxItems": 8,
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "text": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 40
+        },
+        "at": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 900
+        },
+        "until": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 900
+        },
+        "side": {
+         "type": "string",
+         "enum": [
+          "left",
+          "right"
+         ]
+        },
+        "y": {
+         "description": "Height of its centre as a share of the frame (default 0.5)",
+         "type": "number",
+         "minimum": 0,
+         "maximum": 1
+        },
+        "avatar": {
+         "type": "string",
+         "maxLength": 200,
+         "description": "Image in public/, e.g. \"projects/<slug>/cat.jpg\". Empty or a missing file = drawn placeholder"
+        },
+        "name": {
+         "type": "string",
+         "maxLength": 20
+        }
+       },
+       "required": [
+        "text",
+        "at",
+        "until"
+       ],
+       "additionalProperties": false
+      }
+     },
      "peeks": {
       "description": "Cut-outs that lean in from an edge of the screen for a moment (screen space, under the captions): a running gag outside the desk",
       "maxItems": 12,
@@ -3113,7 +4006,7 @@
      "alpha": false,
      "props": {
       "narration": "",
-      "duration": 55.4,
+      "duration": 72,
       "accent": "#F5D547",
       "stampColor": "#B3261E",
       "sfx": true,
@@ -3337,26 +4230,26 @@
        },
        {
         "text": "Come",
-        "start": 51.3,
-        "end": 51.6,
+        "start": 67.9,
+        "end": 68.2,
         "cue": 13
        },
        {
         "text": "fly",
-        "start": 51.64,
-        "end": 51.94,
+        "start": 68.24,
+        "end": 68.54,
         "cue": 13
        },
        {
         "text": "with",
-        "start": 51.98,
-        "end": 52.28,
+        "start": 68.58,
+        "end": 68.88,
         "cue": 13
        },
        {
         "text": "us",
-        "start": 52.32,
-        "end": 52.62,
+        "start": 68.92,
+        "end": 69.22,
         "cue": 13
        }
       ],
@@ -3640,8 +4533,105 @@
         ]
        },
        {
-        "type": "end",
+        "type": "chat",
         "at": 51,
+        "name": "Kite club",
+        "status": "3 members",
+        "avatar": "",
+        "messages": [
+         {
+          "from": "them",
+          "text": "Is Saturday still on?"
+         },
+         {
+          "from": "them",
+          "text": "The forecast says wind"
+         },
+         {
+          "from": "me",
+          "text": "Then yes. Bring string."
+         }
+        ],
+        "stamp": "Saturday"
+       },
+       {
+        "type": "terminal",
+        "at": 55.4,
+        "title": "the workshop",
+        "note": "how a kite gets made",
+        "lines": [
+         {
+          "kind": "say",
+          "text": "one kite, please"
+         },
+         {
+          "kind": "out",
+          "text": "cutting the paper"
+         },
+         {
+          "kind": "ok",
+          "text": "frame tied"
+         }
+        ],
+        "progress": {
+         "label": "Drying the glue",
+         "total": 30,
+         "unit": "minutes",
+         "at": 57.4,
+         "seconds": 1.6,
+         "done": "ready to fly"
+        },
+        "stamp": "Done"
+       },
+       {
+        "type": "kit",
+        "at": 60,
+        "heading": "What you need",
+        "mark": "need",
+        "sub": "that is all",
+        "items": [
+         {
+          "icon": "image",
+          "name": "Paper",
+          "note": "a grocery bag"
+         },
+         {
+          "icon": "tools",
+          "name": "Two sticks",
+          "note": "bamboo is best"
+         },
+         {
+          "icon": "heart",
+          "name": "String",
+          "note": "thirty metres"
+         },
+         {
+          "icon": "wand",
+          "name": "Wind",
+          "note": "free",
+          "tag": "optional"
+         }
+        ]
+       },
+       {
+        "type": "clip",
+        "at": 64,
+        "video": "",
+        "length": 2,
+        "kicker": "First flight",
+        "kickerStyle": "labels",
+        "labels": [
+         {
+          "text": "the kite",
+          "x": 0.2,
+          "y": 0.5
+         }
+        ],
+        "stamp": "It flies"
+       },
+       {
+        "type": "end",
+        "at": 67.6,
         "heading": "Come fly with us",
         "sub": "Saturdays at the field",
         "line": "Bring string. We have paper.",
@@ -3663,6 +4653,16 @@
         "until": 15.5,
         "side": "bottom-right",
         "w": 0.4
+       }
+      ],
+      "bubbles": [
+       {
+        "text": "nice kite",
+        "at": 20,
+        "until": 22,
+        "side": "right",
+        "y": 0.86,
+        "name": "a neighbour"
        }
       ]
      }

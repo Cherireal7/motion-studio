@@ -9,7 +9,8 @@ const sec = z.number().min(0).max(900);
 const img = z.string().max(200).describe('Image in public/, e.g. "projects/<slug>/cat.jpg". Empty or a missing file = drawn placeholder');
 const frac = z.number().min(-0.3).max(1.3);
 
-export const DESK_TILE_TYPES = ['title', 'photo', 'wall', 'cluster', 'stats', 'words', 'list', 'quote', 'map', 'end'] as const;
+export const DESK_TILE_TYPES = ['title', 'photo', 'wall', 'cluster', 'stats', 'words', 'list', 'chat', 'terminal', 'kit', 'clip', 'quote', 'map', 'end'] as const;
+export const DESK_KIT_ICONS = ['spark', 'hex', 'film', 'laptop', 'wand', 'tools', 'terminal', 'mic', 'image', 'heart'] as const;
 export const DESK_PEEK_SIDES = ['bottom-left', 'bottom-right', 'left', 'right'] as const;
 export const DESK_TREATMENTS = ['plain', 'mono', 'duotone', 'grain'] as const;
 export const DESK_VIGNETTES = ['translate', 'read', 'sketch', 'code', 'think', 'none'] as const;
@@ -55,6 +56,7 @@ const titleTile = z.object({...base, type: z.literal('title'),
 const photoTile = z.object({...base, type: z.literal('photo'), picture,
 	kicker: z.string().max(60).optional().describe('Big words over the picture'), kickerAt: sec.optional(),
 	kickerPosition: z.enum(['top', 'bottom']).optional().describe('top (default), or bottom = just above the spoken-word captions'),
+	kickerStyle: z.enum(['plain', 'labels']).optional().describe('plain (default): white words on a dark scrim. labels: every word on its own strip of cut paper'),
 	enter: z.enum(['punch', 'calm', 'none']).optional().describe('punch (default): the picture lands with a quick 1.15 to 1 scale and a two-frame shake. calm: a slow push. none: still'),
 	...stamp, stampX: frac.optional(), stampY: frac.optional(), ...note, noteX: frac.optional().describe('Left edge of the note, share of the frame width'), noteY: frac.optional()});
 
@@ -103,6 +105,34 @@ const listTile = z.object({...base, type: z.literal('list'),
 	credit: z.boolean().optional().describe('Show the editor credit under the list: set it when this is the last tile'),
 	footer: z.string().max(80).optional().describe('Small line under the list')});
 
+const chatTile = z.object({...base, type: z.literal('chat'),
+	name: z.string().min(1).max(30).describe('Who is writing, shown in the header'), status: z.string().max(30).optional().describe('Small line under the name (default "online")'),
+	avatar: img.optional(), avatarFocus: z.string().max(30).optional(),
+	messages: z.array(z.object({from: z.enum(['them', 'me']), text: z.string().min(1).max(90), at: sec.optional()})).min(1).max(7)
+		.describe('A message thread on a note pad: their messages on the left (typing dots first), yours on the right'),
+	...stamp});
+
+const terminalTile = z.object({...base, type: z.literal('terminal'), title: z.string().max(40).optional().describe('Text in the window bar'),
+	lines: z.array(z.object({text: z.string().max(60), kind: z.enum(['cmd', 'say', 'out', 'ok']).optional().describe('cmd (default): typed after a $. say: typed after a >, in the highlight colour. out: plain output. ok: output with a tick'),
+		at: sec.optional().describe('Second it starts (default: right after the line before)')})).min(1).max(9),
+	progress: z.object({label: z.string().max(30), total: z.number().int().min(1).max(999999), unit: z.string().max(12).optional(), at: sec, seconds: z.number().min(0.3).max(20), done: z.string().max(40).optional()}).optional()
+		.describe('A progress bar that fills under the lines: label, a counter up to total, and a final line when it is done'),
+	...note, ...stamp});
+
+const kitTile = z.object({...base, type: z.literal('kit'), heading: z.string().min(1).max(40), mark: z.string().max(40).optional(), sub: z.string().max(40).optional(),
+	items: z.array(z.object({icon: z.enum(DESK_KIT_ICONS).optional().describe('Drawn icon (default spark)'), image: img.optional().describe('A picture instead of the icon'), focus: z.string().max(30).optional(),
+		name: z.string().min(1).max(22), note: z.string().max(44).optional(), tag: z.string().max(12).optional().describe('Small stamp on the corner, e.g. "optional"'), at: sec.optional()})).min(2).max(8)
+		.describe('A few big labelled cards dealt onto the sheet: a short "what you need" list'),
+	credit: z.boolean().optional().describe('Show the editor credit under the cards (when this is the last tile)')});
+
+const clipTile = z.object({...base, type: z.literal('clip'), video: z.string().max(200).describe('Video file in public/. It plays without sound'), focus: z.string().max(30).optional(), treatment: treatment.optional(),
+	from: z.number().min(0).max(600).optional().describe('Seconds into the file to start from'), length: z.number().min(0.2).max(600).optional().describe('Seconds of the file to play. Give it: after that the last frame is held'),
+	loops: z.number().int().min(1).max(12).optional().describe('Times it plays before holding its last frame (default 1)'),
+	kicker: z.string().max(60).optional(), kickerAt: sec.optional(), kickerPosition: z.enum(['top', 'bottom']).optional(), kickerStyle: z.enum(['plain', 'labels']).optional(),
+	labels: z.array(z.object({text: z.string().min(1).max(24), x: frac, y: frac, at: sec.optional(), arrow: z.enum(['right-down', 'left-down', 'none']).optional()})).max(5).optional().describe('Handwritten names with an arrow, placed as shares of the frame'),
+	...stamp, stampX: frac.optional(), stampY: frac.optional(),
+	credit: z.boolean().optional().describe('Show the editor credit at the bottom (when this is the last tile)')});
+
 const quoteTile = z.object({...base, type: z.literal('quote'), text: z.string().min(1).max(140), mark: z.string().max(40).optional(), attribution: z.string().max(70).optional()});
 
 const mapTile = z.object({...base, type: z.literal('map'), map: img, mapWidth: z.number().min(100).max(20000), mapHeight: z.number().min(100).max(20000),
@@ -117,7 +147,7 @@ const endTile = z.object({...base, type: z.literal('end'), heading: z.string().m
 	links: z.array(z.string().max(60)).max(4).optional(), picture: picture.optional(), ...note,
 	credits: z.string().max(220).optional().describe('Small picture-credit line')});
 
-export const deskTileSchema = z.discriminatedUnion('type', [titleTile, photoTile, wallTile, clusterTile, statsTile, wordsTile, listTile, quoteTile, mapTile, endTile]);
+export const deskTileSchema = z.discriminatedUnion('type', [titleTile, photoTile, wallTile, clusterTile, statsTile, wordsTile, listTile, chatTile, terminalTile, kitTile, clipTile, quoteTile, mapTile, endTile]);
 
 const peek = z.object({
 	src: img.describe('Transparent cut-out PNG in public/'),
@@ -146,11 +176,14 @@ export const deskStorySchema = z.object({
 	captionOverrides: z.record(z.string(), z.object({look: z.enum(CAPTION_LOOKS).optional(), entrance: z.enum(CAPTION_ENTRANCES).optional(), align: z.enum(CAPTION_ALIGNS).optional(), key: z.number().int().min(0).optional()})).optional()
 		.describe('Per caption line (key = line number from 0): force a look, entrance, alignment or key word'),
 	tiles: z.array(deskTileSchema).min(1).max(40).describe('Visited in order of `at`'),
+	bubbles: z.array(z.object({text: z.string().min(1).max(40), at: sec, until: sec, side: z.enum(['left', 'right']).optional(), y: z.number().min(0).max(1).optional().describe('Height of its centre as a share of the frame (default 0.5)'),
+		avatar: img.optional(), name: z.string().max(20).optional()})).max(8).optional().describe('Message bubbles that slide in from the side of the screen for a moment: someone reacting to the film (screen space, under the captions)'),
 	peeks: z.array(peek).max(12).optional().describe('Cut-outs that lean in from an edge of the screen for a moment (screen space, under the captions): a running gag outside the desk'),
 	credit: z.string().max(40).optional().describe('Editor credit on the end tile. Default "Edit by Cheri"; empty string hides it'),
 });
 
 export type DeskStoryProps = z.infer<typeof deskStorySchema>;
+export type DeskBubble = NonNullable<DeskStoryProps['bubbles']>[number];
 export type DeskTile = z.infer<typeof deskTileSchema>;
 export type DeskTileOf<T extends DeskTile['type']> = Extract<DeskTile, {type: T}>;
 export type DeskPicture = z.infer<typeof picture>;

@@ -5,7 +5,7 @@
  "loudness": null,
  "props": {
   "narration": "",
-  "duration": 55.4,
+  "duration": 72.0,
   "accent": "#F5D547",
   "stampColor": "#B3261E",
   "sfx": true,
@@ -229,26 +229,26 @@
    },
    {
     "text": "Come",
-    "start": 51.3,
-    "end": 51.6,
+    "start": 67.9,
+    "end": 68.2,
     "cue": 13
    },
    {
     "text": "fly",
-    "start": 51.64,
-    "end": 51.94,
+    "start": 68.24,
+    "end": 68.54,
     "cue": 13
    },
    {
     "text": "with",
-    "start": 51.98,
-    "end": 52.28,
+    "start": 68.58,
+    "end": 68.88,
     "cue": 13
    },
    {
     "text": "us",
-    "start": 52.32,
-    "end": 52.62,
+    "start": 68.92,
+    "end": 69.22,
     "cue": 13
    }
   ],
@@ -532,8 +532,105 @@
     ]
    },
    {
-    "type": "end",
+    "type": "chat",
     "at": 51.0,
+    "name": "Kite club",
+    "status": "3 members",
+    "avatar": "",
+    "messages": [
+     {
+      "from": "them",
+      "text": "Is Saturday still on?"
+     },
+     {
+      "from": "them",
+      "text": "The forecast says wind"
+     },
+     {
+      "from": "me",
+      "text": "Then yes. Bring string."
+     }
+    ],
+    "stamp": "Saturday"
+   },
+   {
+    "type": "terminal",
+    "at": 55.4,
+    "title": "the workshop",
+    "note": "how a kite gets made",
+    "lines": [
+     {
+      "kind": "say",
+      "text": "one kite, please"
+     },
+     {
+      "kind": "out",
+      "text": "cutting the paper"
+     },
+     {
+      "kind": "ok",
+      "text": "frame tied"
+     }
+    ],
+    "progress": {
+     "label": "Drying the glue",
+     "total": 30,
+     "unit": "minutes",
+     "at": 57.4,
+     "seconds": 1.6,
+     "done": "ready to fly"
+    },
+    "stamp": "Done"
+   },
+   {
+    "type": "kit",
+    "at": 60.0,
+    "heading": "What you need",
+    "mark": "need",
+    "sub": "that is all",
+    "items": [
+     {
+      "icon": "image",
+      "name": "Paper",
+      "note": "a grocery bag"
+     },
+     {
+      "icon": "tools",
+      "name": "Two sticks",
+      "note": "bamboo is best"
+     },
+     {
+      "icon": "heart",
+      "name": "String",
+      "note": "thirty metres"
+     },
+     {
+      "icon": "wand",
+      "name": "Wind",
+      "note": "free",
+      "tag": "optional"
+     }
+    ]
+   },
+   {
+    "type": "clip",
+    "at": 64.0,
+    "video": "",
+    "length": 2,
+    "kicker": "First flight",
+    "kickerStyle": "labels",
+    "labels": [
+     {
+      "text": "the kite",
+      "x": 0.2,
+      "y": 0.5
+     }
+    ],
+    "stamp": "It flies"
+   },
+   {
+    "type": "end",
+    "at": 67.6,
     "heading": "Come fly with us",
     "sub": "Saturdays at the field",
     "line": "Bring string. We have paper.",
@@ -555,6 +652,16 @@
     "until": 15.5,
     "side": "bottom-right",
     "w": 0.4
+   }
+  ],
+  "bubbles": [
+   {
+    "text": "nice kite",
+    "at": 20.0,
+    "until": 22.0,
+    "side": "right",
+    "y": 0.86,
+    "name": "a neighbour"
    }
   ]
  }

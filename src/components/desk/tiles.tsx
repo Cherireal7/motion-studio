@@ -8,6 +8,7 @@ import {EditCredit} from '../EditCredit';
 import {DOODLES} from './dressing';
 import {has} from '../minimal/textures';
 import {BrowserFrame, CARD, CREAM, Depth, F, INK, IndexCard, P3D, PhoneFrame, Pic, Scrawl, Sheet, Sticker, Tag, Tape, balanceLines, clamp, emsOf, fitSize, treatmentFilter, useClock, useDesk, type Pattern} from './kit';
+import {ChatTile, ClipTile, KitTile, LabelWords, TerminalTile} from './tiles2';
 import {VIGNETTES} from './vignettes';
 
 // The eight kinds of tile. A tile draws itself in frame pixels: plain tiles in a box the size of the frame
@@ -130,10 +131,10 @@ const PhotoTile: React.FC<TP<'photo'>> = ({tile, p}) => {
 			) : null}
 			{tile.kicker ? (
 				<>
-					<Depth z={104} fit style={{left: border, top: border, width: p.w - border * 2, height: p.h - border * 2, opacity: kp, pointerEvents: 'none',
-						background: bottom ? `linear-gradient(180deg, transparent ${land ? 36 : 34}%, #00000085 ${land ? 52 : 46}%, #00000085 ${land ? 70 : 58}%, transparent ${land ? 84 : 70}%)` : 'linear-gradient(180deg, #000000c2 0%, #00000080 17%, transparent 38%)'}} />
+					{tile.kickerStyle === 'labels' ? null : <Depth z={104} fit style={{left: border, top: border, width: p.w - border * 2, height: p.h - border * 2, opacity: kp, pointerEvents: 'none',
+						background: bottom ? `linear-gradient(180deg, transparent ${land ? 36 : 34}%, #00000085 ${land ? 52 : 46}%, #00000085 ${land ? 70 : 58}%, transparent ${land ? 84 : 70}%)` : 'linear-gradient(180deg, #000000c2 0%, #00000080 17%, transparent 38%)'}} />}
 					<Depth z={132} fit style={{left: ox + W * 0.08, top: oy + kTop, width: W * 0.84, display: 'flex', flexDirection: 'column', alignItems: 'center', rotate: '-1.5deg'}}>
-						{rows.map((row, r) => (
+						{tile.kickerStyle === 'labels' ? <LabelWords text={tile.kicker} at={kAt} maxW={W * 0.84} big={u * (land ? 10 : 11.5)} /> : rows.map((row, r) => (
 							<div key={r} style={{display: 'flex', gap: kSize * 0.22, whiteSpace: 'nowrap'}}>
 								{row.map((word, k) => {
 									const wp = pop(kAt + (rows.slice(0, r).reduce((sum, x) => sum + x.length, 0) + k) * 0.06, 12, 210);
@@ -141,7 +142,7 @@ const PhotoTile: React.FC<TP<'photo'>> = ({tile, p}) => {
 								})}
 							</div>
 						))}
-						<div style={{width: u * 18 * interpolate(t, [kAt + 0.3, kAt + 0.7], [0, 1], ease), height: u * 0.9, background: accent, borderRadius: u, marginTop: u * 0.9, rotate: '0.6deg'}} />
+						{tile.kickerStyle === 'labels' ? null : <div style={{width: u * 18 * interpolate(t, [kAt + 0.3, kAt + 0.7], [0, 1], ease), height: u * 0.9, background: accent, borderRadius: u, marginTop: u * 0.9, rotate: '0.6deg'}} />}
 					</Depth>
 				</>
 			) : null}
@@ -534,7 +535,7 @@ const EndTile: React.FC<TP<'end'> & {readonly credit?: string}> = ({tile, p, cre
 // the tile on the desk
 // ---------------------------------------------------------------------------------------------------
 
-const PAPER: Record<DeskTile['type'], Pattern> = {title: 'plain', photo: 'plain', wall: 'grid', cluster: 'dots', stats: 'ruled', words: 'grid', list: 'plain', quote: 'plain', map: 'plain', end: 'plain'};
+const PAPER: Record<DeskTile['type'], Pattern> = {title: 'plain', photo: 'plain', wall: 'grid', cluster: 'dots', stats: 'ruled', words: 'grid', list: 'plain', chat: 'ruled', terminal: 'dots', kit: 'grid', clip: 'plain', quote: 'plain', map: 'plain', end: 'plain'};
 
 /** A paperclip over the top edge of a sheet. */
 const Clip: React.FC<{readonly x: number}> = ({x}) => {
@@ -585,14 +586,14 @@ export const DeskTileView: React.FC<{readonly p: Placed; readonly credit?: strin
 	const ox = p.w / 2 + p.stops[0].x - W / 2, oy = p.h / 2 + p.stops[0].y - H / 2;
 	return (
 		<div style={{position: 'absolute', left: p.cx - p.w / 2, top: p.cy - p.h / 2, width: p.w, height: p.h, transform: `translateZ(2px) rotate(${p.rot}deg)`, ...P3D}}>
-			{tile.type === 'photo' || tile.type === 'map' ? null : <Sheet w={p.w} h={p.h} tone={tile.type === 'quote' ? 'dark' : 'light'} pattern={tile.paper ?? PAPER[tile.type]} />}
+			{tile.type === 'photo' || tile.type === 'clip' || tile.type === 'map' ? null : <Sheet w={p.w} h={p.h} tone={tile.type === 'quote' ? 'dark' : 'light'} pattern={tile.paper ?? PAPER[tile.type]} />}
 			{tile.type === 'map' ? <div style={{position: 'absolute', inset: 0, background: CARD, boxShadow: `0 ${u * 1.4}px ${u * 5}px #0007`}} /> : null}
-			{tile.type === 'photo' || tile.type === 'map' || long ? null : (
+			{tile.type === 'photo' || tile.type === 'clip' || tile.type === 'map' || long ? null : (
 				<Depth z={5} style={{left: 0, top: 0, width: p.w, height: 0}}>
 					{p.i % 2 === 0 ? <Clip x={p.w * 0.14} /> : <Tape w={13} rot={-38} style={{left: -u * 4.4, top: u * 1.2}} />}
 				</Depth>
 			)}
-			{tile.type === 'title' || tile.type === 'stats' || tile.type === 'words' || tile.type === 'end' || tile.type === 'quote' ? <SheetDecor p={p} dark={tile.type === 'quote'} /> : null}
+			{tile.type === 'title' || tile.type === 'stats' || tile.type === 'words' || tile.type === 'chat' || tile.type === 'terminal' || tile.type === 'kit' || tile.type === 'end' || tile.type === 'quote' ? <SheetDecor p={p} dark={tile.type === 'quote'} /> : null}
 			{tile.type === 'title' ? <TitleTile tile={tile} p={p} />
 				: tile.type === 'photo' ? <PhotoTile tile={tile} p={p} />
 					: tile.type === 'wall' ? <WallTile tile={tile} p={p} />
@@ -600,6 +601,10 @@ export const DeskTileView: React.FC<{readonly p: Placed; readonly credit?: strin
 							: tile.type === 'stats' ? <StatsTile tile={tile} p={p} />
 								: tile.type === 'words' ? <WordsTile tile={tile} p={p} />
 									: tile.type === 'list' ? <ListTile tile={tile} p={p} credit={credit} />
+										: tile.type === 'chat' ? <ChatTile tile={tile} p={p} />
+											: tile.type === 'terminal' ? <TerminalTile tile={tile} p={p} />
+												: tile.type === 'kit' ? <KitTile tile={tile} p={p} credit={credit} />
+													: tile.type === 'clip' ? <ClipTile tile={tile} p={p} credit={credit} />
 								: tile.type === 'quote' ? <QuoteTile tile={tile} p={p} />
 									: tile.type === 'map' ? <MapTile tile={tile} p={p} />
 										: <EndTile tile={tile} p={p} credit={credit} />}
