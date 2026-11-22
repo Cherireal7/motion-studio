@@ -30,7 +30,7 @@ const Media: React.FC<{readonly c: Extract<TimelineClip, {kind: 'video' | 'image
 	const style = {width: '100%', height: '100%', objectFit: c.fit, opacity: keyValue(k.opacity, at, c.opacity), transform: `translate(${keyValue(k.x, at, c.x)}%, ${keyValue(k.y, at, c.y)}%) scale(${scale})`, filter: graded ? `url(#${fid})` : undefined} as const;
 	const framed = c.frame && c.frame !== 'none';
 	const picture = c.kind === 'image' ? <Img src={url(c.src)} style={framed ? {width: '100%', height: '100%', objectFit: 'cover', filter: style.filter} : style} />
-		: <OffthreadVideo src={url(c.src)} startFrom={Math.round(c.in * fps)} volume={muted ? 0 : c.volume} muted={muted || c.volume === 0} style={framed ? {width: '100%', height: '100%', objectFit: 'cover', filter: style.filter} : style} />;
+		: <OffthreadVideo src={url(c.src)} transparent={/\.(webm|mov)$/i.test(c.src)} startFrom={Math.round(c.in * fps)} volume={muted ? 0 : c.volume} muted={muted || c.volume === 0} style={framed ? {width: '100%', height: '100%', objectFit: 'cover', filter: style.filter} : style} />;
 	return (
 		<AbsoluteFill>
 			{tables ? (
