@@ -153,8 +153,8 @@ export const DeskStory: React.FC<DeskStoryProps> = (p) => {
 	const placed = useMemo(() => layoutDesk(p.tiles, f, p.duration), [p.tiles, f, p.duration]);
 	const doodles = useMemo(() => deskDressing(placed, f), [placed, f]);
 	const u = Math.min(width, height) / 100;
-	const desk: Desk = useMemo(() => ({W: width, H: height, u, land: width > height, P: Math.min(width, height) * 2.4, accent: p.accent, stamp: p.stampColor, line: p.lineColor ?? p.stampColor}),
-		[width, height, u, p.accent, p.stampColor, p.lineColor]);
+	const desk: Desk = useMemo(() => ({W: width, H: height, u, land: width > height, P: Math.min(width, height) * 2.4, accent: p.accent, stamp: p.stampColor, line: p.lineColor ?? p.stampColor, face: p.creditPicture}),
+		[width, height, u, p.accent, p.stampColor, p.lineColor, p.creditPicture]);
 	// A line of more than four words is set in the compact look: the voice may be fast, and a big stacked
 	// line of five or six words cannot be read before the next one arrives.
 	const overrides = useMemo(() => {

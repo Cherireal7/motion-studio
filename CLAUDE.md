@@ -115,6 +115,8 @@ never cuts. Field reference: README "DeskStory tiles". Where things live: geomet
   must be read or screenshotted.
 - Amharic alternatives (2026-11-22): the same video with the short on-screen words in Amharic, `captions: []`, `narration: ""`,
   `loudness: null`: he records his own voice over the export. No Amharic subtitles ("it could be wrong often").
+- The user's own picture (2026-11-22): only ever as a tiny round portrait (`creditPicture` beside the editor credit, `avatarMe` in a
+  chat). Never full-frame, never a large print, never cut into depth layers ("tiny circle if you want it").
 
 ## Personal and story pieces: use DocStory, not glossy 3D
 The user rejected the dark/neon IntroReel look for his own intro ("don't do generic 3d, follow VOX style"). For first-person

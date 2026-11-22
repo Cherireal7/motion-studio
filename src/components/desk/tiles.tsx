@@ -4,10 +4,9 @@ import {Cutout, MapScene, Marked, Stamp} from '../../compositions/DocStory';
 import type {DeskClusterItem, DeskTile, DeskTileOf, DeskWallItem} from '../../schemas/DeskStory';
 import {DESK_AT, lerp, rideProgress, wallLandAt, type Box, type ClusterLayout, type Placed, type WallLayout, type WallTag} from '../../utils/desk';
 import {lerpPt, routePoints} from '../../utils/route';
-import {EditCredit} from '../EditCredit';
 import {DOODLES} from './dressing';
 import {has} from '../minimal/textures';
-import {BrowserFrame, CARD, CREAM, Depth, F, INK, IndexCard, P3D, PhoneFrame, Pic, Scrawl, Sheet, Sticker, Tag, Tape, balanceLines, clamp, emsOf, fitSize, treatmentFilter, useClock, useDesk, type Pattern} from './kit';
+import {BrowserFrame, CARD, CREAM, CreditLine, Depth, F, INK, IndexCard, P3D, PhoneFrame, Pic, Scrawl, Sheet, Sticker, Tag, Tape, balanceLines, clamp, emsOf, fitSize, treatmentFilter, useClock, useDesk, type Pattern} from './kit';
 import {ChatTile, ClipTile, KitTile, LabelWords, TerminalTile} from './tiles2';
 import {VIGNETTES} from './vignettes';
 
@@ -444,7 +443,7 @@ const ListTile: React.FC<TP<'list'> & {readonly credit?: string}> = ({tile, p, c
 			{tile.credit || tile.footer ? (
 				<Depth z={36} style={{left: 0, top: bottom + u * 1.2, width: W, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: u * 0.8}}>
 					{tile.footer ? <div style={{fontFamily: F.hand, fontWeight: 700, fontSize: u * 4.2, lineHeight: 1, color: '#3d3a31', rotate: '-1.2deg', opacity: pop(done - 0.2, 200, 150)}}>{tile.footer}</div> : null}
-					{tile.credit ? <EditCredit text={credit} from={done} color={INK} inline style={{fontSize: u * (land ? 2.6 : 3.2)}} /> : null}
+					{tile.credit ? <CreditLine text={credit} from={done} color={INK} size={u * (land ? 2.6 : 3.2)} /> : null}
 				</Depth>
 			) : null}
 		</View>
@@ -519,7 +518,7 @@ const EndTile: React.FC<TP<'end'> & {readonly credit?: string}> = ({tile, p, cre
 						})}
 					</div>
 				) : null}
-				<EditCredit text={credit} from={at + 1.1} color={INK} inline style={{marginTop: u * 2.6, fontSize: u * (land ? 2.6 : 3.2)}} />
+				<div style={{marginTop: u * 2.6}}><CreditLine text={credit} from={at + 1.1} color={INK} size={u * (land ? 2.6 : 3.2)} /></div>
 				{tile.credits ? <div style={{marginTop: u * 1.3, maxWidth: col.w, fontFamily: F.mono, fontSize: u * (land ? 1.7 : 1.85), lineHeight: 1.25, color: '#5E5A4E', textAlign: align, textWrap: 'balance', opacity: interpolate(t, [at + 1.3, at + 1.9], [0, 0.9], clamp)}}>{tile.credits}</div> : null}
 			</Depth>
 			{tile.note ? (

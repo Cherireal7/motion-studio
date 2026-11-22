@@ -3,9 +3,8 @@ import {Easing, Freeze, OffthreadVideo, interpolate, staticFile, useCurrentFrame
 import {Marked, Stamp} from '../../compositions/DocStory';
 import type {DeskTile, DeskTileOf} from '../../schemas/DeskStory';
 import {DESK_AT, type Placed} from '../../utils/desk';
-import {EditCredit} from '../EditCredit';
 import {has} from '../minimal/textures';
-import {CARD, Depth, F, INK, P3D, Pic, Placeholder, Scrawl, Tape, balanceLines, clamp, emsOf, fitSize, treatmentFilter, useClock, useDesk} from './kit';
+import {CARD, CreditLine, Depth, F, INK, P3D, Pic, Placeholder, Scrawl, Tape, balanceLines, clamp, emsOf, fitSize, treatmentFilter, useClock, useDesk} from './kit';
 
 // A second set of tiles, drawn in the same paper world but with their own furniture: a message thread, a
 // terminal window, a kit of labelled cards and a film clip. Same rules as tiles.tsx: frame pixels inside a
@@ -236,7 +235,7 @@ export const KitTile: React.FC<TP<'kit'> & {readonly credit?: string}> = ({tile,
 			})}
 			{tile.credit ? (
 				<Depth z={36} style={{left: 0, top: H * (land ? 0.8 : 0.875), width: W, display: 'flex', justifyContent: 'center'}}>
-					<EditCredit text={credit} from={times[n - 1] + 0.6} color={INK} inline style={{fontSize: u * (land ? 2.6 : 3.2)}} />
+					<CreditLine text={credit} from={times[n - 1] + 0.6} color={INK} size={u * (land ? 2.6 : 3.2)} />
 				</Depth>
 			) : null}
 		</View>
@@ -341,7 +340,7 @@ export const ClipTile: React.FC<TP<'clip'> & {readonly credit?: string}> = ({til
 			) : null}
 			{tile.credit ? (
 				<Depth z={128} style={{left: ox, top: oy + H * (land ? 0.9 : 0.885), width: W, display: 'flex', justifyContent: 'center'}}>
-					<EditCredit text={credit} from={tile.at + 1.4} color="#FFF9EC" inline style={{fontSize: u * (land ? 2.6 : 3.2), textShadow: '0 0 12px #000'}} />
+					<CreditLine text={credit} from={tile.at + 1.4} color="#FFF9EC" size={u * (land ? 2.6 : 3.2)} shadow="0 0 12px #000" />
 				</Depth>
 			) : null}
 		</>

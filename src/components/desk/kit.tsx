@@ -4,6 +4,7 @@ import {Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} f
 import type {DeskSticker} from '../../schemas/DeskStory';
 import {TYPEFACES} from '../../theme/typefaces';
 import {DESK_AT} from '../../utils/desk';
+import {EditCredit} from '../EditCredit';
 import {has} from '../minimal/textures';
 
 // Shared pieces of the DeskStory world: the context every tile reads, depth layers, paper sheets, pictures
@@ -21,6 +22,8 @@ export type Desk = {
 	readonly accent: string;
 	readonly stamp: string;
 	readonly line: string;
+	/** the user's own portrait, shown small beside the editor credit */
+	readonly face?: string;
 };
 const DeskContext = createContext<Desk | null>(null);
 export const DeskProvider = DeskContext.Provider;
@@ -298,6 +301,24 @@ export const IndexCard: React.FC<{readonly w: number; readonly h: number; readon
 				<div style={{fontFamily: F.display, fontSize: fs, lineHeight: 0.95, color: INK, whiteSpace: 'nowrap', letterSpacing: '0.01em'}}>{title}</div>
 				{sub ? <div style={{fontFamily: F.mono, fontSize: u * 2.5, lineHeight: 1.25, color: '#3d3a31', textWrap: 'balance'}}>{sub}</div> : null}
 			</div>
+		</div>
+	);
+};
+
+/** The editor credit, with the editor's own small round portrait beside it when one is set (`creditPicture`). */
+export const CreditLine: React.FC<{readonly text?: string; readonly from: number; readonly color: string; readonly size: number; readonly shadow?: string}> = ({text, from, color, size, shadow}) => {
+	const {u, face} = useDesk();
+	const {pop} = useClock();
+	const fp = pop(from, 14, 170);
+	const d = size * 2.5;
+	return (
+		<div style={{display: 'flex', alignItems: 'center', gap: u * 1.5}}>
+			{has(face) && text !== '' && fp > 0.001 ? (
+				<div style={{position: 'relative', width: d, height: d, flexShrink: 0, borderRadius: '50%', overflow: 'hidden', border: `${u * 0.4}px solid ${color}`, boxSizing: 'border-box', scale: fp, opacity: Math.min(1, fp * 2)}}>
+					<Img src={staticFile(face as string)} style={{position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 32%'}} />
+				</div>
+			) : null}
+			<EditCredit text={text} from={from} color={color} inline style={{fontSize: size, textShadow: shadow}} />
 		</div>
 	);
 };

@@ -182,6 +182,7 @@ export const deskStorySchema = z.object({
 		avatar: img.optional(), name: z.string().max(20).optional()})).max(8).optional().describe('Message bubbles that slide in from the side of the screen for a moment: someone reacting to the film (screen space, under the captions)'),
 	peeks: z.array(peek).max(12).optional().describe('Cut-outs that lean in from an edge of the screen for a moment (screen space, under the captions): a running gag outside the desk'),
 	credit: z.string().max(40).optional().describe('Editor credit on the end tile. Default "Edit by Cheri"; empty string hides it'),
+	creditPicture: img.optional().describe('Your own picture, shown as a small round portrait beside the editor credit'),
 });
 
 export type DeskStoryProps = z.infer<typeof deskStorySchema>;
