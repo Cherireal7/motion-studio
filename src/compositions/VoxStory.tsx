@@ -456,7 +456,7 @@ const GapScene: React.FC<{readonly s: S<'gap'>; readonly p: VoxStoryProps}> = ({
 	return (
 		<Zone>
 			<Appear at={2}>
-				<Heading size={30} style={label}>WHAT EXISTED</Heading>
+				<Heading size={30} style={label}>{s.existingLabel ?? 'WHAT EXISTED'}</Heading>
 				<Heading size={56}>{s.existing}</Heading>
 			</Appear>
 			<div style={{width: '100%', height: interpolate(open, [0, 1], [30, 400]), margin: '40px 0', position: 'relative', overflow: 'hidden',
@@ -465,7 +465,7 @@ const GapScene: React.FC<{readonly s: S<'gap'>; readonly p: VoxStoryProps}> = ({
 				<div style={{opacity: open > 0.6 ? 1 : 0}}><Stamp text={s.title} at={Math.round(1.1 * fps)} color={p.brand.primary} size={96} rotate={-6} /></div>
 			</div>
 			<Appear at={Math.round(0.9 * fps)}>
-				<Heading size={30} style={label}>WHAT PEOPLE NEEDED</Heading>
+				<Heading size={30} style={label}>{s.neededLabel ?? 'WHAT PEOPLE NEEDED'}</Heading>
 				<Heading size={56}>{s.needed}</Heading>
 			</Appear>
 		</Zone>
@@ -500,6 +500,7 @@ const StampScene: React.FC<{readonly s: S<'stamp'>; readonly p: VoxStoryProps}> 
 	);
 };
 
+/** `name` is the explicit icon, or the item text (English keywords) when no icon is set. */
 const ServiceIcon: React.FC<{readonly name: string; readonly color: string}> = ({name, color}) => {
 	const n = name.toLowerCase();
 	const st = {fill: 'none', stroke: color, strokeWidth: 9, strokeLinecap: 'round', strokeLinejoin: 'round'} as const;
@@ -528,7 +529,7 @@ const ServicesScene: React.FC<{readonly s: S<'services'>; readonly p: VoxStoryPr
 							display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 18, boxShadow: `10px 10px 0 ${INK}`,
 							transform: `rotateX(${(1 - sp) * -110}deg) rotate(${[-3, 2, 2, -3][i % 4]}deg)`, transformOrigin: 'top center', opacity: sp > 0.02 ? 1 : 0,
 							overflow: 'hidden'}}>
-							<ServiceIcon name={it.text} color={red ? '#fff' : INK} />
+							<ServiceIcon name={it.icon ?? it.text} color={red ? '#fff' : INK} />
 							<Heading size={54} style={{color: red ? '#fff' : INK}}>{it.text}</Heading>
 							<Shine at={at + 12} />
 						</div>
